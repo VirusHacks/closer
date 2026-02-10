@@ -1,5 +1,5 @@
 import React, { Suspense } from 'react'
-import { Loader2, Bot, ArrowLeft } from 'lucide-react'
+import { Loader2, Users, ArrowLeft } from 'lucide-react'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import { Button } from '@/components/ui/button'
@@ -43,13 +43,13 @@ const AgentCollaborationPage = async ({ params }: Props) => {
             </Button>
           </Link>
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500/20 to-teal-600/20 ring-1 ring-emerald-500/30">
-              <Bot className="h-5 w-5 text-emerald-500" />
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-blue-500/20 to-purple-600/20 ring-1 ring-blue-500/30">
+              <Users className="h-5 w-5 text-blue-500" />
             </div>
             <div>
-              <h1 className="text-lg font-semibold tracking-tight">Agent Collaboration</h1>
+              <h1 className="text-lg font-semibold tracking-tight">Team Workload</h1>
               <p className="text-xs text-muted-foreground">
-                Multi-agent autonomous team coordination
+                Smart task distribution and team management
               </p>
             </div>
           </div>
@@ -60,8 +60,8 @@ const AgentCollaborationPage = async ({ params }: Props) => {
         fallback={
           <div className="flex items-center justify-center flex-1 py-32">
             <div className="flex flex-col items-center gap-3">
-              <Loader2 className="h-8 w-8 animate-spin text-emerald-500/60" />
-              <p className="text-sm text-muted-foreground">Initializing agent swarm...</p>
+              <Loader2 className="h-8 w-8 animate-spin text-blue-500/60" />
+              <p className="text-sm text-muted-foreground">Loading team data...</p>
             </div>
           </div>
         }

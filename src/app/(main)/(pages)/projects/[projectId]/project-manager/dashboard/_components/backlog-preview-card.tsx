@@ -63,7 +63,7 @@ const BacklogPreviewCard = ({ projectId, projectKey, totalCount, issues }: Props
       <CardHeader className="flex flex-row items-center justify-between pb-2">
         <CardTitle className="text-base font-semibold flex items-center gap-2">
           <Layers className="h-4 w-4" />
-          Backlog
+          Planned Work
         </CardTitle>
         <Badge variant="secondary">{totalCount} items</Badge>
       </CardHeader>

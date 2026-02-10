@@ -4,13 +4,11 @@ import {
   LayoutDashboard,
   ArrowLeft,
   ListTodo,
-  Plus,
   LayoutGrid,
-  Layers,
-  GitBranch,
   Users,
   CalendarDays,
-  Gauge,
+  Settings,
+  Plus,
 } from 'lucide-react';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
@@ -19,6 +17,7 @@ import { getProjectDashboardData } from './dashboard/_actions/dashboard-actions'
 import DashboardClient from './dashboard/_components/dashboard-client';
 import PMAssistantChat from '@/components/pm-assistant-chat';
 import { Badge } from '@/components/ui/badge';
+import AdditionalToolsSection from './_components/additional-tools-section';
 
 type Props = {
   params: { projectId: string };
@@ -96,7 +95,7 @@ const ProjectDetailPage = async ({ params }: Props) => {
         </div>
       </div>
 
-      {/* Quick Actions */}
+      {/* Quick Actions - Simplified to 4 main cards */}
       <div className="p-6 pb-2">
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
           <Link
@@ -108,26 +107,9 @@ const ProjectDetailPage = async ({ params }: Props) => {
                 <ListTodo className="h-5 w-5 text-blue-500" />
               </div>
               <div>
-                <p className="text-base font-semibold">Issues</p>
+                <p className="text-base font-semibold">My Tasks</p>
                 <p className="text-sm text-muted-foreground">
-                  View & manage tasks
-                </p>
-              </div>
-            </div>
-          </Link>
-
-          <Link
-            href={`/projects/${params.projectId}/project-manager/issues/new`}
-            className="rounded-lg border p-4 hover:border-primary/50 transition-colors group"
-          >
-            <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-green-500/10 group-hover:bg-green-500/20 transition-colors">
-                <Plus className="h-5 w-5 text-green-500" />
-              </div>
-              <div>
-                <p className="text-base font-semibold">New Issue</p>
-                <p className="text-sm text-muted-foreground">
-                  Create a task or bug
+                  View & manage work
                 </p>
               </div>
             </div>
@@ -142,43 +124,9 @@ const ProjectDetailPage = async ({ params }: Props) => {
                 <LayoutGrid className="h-5 w-5 text-purple-500" />
               </div>
               <div>
-                <p className="text-base font-semibold">Kanban Board</p>
+                <p className="text-base font-semibold">Team Board</p>
                 <p className="text-sm text-muted-foreground">
-                  Visual task management
-                </p>
-              </div>
-            </div>
-          </Link>
-
-          <Link
-            href={`/projects/${params.projectId}/project-manager/backlog`}
-            className="rounded-lg border p-4 hover:border-primary/50 transition-colors group"
-          >
-            <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-orange-500/10 group-hover:bg-orange-500/20 transition-colors">
-                <Layers className="h-5 w-5 text-orange-500" />
-              </div>
-              <div>
-                <p className="text-base font-semibold">Backlog</p>
-                <p className="text-sm text-muted-foreground">
-                  Sprint planning & backlog
-                </p>
-              </div>
-            </div>
-          </Link>
-
-          <Link
-            href={`/projects/${params.projectId}/project-manager/settings/workflow`}
-            className="rounded-lg border p-4 hover:border-primary/50 transition-colors group"
-          >
-            <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-cyan-500/10 group-hover:bg-cyan-500/20 transition-colors">
-                <GitBranch className="h-5 w-5 text-cyan-500" />
-              </div>
-              <div>
-                <p className="text-base font-semibold">Workflow</p>
-                <p className="text-sm text-muted-foreground">
-                  Status transitions
+                  Task management
                 </p>
               </div>
             </div>
@@ -193,9 +141,9 @@ const ProjectDetailPage = async ({ params }: Props) => {
                 <CalendarDays className="h-5 w-5 text-pink-500" />
               </div>
               <div>
-                <p className="text-base font-semibold">Timeline</p>
+                <p className="text-base font-semibold">Calendar</p>
                 <p className="text-sm text-muted-foreground">
-                  Gantt-style view
+                  Deadlines & schedule
                 </p>
               </div>
             </div>
@@ -215,23 +163,11 @@ const ProjectDetailPage = async ({ params }: Props) => {
               </div>
             </div>
           </Link>
-
-          <Link
-            href={`/projects/${params.projectId}/project-manager/resource-planning`}
-            className="rounded-lg border p-4 hover:border-primary/50 transition-colors group"
-          >
-            <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-purple-500/10 group-hover:bg-purple-500/20 transition-colors">
-                <Gauge className="h-5 w-5 text-purple-500" />
-              </div>
-              <div>
-                <p className="text-base font-semibold">Resource Planning</p>
-                <p className="text-sm text-muted-foreground">AI-powered allocation</p>
-              </div>
-            </div>
-          </Link>
         </div>
       </div>
+
+      {/* Additional Tools - Collapsible */}
+      <AdditionalToolsSection projectId={params.projectId} />
 
       {/* Dashboard Content */}
       <Suspense
@@ -243,6 +179,16 @@ const ProjectDetailPage = async ({ params }: Props) => {
       >
         <DashboardContent projectId={params.projectId} />
       </Suspense>
+
+      {/* Floating Action Button - Quick Add Task */}
+      <Link href={`/projects/${params.projectId}/project-manager/issues/new`}>
+        <Button
+          size="lg"
+          className="fixed bottom-8 right-8 h-14 w-14 rounded-full shadow-lg hover:shadow-xl transition-all"
+        >
+          <Plus className="h-6 w-6" />
+        </Button>
+      </Link>
     </div>
   );
 };

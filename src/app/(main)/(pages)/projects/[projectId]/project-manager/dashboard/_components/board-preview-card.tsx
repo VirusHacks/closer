@@ -29,9 +29,9 @@ const BoardPreviewCard = ({ projectId, snapshot }: Props) => {
       <CardHeader className="flex flex-row items-center justify-between pb-2">
         <CardTitle className="text-base font-semibold flex items-center gap-2">
           <LayoutGrid className="h-4 w-4" />
-          Board Overview
+          Task Board
         </CardTitle>
-        <Badge variant="secondary">{totalIssues} issues</Badge>
+        <Badge variant="secondary">{totalIssues} tasks</Badge>
       </CardHeader>
       <CardContent className="space-y-4">
         {/* Mini Kanban Preview */}

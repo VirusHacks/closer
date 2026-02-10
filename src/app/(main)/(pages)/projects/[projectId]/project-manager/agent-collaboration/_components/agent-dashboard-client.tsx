@@ -191,24 +191,24 @@ export default function AgentDashboardClient({ data, projectId, costData, health
         const result = await triggerPlanningCycle(projectId)
         console.log('[CLIENT] Result:', result)
         if (result.error) {
-          toast.error('Planning cycle failed', { description: result.error })
+          toast.error('Task assignment failed', { description: result.error })
         } else if (result.results && result.results.length > 0) {
           const totalActions = result.results.reduce((sum, r) => sum + (r.actionsCount || 0), 0)
           const errors = result.results.filter(r => r.error).length
-          toast.success(`Planning cycle complete!`, {
-            description: `${result.results.length} agents ran, ${totalActions} actions proposed${errors > 0 ? `, ${errors} errors` : ''}. Refreshing...`,
+          toast.success(`Task assignment complete!`, {
+            description: `${totalActions} tasks analyzed${errors > 0 ? `, ${errors} needs attention` : ''}. Refreshing...`,
             duration: 5000,
           })
           // Reload to show new data
           setTimeout(() => window.location.reload(), 1500)
         } else {
-          toast.info('Planning cycle complete', {
-            description: 'No actions were proposed by agents.',
+          toast.info('Analysis complete', {
+            description: 'No new task assignments needed.',
           })
         }
       } catch (err: any) {
         console.error('[CLIENT] Error:', err)
-        toast.error('Failed to trigger planning cycle', { description: err.message })
+        toast.error('Failed to assign tasks', { description: err.message })
       } finally {
         setCycleRunning(false)
       }
@@ -219,9 +219,9 @@ export default function AgentDashboardClient({ data, projectId, costData, health
     startTransition(async () => {
       try {
         await handleDecisionReview(decisionId, true)
-        toast.success('Decision approved')
+        toast.success('Task approved')
       } catch {
-        toast.error('Failed to approve decision')
+        toast.error('Failed to approve')
       }
     })
   }
@@ -230,9 +230,9 @@ export default function AgentDashboardClient({ data, projectId, costData, health
     startTransition(async () => {
       try {
         await handleDecisionReview(decisionId, false)
-        toast.success('Decision rejected')
+        toast.success('Task rejected')
       } catch {
-        toast.error('Failed to reject decision')
+        toast.error('Failed to reject')
       }
     })
   }
@@ -241,9 +241,9 @@ export default function AgentDashboardClient({ data, projectId, costData, health
     startTransition(async () => {
       try {
         const result = await toggleAgentStatus(agentId)
-        toast.success(`Agent ${result.status === 'ACTIVE' ? 'activated' : 'paused'}`)
+        toast.success(`Member ${result.status === 'ACTIVE' ? 'activated' : 'paused'}`)
       } catch {
-        toast.error('Failed to toggle agent')
+        toast.error('Failed to update status')
       }
     })
   }
@@ -252,9 +252,9 @@ export default function AgentDashboardClient({ data, projectId, costData, health
     startTransition(async () => {
       try {
         await triggerAgentThink(agentId, projectId)
-        toast.success('Agent think cycle triggered')
+        toast.success('Task assignment initiated')
       } catch {
-        toast.error('Failed to trigger agent')
+        toast.error('Failed to assign tasks')
       }
     })
   }
@@ -266,12 +266,12 @@ export default function AgentDashboardClient({ data, projectId, costData, health
         const result = await runCostOptimizationAnalysis(projectId)
         setAiAnalysis(result)
         if (result.error) {
-          toast.error('AI analysis partial', { description: result.error })
+          toast.error('Budget analysis incomplete', { description: result.error })
         } else {
-          toast.success('Cost optimization analysis complete')
+          toast.success('Budget analysis complete')
         }
       } catch (err: any) {
-        toast.error('Failed to run AI analysis', { description: err.message })
+        toast.error('Failed to analyze budget', { description: err.message })
       } finally {
         setAiLoading(false)
       }
@@ -283,26 +283,26 @@ export default function AgentDashboardClient({ data, projectId, costData, health
       {/* Summary Stats */}
       <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
         <StatCard
-          icon={Bot}
-          label="Active Agents"
+          icon={Users}
+          label="Team Members"
           value={`${data.summary.activeAgents}/${data.summary.totalAgents}`}
-          color="text-emerald-500"
-        />
-        <StatCard
-          icon={MessageSquare}
-          label="Messages"
-          value={data.summary.totalMessages}
           color="text-blue-500"
         />
         <StatCard
+          icon={CheckCircle2}
+          label="Tasks Automated"
+          value={data.summary.totalMessages}
+          color="text-green-500"
+        />
+        <StatCard
           icon={AlertTriangle}
-          label="Pending Approvals"
+          label="Needs Review"
           value={data.summary.pendingApprovalCount}
           color={data.summary.pendingApprovalCount > 0 ? 'text-amber-500' : 'text-muted-foreground'}
         />
         <StatCard
-          icon={Shield}
-          label="Avg Trust"
+          icon={TrendingUp}
+          label="Team Status"
           value={`${(data.summary.avgTrustScore * 100).toFixed(0)}%`}
           color="text-purple-500"
         />
@@ -310,18 +310,18 @@ export default function AgentDashboardClient({ data, projectId, costData, health
           <Button
             onClick={handlePlanningCycle}
             disabled={isPending || cycleRunning}
-            className="w-full h-full min-h-[72px] bg-gradient-to-br from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white shadow-lg disabled:opacity-70"
+            className="w-full h-full min-h-[72px] bg-gradient-to-br from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white shadow-lg disabled:opacity-70"
           >
             <div className="flex flex-col items-center gap-1">
               {cycleRunning ? (
                 <>
                   <Loader2 className="h-5 w-5 animate-spin" />
-                  <span className="text-xs font-medium">Running Agents...</span>
+                  <span className="text-xs font-medium">Analyzing...</span>
                 </>
               ) : (
                 <>
                   <Zap className="h-5 w-5" />
-                  <span className="text-xs font-medium">Run Planning Cycle</span>
+                  <span className="text-xs font-medium">Smart Assign</span>
                 </>
               )}
             </div>
@@ -332,18 +332,17 @@ export default function AgentDashboardClient({ data, projectId, costData, health
       {/* Tab Navigation */}
       <div className="flex gap-1 p-1 bg-muted/50 rounded-lg w-fit">
         {([
-          { key: 'agents' as const, label: 'Agent Swarm', icon: Bot },
-          { key: 'cost' as const, label: 'Cost Optimization', icon: DollarSign },
-          { key: 'health' as const, label: 'Sprint Health', icon: HeartPulse },
+          { key: 'agents' as const, label: 'Team Overview', icon: Users },
+          { key: 'cost' as const, label: 'Budget & Costs', icon: DollarSign },
+          { key: 'health' as const, label: 'Project Status', icon: HeartPulse },
         ]).map((tab) => (
           <button
             key={tab.key}
             onClick={() => setActiveTab(tab.key)}
-            className={`flex items-center gap-2 px-4 py-2 rounded-md text-xs font-medium transition-all ${
-              activeTab === tab.key
+            className={`flex items-center gap-2 px-4 py-2 rounded-md text-xs font-medium transition-all ${activeTab === tab.key
                 ? 'bg-background shadow-sm text-foreground'
                 : 'text-muted-foreground hover:text-foreground'
-            }`}
+              }`}
           >
             <tab.icon className="h-3.5 w-3.5" />
             {tab.label}
@@ -353,169 +352,174 @@ export default function AgentDashboardClient({ data, projectId, costData, health
 
       {/* AGENTS TAB */}
       {activeTab === 'agents' && (
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Left: Agent Roster + Approval Queue */}
-        <div className="lg:col-span-1 space-y-6">
-          {/* Agent Roster */}
-          <Card className="border-border/50 bg-card/50 backdrop-blur-sm">
-            <CardHeader className="pb-3">
-              <CardTitle className="text-sm font-semibold flex items-center gap-2">
-                <Bot className="h-4 w-4 text-emerald-500" />
-                Agent Roster
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-2">
-              {data.agents.map(agent => (
-                <AgentCard
-                  key={agent.id}
-                  agent={agent}
-                  onToggle={handleToggleAgent}
-                  onRun={handleRunAgent}
-                  isPending={isPending}
-                />
-              ))}
-              {data.agents.length === 0 && (
-                <p className="text-xs text-muted-foreground text-center py-4">
-                  No agents initialized yet
-                </p>
-              )}
-            </CardContent>
-          </Card>
-
-          {/* Message Stats */}
-          <Card className="border-border/50 bg-card/50 backdrop-blur-sm">
-            <CardHeader className="pb-3">
-              <CardTitle className="text-sm font-semibold flex items-center gap-2">
-                <Activity className="h-4 w-4 text-blue-500" />
-                Communication Stats
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-2">
-                {Object.entries(data.messageTypeStats).map(([type, count]) => (
-                  <div key={type} className="flex items-center justify-between">
-                    <Badge
-                      variant="outline"
-                      className={`text-[10px] ${messageTypeColors[type] ?? 'bg-muted'}`}
-                    >
-                      {type.replace(/_/g, ' ')}
-                    </Badge>
-                    <span className="text-xs font-mono text-muted-foreground">{count}</span>
-                  </div>
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          {/* Left: Agent Roster + Approval Queue */}
+          <div className="lg:col-span-1 space-y-6">
+            {/* Agent Roster */}
+            <Card className="border-border/50 bg-card/50 backdrop-blur-sm">
+              <CardHeader className="pb-3">
+                <CardTitle className="text-sm font-semibold flex items-center gap-2">
+                  <Users className="h-4 w-4 text-blue-500" />
+                  Team Members
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-2">
+                {data.agents.map(agent => (
+                  <AgentCard
+                    key={agent.id}
+                    agent={agent}
+                    onToggle={handleToggleAgent}
+                    onRun={handleRunAgent}
+                    isPending={isPending}
+                  />
                 ))}
-                {Object.keys(data.messageTypeStats).length === 0 && (
-                  <p className="text-xs text-muted-foreground text-center py-2">
-                    No messages yet
+                {data.agents.length === 0 && (
+                  <p className="text-xs text-muted-foreground text-center py-4">
+                    No team members added yet
                   </p>
                 )}
-              </div>
-            </CardContent>
-          </Card>
-        </div>
+              </CardContent>
+            </Card>
 
-        {/* Center: Activity Feed */}
-        <div className="lg:col-span-1">
-          <Card className="border-border/50 bg-card/50 backdrop-blur-sm h-full">
-            <CardHeader className="pb-3">
-              <CardTitle className="text-sm font-semibold flex items-center gap-2">
-                <Send className="h-4 w-4 text-blue-500" />
-                Agent Activity Feed
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-3 max-h-[600px] overflow-y-auto pr-1">
-                {data.activityFeed.map(item => (
-                  <ActivityFeedItem key={item.id} item={item} />
+            {/* Message Stats */}
+            <Card className="border-border/50 bg-card/50 backdrop-blur-sm">
+              <CardHeader className="pb-3">
+                <CardTitle className="text-sm font-semibold flex items-center gap-2">
+                  <Activity className="h-4 w-4 text-purple-500" />
+                  Activity Summary
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-2">
+                  {Object.entries(data.messageTypeStats).map(([type, count]) => (
+                    <div key={type} className="flex items-center justify-between">
+                      <Badge
+                        variant="outline"
+                        className={`text-[10px] ${messageTypeColors[type] ?? 'bg-muted'}`}
+                      >
+                        {type.replace(/_/g, ' ')}
+                      </Badge>
+                      <span className="text-xs font-mono text-muted-foreground">{count}</span>
+                    </div>
+                  ))}
+                  {Object.keys(data.messageTypeStats).length === 0 && (
+                    <p className="text-xs text-muted-foreground text-center py-2">
+                      No activity yet
+                    </p>
+                  )}
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* Center: Activity Feed */}
+          <div className="lg:col-span-1">
+            <Card className="border-border/50 bg-card/50 backdrop-blur-sm h-full">
+              <CardHeader className="pb-3">
+                <CardTitle className="text-sm font-semibold flex items-center gap-2">
+                  <MessageSquare className="h-4 w-4 text-blue-500" />
+                  Recent Activity
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-3 max-h-[600px] overflow-y-auto pr-1">
+                  {data.activityFeed.map(item => (
+                    <ActivityFeedItem key={item.id} item={item} />
+                  ))}
+                  {data.activityFeed.length === 0 && (
+                    <div className="text-center py-12 space-y-3">
+                      <MessageSquare className="h-8 w-8 text-muted-foreground/30 mx-auto" />
+                      <div>
+                        <p className="text-sm font-medium text-muted-foreground mb-1">
+                          No activity yet
+                        </p>
+                        <p className="text-xs text-muted-foreground">
+                          Click "Smart Assign" to automatically distribute tasks
+                        </p>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* Right: Approval Queue + Decision History */}
+          <div className="lg:col-span-1 space-y-6">
+            {/* Pending Approvals */}
+            <Card className="border-border/50 bg-card/50 backdrop-blur-sm">
+              <CardHeader className="pb-3">
+                <CardTitle className="text-sm font-semibold flex items-center gap-2">
+                  <Clock className="h-4 w-4 text-amber-500" />
+                  Pending Review
+                  {data.pendingApprovals.length > 0 && (
+                    <Badge variant="destructive" className="ml-auto text-[10px]">
+                      {data.pendingApprovals.length}
+                    </Badge>
+                  )}
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-3">
+                {data.pendingApprovals.map(decision => (
+                  <DecisionCard
+                    key={decision.id}
+                    decision={decision}
+                    expanded={expandedDecision === decision.id}
+                    onToggle={() =>
+                      setExpandedDecision(
+                        expandedDecision === decision.id ? null : decision.id
+                      )
+                    }
+                    onApprove={() => handleApprove(decision.id)}
+                    onReject={() => handleReject(decision.id)}
+                    isPending={isPending}
+                  />
                 ))}
-                {data.activityFeed.length === 0 && (
-                  <div className="text-center py-12 space-y-3">
-                    <MessageSquare className="h-8 w-8 text-muted-foreground/30 mx-auto" />
+                {data.pendingApprovals.length === 0 && (
+                  <div className="text-center py-8  space-y-2">
+                    <CheckCircle2 className="h-6 w-6 text-green-500/30 mx-auto" />
                     <p className="text-xs text-muted-foreground">
-                      No agent activity yet. Run a planning cycle to start.
+                      All tasks reviewed
                     </p>
                   </div>
                 )}
-              </div>
-            </CardContent>
-          </Card>
-        </div>
+              </CardContent>
+            </Card>
 
-        {/* Right: Approval Queue + Decision History */}
-        <div className="lg:col-span-1 space-y-6">
-          {/* Pending Approvals */}
-          <Card className="border-border/50 bg-card/50 backdrop-blur-sm">
-            <CardHeader className="pb-3">
-              <CardTitle className="text-sm font-semibold flex items-center gap-2">
-                <Brain className="h-4 w-4 text-amber-500" />
-                Pending Approvals
-                {data.pendingApprovals.length > 0 && (
-                  <Badge variant="destructive" className="ml-auto text-[10px]">
-                    {data.pendingApprovals.length}
-                  </Badge>
-                )}
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-3">
-              {data.pendingApprovals.map(decision => (
-                <DecisionCard
-                  key={decision.id}
-                  decision={decision}
-                  expanded={expandedDecision === decision.id}
-                  onToggle={() =>
-                    setExpandedDecision(
-                      expandedDecision === decision.id ? null : decision.id
-                    )
-                  }
-                  onApprove={() => handleApprove(decision.id)}
-                  onReject={() => handleReject(decision.id)}
-                  isPending={isPending}
-                />
-              ))}
-              {data.pendingApprovals.length === 0 && (
-                <div className="text-center py-8 space-y-2">
-                  <CheckCircle2 className="h-6 w-6 text-emerald-500/30 mx-auto" />
-                  <p className="text-xs text-muted-foreground">
-                    No pending approvals
-                  </p>
-                </div>
-              )}
-            </CardContent>
-          </Card>
-
-          {/* Decision History */}
-          <Card className="border-border/50 bg-card/50 backdrop-blur-sm">
-            <CardHeader className="pb-3">
-              <CardTitle className="text-sm font-semibold flex items-center gap-2">
-                <RotateCcw className="h-4 w-4 text-muted-foreground" />
-                Decision History
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-2 max-h-[300px] overflow-y-auto pr-1">
-                {data.decidedHistory.map(d => (
-                  <div
-                    key={d.id}
-                    className="flex items-center justify-between gap-2 py-1.5 border-b border-border/30 last:border-0"
-                  >
-                    <div className="flex-1 min-w-0">
-                      <p className="text-xs font-medium truncate">{d.title}</p>
-                      <p className="text-[10px] text-muted-foreground">
-                        {d.agentType} · {d.decisionType.replace(/_/g, ' ')} · {timeAgo(d.createdAt)}
-                      </p>
+            {/* Decision History */}
+            <Card className="border-border/50 bg-card/50 backdrop-blur-sm">
+              <CardHeader className="pb-3">
+                <CardTitle className="text-sm font-semibold flex items-center gap-2">
+                  <RotateCcw className="h-4 w-4 text-muted-foreground" />
+                  Decision History
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-2 max-h-[300px] overflow-y-auto pr-1">
+                  {data.decidedHistory.map(d => (
+                    <div
+                      key={d.id}
+                      className="flex items-center justify-between gap-2 py-1.5 border-b border-border/30 last:border-0"
+                    >
+                      <div className="flex-1 min-w-0">
+                        <p className="text-xs font-medium truncate">{d.title}</p>
+                        <p className="text-[10px] text-muted-foreground">
+                          {d.agentType} · {d.decisionType.replace(/_/g, ' ')} · {timeAgo(d.createdAt)}
+                        </p>
+                      </div>
+                      <DecisionStatusBadge status={d.status} />
                     </div>
-                    <DecisionStatusBadge status={d.status} />
-                  </div>
-                ))}
-                {data.decidedHistory.length === 0 && (
-                  <p className="text-xs text-muted-foreground text-center py-4">
-                    No decisions yet
-                  </p>
-                )}
-              </div>
-            </CardContent>
-          </Card>
+                  ))}
+                  {data.decidedHistory.length === 0 && (
+                    <p className="text-xs text-muted-foreground text-center py-4">
+                      No decisions yet
+                    </p>
+                  )}
+                </div>
+              </CardContent>
+            </Card>
+          </div>
         </div>
-      </div>
       )}
 
       {/* COST OPTIMIZATION TAB */}
@@ -558,7 +562,10 @@ function CostOptimizationPanel({
     return (
       <div className="text-center py-16 space-y-3">
         <DollarSign className="h-12 w-12 text-muted-foreground/30 mx-auto" />
-        <p className="text-sm text-muted-foreground">Cost data unavailable for this project.</p>
+        <div>
+          <p className="text-sm font-medium text-muted-foreground mb-1">Budget tracking not set up yet</p>
+          <p className="text-xs text-muted-foreground">Add team member rates to track project costs</p>
+        </div>
       </div>
     )
   }
@@ -578,11 +585,11 @@ function CostOptimizationPanel({
               <div className="p-1.5 rounded-md bg-emerald-500/10">
                 <CircleDollarSign className="h-4 w-4 text-emerald-500" />
               </div>
-              <span className="text-xs text-muted-foreground">Sprint Budget</span>
+              <span className="text-xs text-muted-foreground">Project Budget</span>
             </div>
             <p className="text-xl font-bold">${costData.totalTeamCostPerSprint.toLocaleString()}</p>
             <p className="text-xs text-muted-foreground mt-1">
-              Spent: ${costData.spentSoFar.toLocaleString()}
+              Used: ${costData.spentSoFar.toLocaleString()}
             </p>
           </CardContent>
         </Card>
@@ -593,13 +600,13 @@ function CostOptimizationPanel({
               <div className={`p-1.5 rounded-md ${isOverBudget ? 'bg-red-500/10' : 'bg-blue-500/10'}`}>
                 <TrendingUp className={`h-4 w-4 ${isOverBudget ? 'text-red-500' : 'text-blue-500'}`} />
               </div>
-              <span className="text-xs text-muted-foreground">Projected Cost</span>
+              <span className="text-xs text-muted-foreground">Projected Total</span>
             </div>
             <p className="text-xl font-bold">${costData.projectedTotal.toLocaleString()}</p>
             {isOverBudget && (
               <p className="text-[10px] text-red-400 mt-1 flex items-center gap-1">
                 <ArrowUpRight className="h-3 w-3" />
-                {overrunPercent}% over budget
+                {overrunPercent}% over plan
               </p>
             )}
           </CardContent>
@@ -611,7 +618,7 @@ function CostOptimizationPanel({
               <div className="p-1.5 rounded-md bg-amber-500/10">
                 <Activity className="h-4 w-4 text-amber-500" />
               </div>
-              <span className="text-xs text-muted-foreground">Burn Rate</span>
+              <span className="text-xs text-muted-foreground">Daily Spend</span>
             </div>
             <p className="text-xl font-bold">${costData.burnRate.toLocaleString()}<span className="text-xs text-muted-foreground font-normal">/day</span></p>
           </CardContent>
@@ -623,9 +630,9 @@ function CostOptimizationPanel({
               <div className="p-1.5 rounded-md bg-purple-500/10">
                 <PieChart className="h-4 w-4 text-purple-500" />
               </div>
-              <span className="text-xs text-muted-foreground">Cost Efficiency</span>
+              <span className="text-xs text-muted-foreground">Tasks per $1K</span>
             </div>
-            <p className="text-xl font-bold">{costData.costEfficiency}<span className="text-xs text-muted-foreground font-normal"> tasks/$1k</span></p>
+            <p className="text-xl font-bold">{costData.costEfficiency}<span className="text-xs text-muted-foreground font-normal"> tasks</span></p>
           </CardContent>
         </Card>
       </div>
@@ -688,11 +695,11 @@ function CostOptimizationPanel({
               {costData.costSavingOpportunities.map((opp, i) => (
                 <div
                   key={i}
-                  className="p-3 rounded-lg border border-emerald-500/20 bg-emerald-500/5 space-y-1.5"
+                  className="p-3 rounded-lg border border-green-500/20 bg-green-500/5 space-y-1.5"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex items-center gap-1.5">
-                      <Badge variant="outline" className="text-[9px] px-1.5 py-0 bg-emerald-500/10 text-emerald-400 border-emerald-500/20">
+                      <Badge variant="outline" className="text-[9px] px-1.5 py-0 bg-green-500/10 text-green-400 border-green-500/20">
                         {opp.type}
                       </Badge>
                       <span className="text-xs font-medium">{opp.title}</span>
@@ -700,7 +707,7 @@ function CostOptimizationPanel({
                   </div>
                   <p className="text-[11px] text-muted-foreground leading-relaxed">{opp.description}</p>
                   <div className="flex items-center justify-between">
-                    <span className="text-[10px] text-emerald-400 font-medium flex items-center gap-1">
+                    <span className="text-[10px] text-green-400 font-medium flex items-center gap-1">
                       <ArrowDownRight className="h-3 w-3" />
                       Save ~${Math.round(opp.potentialSaving).toLocaleString()}
                     </span>
@@ -712,8 +719,8 @@ function CostOptimizationPanel({
               ))}
               {costData.costSavingOpportunities.length === 0 && (
                 <div className="text-center py-6 space-y-2">
-                  <CheckCircle2 className="h-6 w-6 text-emerald-500/30 mx-auto" />
-                  <p className="text-xs text-muted-foreground">No savings needed — costs are optimized!</p>
+                  <CheckCircle2 className="h-6 w-6 text-green-500/30 mx-auto" />
+                  <p className="text-xs text-muted-foreground">Costs are optimized!</p>
                 </div>
               )}
             </div>
@@ -738,12 +745,12 @@ function CostOptimizationPanel({
               {aiLoading ? (
                 <>
                   <Loader2 className="h-3.5 w-3.5 mr-2 animate-spin" />
-                  Analyzing costs...
+                  Analyzing budget...
                 </>
               ) : (
                 <>
                   <Sparkles className="h-3.5 w-3.5 mr-2" />
-                  Run AI Cost Analysis
+                  Optimize Budget
                 </>
               )}
             </Button>
@@ -756,7 +763,7 @@ function CostOptimizationPanel({
 
                 {aiAnalysis.suggestions.length > 0 && (
                   <div className="space-y-2">
-                    <p className="text-[10px] font-medium text-muted-foreground uppercase tracking-wider">AI Suggestions</p>
+                    <p className="text-[10px] font-medium text-muted-foreground uppercase tracking-wider">Smart Suggestions</p>
                     {aiAnalysis.suggestions.map((s, i) => (
                       <div key={i} className="p-2.5 rounded-lg border border-amber-500/15 bg-amber-500/5 space-y-1">
                         <div className="flex items-center gap-2">
@@ -777,7 +784,7 @@ function CostOptimizationPanel({
 
             {!aiAnalysis && !aiLoading && (
               <p className="text-xs text-muted-foreground text-center py-4">
-                Run AI analysis to get personalized cost optimization suggestions based on your project data.
+                Get smart suggestions to optimize your project budget
               </p>
             )}
           </CardContent>
@@ -796,7 +803,10 @@ function SprintHealthPanel({ healthData }: { healthData: SprintHealthData | null
     return (
       <div className="text-center py-16 space-y-3">
         <HeartPulse className="h-12 w-12 text-muted-foreground/30 mx-auto" />
-        <p className="text-sm text-muted-foreground">Sprint health data unavailable.</p>
+        <div>
+          <p className="text-sm font-medium text-muted-foreground mb-1">Project status not available</p>
+          <p className="text-xs text-muted-foreground">Complete a few tasks to see project health insights</p>
+        </div>
       </div>
     )
   }
@@ -805,15 +815,15 @@ function SprintHealthPanel({ healthData }: { healthData: SprintHealthData | null
     healthData.overallScore >= 70
       ? 'text-emerald-500'
       : healthData.overallScore >= 40
-      ? 'text-amber-500'
-      : 'text-red-500'
+        ? 'text-amber-500'
+        : 'text-red-500'
 
   const scoreGradient =
     healthData.overallScore >= 70
       ? 'from-emerald-500 to-teal-500'
       : healthData.overallScore >= 40
-      ? 'from-amber-500 to-orange-500'
-      : 'from-red-500 to-rose-500'
+        ? 'from-amber-500 to-orange-500'
+        : 'from-red-500 to-rose-500'
 
   const statusColors = {
     healthy: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20',
@@ -847,13 +857,13 @@ function SprintHealthPanel({ healthData }: { healthData: SprintHealthData | null
             {/* Summary */}
             <div className="flex-1 space-y-3">
               <div>
-                <h3 className="text-sm font-semibold">Sprint Health Score</h3>
+                <h3 className="text-sm font-semibold">Project Health</h3>
                 <p className="text-xs text-muted-foreground mt-0.5">
                   {healthData.overallScore >= 70
-                    ? 'Sprint is on track with healthy metrics across the board.'
+                    ? 'Project is on track with healthy progress.'
                     : healthData.overallScore >= 40
-                    ? 'Sprint has some areas of concern that need attention.'
-                    : 'Sprint is in critical condition — immediate action required.'}
+                      ? 'Some areas need attention to stay on track.'
+                      : 'Project needs immediate attention — critical issues detected.'}
                 </p>
               </div>
 
@@ -880,7 +890,7 @@ function SprintHealthPanel({ healthData }: { healthData: SprintHealthData | null
           <CardHeader className="pb-3">
             <CardTitle className="text-sm font-semibold flex items-center gap-2">
               <Gauge className="h-4 w-4 text-blue-500" />
-              Health Dimensions
+              Project Metrics
             </CardTitle>
           </CardHeader>
           <CardContent>
@@ -890,8 +900,8 @@ function SprintHealthPanel({ healthData }: { healthData: SprintHealthData | null
                   dim.status === 'healthy'
                     ? 'bg-emerald-500'
                     : dim.status === 'warning'
-                    ? 'bg-amber-500'
-                    : 'bg-red-500'
+                      ? 'bg-amber-500'
+                      : 'bg-red-500'
                 return (
                   <div key={dim.name} className="space-y-1.5">
                     <div className="flex items-center justify-between">
@@ -926,8 +936,8 @@ function SprintHealthPanel({ healthData }: { healthData: SprintHealthData | null
           <Card className="border-border/50 bg-card/50 backdrop-blur-sm">
             <CardHeader className="pb-3">
               <CardTitle className="text-sm font-semibold flex items-center gap-2">
-                <AlertTriangle className="h-4 w-4 text-red-500" />
-                Risk Factors
+                <AlertTriangle className="h-4 w-4 text-amber-500" />
+                Attention Needed
                 {healthData.riskFactors.length > 0 && (
                   <Badge variant="destructive" className="ml-auto text-[10px]">
                     {healthData.riskFactors.length}
@@ -966,7 +976,7 @@ function SprintHealthPanel({ healthData }: { healthData: SprintHealthData | null
             <CardHeader className="pb-3">
               <CardTitle className="text-sm font-semibold flex items-center gap-2">
                 <Lightbulb className="h-4 w-4 text-amber-500" />
-                Recommendations
+                Suggested Actions
               </CardTitle>
             </CardHeader>
             <CardContent>
@@ -1036,11 +1046,10 @@ function AgentCard({
 
   return (
     <div
-      className={`flex items-center gap-3 p-3 rounded-lg border transition-all ${
-        isActive
+      className={`flex items-center gap-3 p-3 rounded-lg border transition-all ${isActive
           ? 'border-border/50 bg-background/50'
           : 'border-border/30 bg-muted/30 opacity-60'
-      }`}
+        }`}
     >
       <div className={`p-1.5 rounded-md bg-muted/50 ${config.color}`}>
         <Icon className="h-3.5 w-3.5" />
@@ -1050,20 +1059,19 @@ function AgentCard({
           <span className="text-xs font-medium">{config.label}</span>
           <Badge
             variant="outline"
-            className={`text-[9px] px-1 py-0 ${
-              isActive ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20' : 'bg-muted'
-            }`}
+            className={`text-[9px] px-1 py-0 ${isActive ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20' : 'bg-muted'
+              }`}
           >
             {agent.status}
           </Badge>
         </div>
         <div className="flex items-center gap-2 mt-0.5">
           <span className="text-[10px] text-muted-foreground">
-            Trust: {(agent.trustScore * 100).toFixed(0)}%
+            Status: {(agent.trustScore * 100).toFixed(0)}%
           </span>
           <span className="text-[10px] text-muted-foreground">·</span>
           <span className="text-[10px] text-muted-foreground">
-            {agent.totalInteractions} runs
+            {agent.totalInteractions} tasks
           </span>
           {state?.mood && (
             <>
@@ -1074,7 +1082,7 @@ function AgentCard({
         </div>
         {agent.lastRunAt && (
           <p className="text-[10px] text-muted-foreground/60 mt-0.5">
-            Last run: {timeAgo(agent.lastRunAt)}
+            Last active: {timeAgo(agent.lastRunAt)}
           </p>
         )}
       </div>
@@ -1085,7 +1093,7 @@ function AgentCard({
           className="h-7 w-7"
           onClick={() => onRun(agent.id)}
           disabled={isPending || !isActive}
-          title="Run think cycle"
+          title="Assign tasks"
         >
           <Play className="h-3 w-3" />
         </Button>
@@ -1095,9 +1103,9 @@ function AgentCard({
           className="h-7 w-7"
           onClick={() => onToggle(agent.id)}
           disabled={isPending}
-          title={isActive ? 'Pause agent' : 'Activate agent'}
+          title={isActive ? 'Pause' : 'Activate'}
         >
-          {isActive ? <Pause className="h-3 w-3" /> : <Play className="h-3 w-3 text-emerald-500" />}
+          {isActive ? <Pause className="h-3 w-3" /> : <Play className="h-3 w-3 text-blue-500" />}
         </Button>
       </div>
     </div>

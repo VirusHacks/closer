@@ -19,55 +19,57 @@ type Props = {
 const DashboardClient = ({ data }: Props) => {
   return (
     <div className="p-6 space-y-6">
-      {/* Row 1: Sprint Progress + Issue Stats (most actionable info first) */}
+      {/* Hero Section: Project Health */}
       <div className="grid gap-6 md:grid-cols-2">
+        {/* Active Sprint - Most Important */}
         <SprintCard
           projectId={data.project.id}
           sprint={data.sprintProgress}
         />
+        {/* Current Work Status */}
         <IssueStatsCard
           projectId={data.project.id}
           stats={data.issueStats}
         />
       </div>
 
-      {/* Row 2: Team Overview + AI Actions */}
-      <div className="grid gap-6 md:grid-cols-2">
-        <TeamOverviewCard
-          projectId={data.project.id}
-          totalCount={data.team.totalCount}
-          members={data.team.members}
-        />
-        <AIProjectDashboardCard
-          projectId={data.project.id}
-          projectKey={data.project.key}
-          projectName={data.project.name}
-        />
-      </div>
-
-      {/* AI Features Section */}
-      <AIFeaturesCard projectId={data.project.id} />
-
-      {/* Row 3: Board + Backlog + Timeline */}
+      {/* Quick Overview Row */}
       <div className="grid gap-6 md:grid-cols-3">
         <BoardPreviewCard
           projectId={data.project.id}
           snapshot={data.boardSnapshot}
-        />
-        <BacklogPreviewCard
-          projectId={data.project.id}
-          projectKey={data.project.key}
-          totalCount={data.backlog.totalCount}
-          issues={data.backlog.preview}
         />
         <TimelinePreviewCard
           projectId={data.project.id}
           projectKey={data.project.key}
           issues={data.timeline.upcomingIssues}
         />
+        <TeamOverviewCard
+          projectId={data.project.id}
+          totalCount={data.team.totalCount}
+          members={data.team.members}
+        />
       </div>
 
-      {/* Row 4: Recent Activity (full width) */}
+      {/* AI Insights - Collapsed by default */}
+      <AIProjectDashboardCard
+        projectId={data.project.id}
+        projectKey={data.project.key}
+        projectName={data.project.name}
+      />
+
+      {/* Advanced Features Section - Collapsible */}
+      <AIFeaturesCard projectId={data.project.id} />
+
+      {/* Backlog Preview - Lower Priority */}
+      <BacklogPreviewCard
+        projectId={data.project.id}
+        projectKey={data.project.key}
+        totalCount={data.backlog.totalCount}
+        issues={data.backlog.preview}
+      />
+
+      {/* Activity Feed - Bottom */}
       <ActivityFeedCard
         projectId={data.project.id}
         projectKey={data.project.key}

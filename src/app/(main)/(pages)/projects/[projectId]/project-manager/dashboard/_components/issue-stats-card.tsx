@@ -56,7 +56,7 @@ const IssueStatsCard = ({ projectId, stats }: Props) => {
       <CardHeader className="flex flex-row items-center justify-between pb-2">
         <CardTitle className="text-base font-semibold flex items-center gap-2">
           <BarChart3 className="h-4 w-4" />
-          Issue Statistics
+          Work Progress
         </CardTitle>
         <Link href={`/projects/${projectId}/project-manager/issues`}>
           <Button variant="ghost" size="sm" className="gap-1">
@@ -69,7 +69,7 @@ const IssueStatsCard = ({ projectId, stats }: Props) => {
         {/* Total and Completion */}
         <div className="flex items-center justify-between">
           <div className="space-y-1">
-            <p className="text-sm text-muted-foreground">Total Issues</p>
+            <p className="text-sm text-muted-foreground">Total Tasks</p>
             <p className="text-2xl font-bold">{stats.total}</p>
           </div>
           <div className="text-right space-y-1">

@@ -3,33 +3,51 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Brain, TrendingUp, Users, Sparkles, ArrowRight, Gauge } from 'lucide-react';
+import { TrendingUp, Users, ArrowRight, Gauge, ChevronDown, ChevronUp, Settings } from 'lucide-react';
 import Link from 'next/link';
+import { useState } from 'react';
+import { cn } from '@/lib/utils';
 
 interface AIFeaturesCardProps {
   projectId: string;
 }
 
 export default function AIFeaturesCard({ projectId }: AIFeaturesCardProps) {
+  const [isExpanded, setIsExpanded] = useState(false);
+
   return (
-    <Card className="col-span-full">
-      <CardHeader className="pb-3">
+    <Card className="col-span-full border-dashed">
+      <CardHeader className="pb-3 cursor-pointer" onClick={() => setIsExpanded(!isExpanded)}>
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <Sparkles className="h-5 w-5 text-primary" />
-            <CardTitle className="text-base font-semibold">AI-Powered Features</CardTitle>
+            <Settings className="h-5 w-5 text-muted-foreground" />
+            <CardTitle className="text-base font-semibold">Advanced Tools</CardTitle>
+            <Badge variant="outline" className="text-xs">
+              Optional
+            </Badge>
           </div>
-          <Badge variant="outline" className="bg-primary/10 text-primary border-primary/20">
-            New
-          </Badge>
+          <Button variant="ghost" size="sm">
+            {isExpanded ? (
+              <>
+                Hide <ChevronUp className="ml-2 h-4 w-4" />
+              </>
+            ) : (
+              <>
+                Show More <ChevronDown className="ml-2 h-4 w-4" />
+              </>
+            )}
+          </Button>
         </div>
-        <p className="text-sm text-muted-foreground">
-          Leverage AI for intelligent project insights and delivery predictions
-        </p>
+        {!isExpanded && (
+          <p className="text-sm text-muted-foreground">
+            Access smart features for task automation and team planning
+          </p>
+        )}
       </CardHeader>
-      <CardContent>
+      
+      <CardContent className={cn("space-y-4", !isExpanded && "hidden")}>
         <div className="grid gap-4 md:grid-cols-3">
-          {/* Agent Collaboration Feature */}
+          {/* Team Workload Feature */}
           <Card className="border hover:border-primary/50 transition-all">
             <CardContent className="pt-4">
               <div className="flex items-start gap-3">
@@ -38,23 +56,19 @@ export default function AIFeaturesCard({ projectId }: AIFeaturesCardProps) {
                 </div>
                 <div className="flex-1 space-y-2">
                   <div>
-                    <h3 className="text-base font-medium">Agent Collaboration</h3>
+                    <h3 className="text-base font-medium">Team Workload</h3>
                     <p className="text-sm text-muted-foreground mt-1">
-                      Multi-agent AI system optimizes workload, detects burnout, and proposes task reassignments
+                      Smart system balances work across your team and suggests task assignments
                     </p>
                   </div>
                   <div className="flex flex-wrap gap-1.5 mt-2">
-                    <Badge variant="secondary" className="text-xs">
-                      <Brain className="h-3 w-3 mr-1" />
-                      7 AI Agents
-                    </Badge>
                     <Badge variant="secondary" className="text-xs">
                       Workload Balancing
                     </Badge>
                   </div>
                   <Link href={`/projects/${projectId}/project-manager/agent-collaboration`}>
                     <Button variant="outline" size="sm" className="w-full mt-3">
-                      Open Agent Dashboard
+                      View Dashboard
                       <ArrowRight className="ml-2 h-3 w-3" />
                     </Button>
                   </Link>
@@ -63,7 +77,7 @@ export default function AIFeaturesCard({ projectId }: AIFeaturesCardProps) {
             </CardContent>
           </Card>
 
-          {/* Predictive Delivery Engine Feature */}
+          {/* Delivery Predictions Feature */}
           <Card className="border hover:border-primary/50 transition-all">
             <CardContent className="pt-4">
               <div className="flex items-start gap-3">
@@ -72,23 +86,19 @@ export default function AIFeaturesCard({ projectId }: AIFeaturesCardProps) {
                 </div>
                 <div className="flex-1 space-y-2">
                   <div>
-                    <h3 className="text-base font-medium">Predictive Delivery Engine</h3>
+                    <h3 className="text-base font-medium">Delivery Predictions</h3>
                     <p className="text-sm text-muted-foreground mt-1">
-                      Monte Carlo simulations provide 90% confidence delivery predictions for sales commitments
+                      Predicts project completion dates based on your team's progress and velocity
                     </p>
                   </div>
                   <div className="flex flex-wrap gap-1.5 mt-2">
                     <Badge variant="secondary" className="text-xs">
-                      <TrendingUp className="h-3 w-3 mr-1" />
-                      90% Confidence
-                    </Badge>
-                    <Badge variant="secondary" className="text-xs">
-                      What-If Scenarios
+                      High Confidence
                     </Badge>
                   </div>
                   <Link href={`/projects/${projectId}/project-manager/delivery-engine`}>
                     <Button variant="outline" size="sm" className="w-full mt-3">
-                      Open Delivery Engine
+                      View Predictions
                       <ArrowRight className="ml-2 h-3 w-3" />
                     </Button>
                   </Link>
@@ -108,21 +118,17 @@ export default function AIFeaturesCard({ projectId }: AIFeaturesCardProps) {
                   <div>
                     <h3 className="text-base font-medium">Resource Planning</h3>
                     <p className="text-sm text-muted-foreground mt-1">
-                      Thompson Sampling optimizes task assignment with skill matching, burnout modeling, and Pareto scoring
+                      Optimizes task assignments by matching skills and preventing team burnout
                     </p>
                   </div>
                   <div className="flex flex-wrap gap-1.5 mt-2">
                     <Badge variant="secondary" className="text-xs">
-                      <Gauge className="h-3 w-3 mr-1" />
-                      Utilization Heatmap
-                    </Badge>
-                    <Badge variant="secondary" className="text-xs">
-                      Skill Matching
+                      Smart Matching
                     </Badge>
                   </div>
                   <Link href={`/projects/${projectId}/project-manager/resource-planning`}>
                     <Button variant="outline" size="sm" className="w-full mt-3">
-                      Open Resource Planning
+                      Open Planner
                       <ArrowRight className="ml-2 h-3 w-3" />
                     </Button>
                   </Link>
@@ -130,26 +136,6 @@ export default function AIFeaturesCard({ projectId }: AIFeaturesCardProps) {
               </div>
             </CardContent>
           </Card>
-        </div>
-
-        {/* Quick Stats */}
-        <div className="mt-6 grid grid-cols-4 gap-4 pt-4 border-t">
-          <div className="text-center">
-            <p className="text-2xl font-bold text-primary">7</p>
-            <p className="text-sm text-muted-foreground">AI Agents</p>
-          </div>
-          <div className="text-center">
-            <p className="text-2xl font-bold text-primary">10K</p>
-            <p className="text-sm text-muted-foreground">Monte Carlo Runs</p>
-          </div>
-          <div className="text-center">
-            <p className="text-2xl font-bold text-primary">90%</p>
-            <p className="text-sm text-muted-foreground">Confidence</p>
-          </div>
-          <div className="text-center">
-            <p className="text-2xl font-bold text-primary">Pareto</p>
-            <p className="text-sm text-muted-foreground">Optimal Scoring</p>
-          </div>
         </div>
       </CardContent>
     </Card>
