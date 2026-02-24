@@ -179,10 +179,15 @@ class GeminiClient {
         try {
           parsed = JSON.parse(jsonText)
         } catch (parseError) {
+          console.error('[GEMINI] Failed to parse JSON')
+          console.error('[GEMINI] Raw response:', result.text)
+          console.error('[GEMINI] Extracted JSON:', jsonText)
+          console.error('[GEMINI] Parse error:', parseError)
+          
           throw new AIError(
             'Failed to parse AI response as JSON',
             'INVALID_RESPONSE',
-            { rawText: result.text, parseError }
+            { rawText: result.text, extractedJSON: jsonText, parseError }
           )
         }
 
@@ -195,6 +200,10 @@ class GeminiClient {
             durationMs: result.durationMs,
           }
         } catch (validationError) {
+          console.error('[GEMINI] Validation failed')
+          console.error('[GEMINI] Parsed data:', JSON.stringify(parsed, null, 2))
+          console.error('[GEMINI] Validation error:', validationError)
+          
           throw new AIError(
             'AI response failed validation',
             'VALIDATION_ERROR',
@@ -225,19 +234,50 @@ class GeminiClient {
    * Extract JSON from a potentially markdown-wrapped response
    */
   private extractJSON(text: string): string {
-    // Try to find JSON in code blocks
+    // Remove any leading/trailing whitespace
+    text = text.trim()
+    
+    // Try to find JSON in code blocks (with or without language identifier)
     const jsonBlockMatch = text.match(/```(?:json)?\s*([\s\S]*?)```/)
     if (jsonBlockMatch) {
       return jsonBlockMatch[1].trim()
     }
 
-    // Try to find raw JSON (object or array)
-    const jsonMatch = text.match(/(\{[\s\S]*\}|\[[\s\S]*\])/)
-    if (jsonMatch) {
-      return jsonMatch[1].trim()
+    // Remove any text before the first { or [
+    const firstBrace = text.indexOf('{')
+    const firstBracket = text.indexOf('[')
+    
+    let startPos = -1
+    if (firstBrace !== -1 && firstBracket !== -1) {
+      startPos = Math.min(firstBrace, firstBracket)
+    } else if (firstBrace !== -1) {
+      startPos = firstBrace
+    } else if (firstBracket !== -1) {
+      startPos = firstBracket
+    }
+    
+    if (startPos !== -1) {
+      text = text.substring(startPos)
+    }
+    
+    // Remove any text after the last } or ]
+    const lastBrace = text.lastIndexOf('}')
+    const lastBracket = text.lastIndexOf(']')
+    
+    let endPos = -1
+    if (lastBrace !== -1 && lastBracket !== -1) {
+      endPos = Math.max(lastBrace, lastBracket)
+    } else if (lastBrace !== -1) {
+      endPos = lastBrace
+    } else if (lastBracket !== -1) {
+      endPos = lastBracket
+    }
+    
+    if (endPos !== -1) {
+      text = text.substring(0, endPos + 1)
     }
 
-    // Return as-is and let parsing fail if needed
+    // Return cleaned text
     return text.trim()
   }
 

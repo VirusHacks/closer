@@ -12,6 +12,7 @@ import { buildAgentContext } from '@/lib/agents/context-builder'
 import { getAgent } from '@/lib/agents/factory'
 import type { AgentDecisionStatus } from '@prisma/client'
 import { geminiClient } from '@/lib/ai/gemini.client'
+import { z } from 'zod'
 
 // ==========================================
 // Initialize agents for a project
@@ -790,6 +791,21 @@ export async function getCostAndHealthData(projectId: string): Promise<{
 // AI Cost Optimization Analysis
 // ==========================================
 
+// Zod schema for cost optimization response validation
+const CostOptimizationSchema = z.object({
+  analysis: z.string().min(10, 'Analysis must be at least 10 characters'),
+  suggestions: z.array(
+    z.object({
+      title: z.string(),
+      impact: z.enum(['High', 'Medium', 'Low']),
+      effort: z.enum(['Low', 'Medium', 'High']),
+      saving: z.string(),
+    })
+  ).min(1, 'Must provide at least one suggestion')
+})
+
+type CostOptimizationResponse = z.infer<typeof CostOptimizationSchema>
+
 export async function runCostOptimizationAnalysis(projectId: string): Promise<{
   analysis: string
   suggestions: { title: string; impact: string; effort: string; saving: string }[]
@@ -823,28 +839,48 @@ Analyze this data and provide:
 1. A brief 2-3 sentence analysis of the cost situation
 2. 3-5 specific actionable suggestions to optimize costs
 
-Return JSON:
+IMPORTANT: Return ONLY valid JSON with this exact structure, no markdown formatting:
 {
   "analysis": "brief analysis text",
   "suggestions": [
-    { "title": "short title", "impact": "High/Medium/Low", "effort": "Low/Medium/High", "saving": "$X" }
+    { "title": "short title", "impact": "High", "effort": "Low", "saving": "$500" }
   ]
-}`
+}
 
-    const result = await geminiClient.generateJSON(
-      'You are a project cost optimization analyst. Return valid JSON only.',
+Rules:
+- analysis: must be a string
+- suggestions: must be an array with at least 1 item
+- impact: must be exactly "High", "Medium", or "Low"
+- effort: must be exactly "Low", "Medium", or "High"
+- saving: must be a string like "$500"
+- Return raw JSON only, no code blocks or markdown`
+
+    const result = await geminiClient.generateJSON<CostOptimizationResponse>(
+      'You are a project cost optimization analyst. You must return ONLY valid JSON with no markdown formatting or code blocks. Follow the exact schema provided in the prompt.',
       prompt,
-      (data: any) => data as { analysis: string; suggestions: { title: string; impact: string; effort: string; saving: string }[] },
-      { temperature: 0.2, maxTokens: 1500 }
+      (data: unknown) => CostOptimizationSchema.parse(data),
+      { temperature: 0.2, maxTokens: 1500, retries: 3 }
     )
 
-    return { analysis: result.data.analysis, suggestions: result.data.suggestions }
+    return { 
+      analysis: result.data.analysis, 
+      suggestions: result.data.suggestions 
+    }
   } catch (error: any) {
     console.error('[COST_OPTIMIZATION] AI analysis failed:', error)
+    
+    // Log additional details for debugging
+    if (error.details?.rawText) {
+      console.error('[COST_OPTIMIZATION] Raw AI response:', error.details.rawText)
+    }
+    if (error.details?.parsed) {
+      console.error('[COST_OPTIMIZATION] Parsed but invalid data:', error.details.parsed)
+    }
+    
     return {
-      analysis: 'Unable to run AI cost analysis at this time.',
+      analysis: 'Unable to run AI cost analysis at this time. Please try again.',
       suggestions: [],
-      error: error.message,
+      error: error.message || 'Unknown error',
     }
   }
 }
