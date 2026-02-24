@@ -261,10 +261,6 @@ The main dashboard provides a unified view with 14 widget components:
 - **Department Roles:** Developer, QA Tester, Finance, Sales, Executive, Project Manager
 - **Super User System:** Designated admins can override role assignment when accessing any project, selecting from all department roles via a dropdown
 
-### Billing
-- Stripe integration for premium features
-- Credit-based usage system (Free / Pro / Unlimited tiers)
-
 ---
 
 ## 🏗️ Architecture
