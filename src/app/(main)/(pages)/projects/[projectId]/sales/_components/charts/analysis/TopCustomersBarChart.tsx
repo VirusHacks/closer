@@ -21,16 +21,16 @@ const CustomTooltip = ({ active, payload, label }: any) => {
   if (active && payload && payload.length) {
     const value = payload[0].value as number;
     return (
-      <div className="bg-[#0a0a0a] border border-gray-700 rounded-lg p-3 shadow-xl">
+      <div className="bg-card border rounded-lg p-3 shadow-xl">
         <p className="font-semibold text-sm text-white mb-2">{label}</p>
-        <p className="text-sm font-bold text-amber-400">{formatCurrency(value)}</p>
+        <p className="text-sm font-bold text-white">{formatCurrency(value)}</p>
       </div>
     );
   }
   return null;
 };
 
-const COLORS = ["#8b5cf6", "#3b82f6", "#10b981", "#f59e0b", "#ef4444", "#ec4899", "#06b6d4", "#6366f1", "#a855f7", "#14b8a6"];
+const GRAYSCALE_COLORS = ["#ffffff", "#f5f5f5", "#e5e5e5", "#d4d4d4", "#a3a3a3", "#8c8c8c", "#737373", "#525252", "#404040", "#262626"];
 
 export default function TopCustomersBarChart() {
   const { topCustomers } = useDashboardDataContext();
@@ -52,15 +52,15 @@ export default function TopCustomersBarChart() {
   const totalSpent = data.reduce((sum, item) => sum + item.revenue, 0);
 
   return (
-    <Card className="bg-[#0a0a0a] border border-gray-800">
-      <CardHeader className="border-b border-gray-800">
+    <Card className="bg-card border">
+      <CardHeader className="border-b">
         <div className="flex items-center justify-between">
           <div className="flex-1">
-            <CardTitle className="text-xl font-bold flex items-center gap-2">
-              <Users className="h-5 w-5 text-amber-400" />
+            <CardTitle className="text-lg font-semibold flex items-center gap-2">
+              <Users className="h-5 w-5" />
               Top Customers by Spending
             </CardTitle>
-            <CardDescription className="mt-1 text-gray-400 text-sm">
+            <CardDescription className="mt-1 text-sm">
               Customer #{topCustomer.customerId} leads with {formatCurrency(topCustomer.revenue)} • Total: {formatCurrency(totalSpent)}
             </CardDescription>
           </div>
@@ -68,7 +68,7 @@ export default function TopCustomersBarChart() {
             variant="outline"
             size="sm"
             onClick={() => router.push("/dashboard/customers")}
-            className="ml-4 border-purple-500/30 hover:bg-purple-500/10"
+            className="ml-4 border-white/20 hover:bg-white/5"
           >
             View Details
             <ArrowRight className="h-4 w-4 ml-2" />
@@ -98,7 +98,7 @@ export default function TopCustomersBarChart() {
               <Tooltip content={<CustomTooltip />} />
               <Bar dataKey="revenue" radius={[8, 8, 0, 0]}>
                 {chartData.map((entry, index) => (
-                  <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                  <Cell key={`cell-${index}`} fill={GRAYSCALE_COLORS[index % GRAYSCALE_COLORS.length]} />
                 ))}
               </Bar>
             </BarChart>

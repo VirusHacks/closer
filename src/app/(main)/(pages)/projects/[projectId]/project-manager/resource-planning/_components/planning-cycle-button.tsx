@@ -36,7 +36,7 @@ const PlanningCycleButton = ({ projectId }: Props) => {
       onClick={handleRun}
       disabled={isPending}
       size="sm"
-      className="gap-1.5 h-8 text-xs bg-gradient-to-r from-violet-600 to-purple-600 hover:from-violet-700 hover:to-purple-700 text-white shadow-sm"
+      className="gap-1.5 h-8 text-xs bg-white/10 hover:bg-white/15 border-2 border-white/30 font-bold text-white shadow-sm"
     >
       {isPending ? (
         <Loader2 className="h-3.5 w-3.5 animate-spin" />

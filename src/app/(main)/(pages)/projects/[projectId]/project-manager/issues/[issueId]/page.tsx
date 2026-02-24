@@ -24,11 +24,11 @@ import IssueActions from './_components/issue-actions'
 import AIAssigneeSuggestionButton from './_components/ai-assignee-suggestion-button'
 
 const issueTypeIcons: Record<IssueType, React.ReactNode> = {
-  EPIC: <Zap className="h-5 w-5 text-purple-500" />,
-  STORY: <BookOpen className="h-5 w-5 text-green-500" />,
-  TASK: <CheckSquare className="h-5 w-5 text-blue-500" />,
-  BUG: <Bug className="h-5 w-5 text-red-500" />,
-  SUBTASK: <Layers className="h-5 w-5 text-gray-500" />,
+  EPIC: <Zap className="h-5 w-5 text-white opacity-100" />,
+  STORY: <BookOpen className="h-5 w-5 text-white opacity-80" />,
+  TASK: <CheckSquare className="h-5 w-5 text-white opacity-60" />,
+  BUG: <Bug className="h-5 w-5 text-white opacity-90" />,
+  SUBTASK: <Layers className="h-5 w-5 text-white opacity-40" />,
 }
 
 const issueTypeLabels: Record<IssueType, string> = {
@@ -40,10 +40,10 @@ const issueTypeLabels: Record<IssueType, string> = {
 }
 
 const priorityIcons: Record<IssuePriority, React.ReactNode> = {
-  LOW: <ArrowDown className="h-4 w-4 text-gray-400" />,
-  MEDIUM: <Minus className="h-4 w-4 text-yellow-500" />,
-  HIGH: <ArrowUp className="h-4 w-4 text-orange-500" />,
-  CRITICAL: <AlertTriangle className="h-4 w-4 text-red-500" />,
+  LOW: <ArrowDown className="h-4 w-4 text-white opacity-40 font-light" />,
+  MEDIUM: <Minus className="h-4 w-4 text-white opacity-60 font-normal" />,
+  HIGH: <ArrowUp className="h-4 w-4 text-white opacity-80 font-semibold" />,
+  CRITICAL: <AlertTriangle className="h-4 w-4 text-white opacity-100 font-bold" />,
 }
 
 const priorityLabels: Record<IssuePriority, string> = {
@@ -149,7 +149,7 @@ const IssueDetailPage = async ({ params }: Props) => {
                     href={`/projects/${params.projectId}/project-manager/issues/${subtask.id}`}
                     className="flex items-center gap-3 p-3 rounded-lg border hover:border-primary/50 transition-colors"
                   >
-                    <Layers className="h-4 w-4 text-gray-500" />
+                    <Layers className="h-4 w-4 text-white opacity-40" />
                     <span className="font-mono text-sm text-muted-foreground">
                       {issue.project.key}-{subtask.number}
                     </span>

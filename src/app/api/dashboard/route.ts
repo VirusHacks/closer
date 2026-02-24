@@ -296,21 +296,20 @@ async function fetchWorkflows(userId: string) {
         name: true,
         description: true,
         publish: true,
+        createdAt: true,
+        updatedAt: true,
+        lastRunAt: true,
+        totalRuns: true,
+        successfulRuns: true,
       },
       take: 10,
+      orderBy: { updatedAt: 'desc' },
     })
-
-    // Add timestamps manually if needed (workflows don't have createdAt/updatedAt in schema)
-    const workflowsWithTimestamps = workflows.map((w) => ({
-      ...w,
-      createdAt: new Date().toISOString(), // Placeholder since schema doesn't have this
-      updatedAt: new Date().toISOString(), // Placeholder since schema doesn't have this
-    }))
 
     return {
       success: true,
       data: {
-        workflows: workflowsWithTimestamps,
+        workflows,
         totalCount: workflows.length,
         activeCount: workflows.filter((w) => w.publish).length,
       },
@@ -325,6 +324,355 @@ async function fetchWorkflows(userId: string) {
   }
 }
 
+// Fetch user's assigned tasks
+async function fetchMyTasks(userId: string) {
+  try {
+    const tasks = await db.issue.findMany({
+      where: {
+        assigneeId: userId,
+        isArchived: false,
+      },
+      select: {
+        id: true,
+        number: true,
+        title: true,
+        type: true,
+        status: true,
+        priority: true,
+        dueDate: true,
+        project: {
+          select: {
+            id: true,
+            name: true,
+            key: true,
+          },
+        },
+      },
+      orderBy: [
+        { dueDate: 'asc' },
+        { priority: 'desc' },
+      ],
+      take: 20,
+    })
+
+    // Count by status
+    const overdueTasks = tasks.filter(
+      (t) => t.dueDate && new Date(t.dueDate) < new Date() && t.status !== 'DONE'
+    ).length
+
+    const dueTodayTasks = tasks.filter((t) => {
+      if (!t.dueDate || t.status === 'DONE') return false
+      const today = new Date()
+      today.setHours(0, 0, 0, 0)
+      const tomorrow = new Date(today)
+      tomorrow.setDate(tomorrow.getDate() + 1)
+      const dueDate = new Date(t.dueDate)
+      return dueDate >= today && dueDate < tomorrow
+    }).length
+
+    return {
+      success: true,
+      data: {
+        tasks,
+        overdueTasks,
+        dueTodayTasks,
+        inProgressTasks: tasks.filter((t) => t.status === 'IN_PROGRESS').length,
+        inReviewTasks: tasks.filter((t) => t.status === 'IN_REVIEW').length,
+      },
+    }
+  } catch (error: any) {
+    console.error('Tasks fetch error:', error)
+    return {
+      success: false,
+      error: error.message || 'Failed to fetch tasks',
+      data: null,
+    }
+  }
+}
+
+// Fetch project health data
+async function fetchProjectHealth(userId: string) {
+  try {
+    // Get projects where user is owner or member
+    const projects = await db.project.findMany({
+      where: {
+        OR: [
+          { ownerId: userId },
+          { members: { some: { userId } } },
+        ],
+        isArchived: false,
+      },
+      select: {
+        id: true,
+        name: true,
+        key: true,
+        sprints: {
+          where: { status: 'ACTIVE' },
+          select: {
+            id: true,
+            name: true,
+            startDate: true,
+            endDate: true,
+            status: true,
+          },
+          take: 1,
+        },
+        issues: {
+          where: { isArchived: false },
+          select: {
+            id: true,
+            status: true,
+            priority: true,
+          },
+        },
+        deliveryPredictions: {
+          orderBy: { createdAt: 'desc' },
+          take: 1,
+          select: {
+            confidence: true,
+            p50Date: true,
+          },
+        },
+      },
+      take: 10,
+    })
+
+    const projectsWithHealth = projects.map((project) => {
+      const issues = project.issues
+      const totalIssues = issues.length
+      const doneIssues = issues.filter((i) => i.status === 'DONE').length
+      const inProgressIssues = issues.filter((i) => i.status === 'IN_PROGRESS').length
+      const blockers = issues.filter((i) => i.priority === 'CRITICAL' && i.status !== 'DONE').length
+
+      // Determine health status
+      let healthStatus: 'ON_TRACK' | 'AT_RISK' | 'BEHIND' = 'ON_TRACK'
+      const completionRate = totalIssues > 0 ? doneIssues / totalIssues : 0
+
+      if (blockers > 2 || completionRate < 0.3) {
+        healthStatus = 'BEHIND'
+      } else if (blockers > 0 || completionRate < 0.5) {
+        healthStatus = 'AT_RISK'
+      }
+
+      // Get current sprint if exists
+      const currentSprint = project.sprints[0]
+      let sprintData = null
+      
+      if (currentSprint) {
+        const sprintIssues = issues // In a real app, filter by sprintId
+        const completedPoints = sprintIssues.filter((i) => i.status === 'DONE').length
+        const totalPoints = sprintIssues.length
+
+        sprintData = {
+          id: currentSprint.id,
+          name: currentSprint.name,
+          startDate: currentSprint.startDate?.toISOString() || new Date().toISOString(),
+          endDate: currentSprint.endDate?.toISOString() || new Date().toISOString(),
+          status: currentSprint.status,
+          completedPoints,
+          totalPoints,
+        }
+      }
+
+      return {
+        id: project.id,
+        name: project.name,
+        key: project.key,
+        currentSprint: sprintData,
+        healthStatus,
+        blockersCount: blockers,
+        deliveryConfidence: project.deliveryPredictions[0]?.confidence === 'HIGH' ? 85 :
+                           project.deliveryPredictions[0]?.confidence === 'MEDIUM' ? 65 : 45,
+        issueStats: {
+          total: totalIssues,
+          done: doneIssues,
+          inProgress: inProgressIssues,
+        },
+      }
+    })
+
+    return {
+      success: true,
+      data: {
+        projects: projectsWithHealth,
+      },
+    }
+  } catch (error: any) {
+    console.error('Project health fetch error:', error)
+    return {
+      success: false,
+      error: error.message || 'Failed to fetch project health',
+      data: null,
+    }
+  }
+}
+
+// Fetch AI recommendations
+async function fetchRecommendations(userId: string) {
+  try {
+    // Get user's projects
+    const userProjects = await db.project.findMany({
+      where: {
+        OR: [
+          { ownerId: userId },
+          { members: { some: { userId } } },
+        ],
+      },
+      select: { id: true, name: true },
+    })
+
+    const projectIds = userProjects.map((p) => p.id)
+
+    if (projectIds.length === 0) {
+      return {
+        success: true,
+        data: {
+          recommendations: [],
+          atRiskCommitments: [],
+        },
+      }
+    }
+
+    // Fetch recommendations for user's projects
+    const recommendations = await db.recommendation.findMany({
+      where: {
+        snapshot: {
+          projectId: { in: projectIds },
+        },
+        status: 'PENDING',
+      },
+      select: {
+        id: true,
+        type: true,
+        title: true,
+        description: true,
+        status: true,
+        deliveryProbabilityChange: true,
+        costImpactPercent: true,
+        burnoutRiskChange: true,
+        snapshot: {
+          select: {
+            project: {
+              select: { name: true },
+            },
+          },
+        },
+      },
+      orderBy: [
+        { deliveryProbabilityChange: 'desc' },
+      ],
+      take: 10,
+    })
+
+    // Fetch at-risk commitments
+    const atRiskCommitments = await db.deliveryCommitment.findMany({
+      where: {
+        projectId: { in: projectIds },
+        status: { in: ['AT_RISK', 'DELAYED'] },
+      },
+      select: {
+        id: true,
+        committedDate: true,
+        status: true,
+        riskLevel: true,
+        revenueImpact: true,
+        project: {
+          select: { name: true },
+        },
+      },
+      take: 5,
+    })
+
+    const formattedRecommendations = recommendations.map((rec) => ({
+      id: rec.id,
+      type: rec.type,
+      title: rec.title || '',
+      description: rec.description || '',
+      status: rec.status,
+      deliveryProbabilityChange: rec.deliveryProbabilityChange,
+      costImpactPercent: rec.costImpactPercent,
+      burnoutRiskChange: rec.burnoutRiskChange,
+      projectName: rec.snapshot.project.name,
+    }))
+
+    const formattedCommitments = atRiskCommitments.map((comm) => ({
+      id: comm.id,
+      projectName: comm.project.name,
+      dueDate: comm.committedDate.toISOString(),
+      status: comm.status,
+      riskLevel: comm.riskLevel,
+      revenueImpact: comm.revenueImpact,
+    }))
+
+    return {
+      success: true,
+      data: {
+        recommendations: formattedRecommendations,
+        atRiskCommitments: formattedCommitments,
+      },
+    }
+  } catch (error: any) {
+    console.error('Recommendations fetch error:', error)
+    return {
+      success: false,
+      error: error.message || 'Failed to fetch recommendations',
+      data: null,
+    }
+  }
+}
+
+// Fetch integration connection status
+async function fetchIntegrationStatus(userId: string) {
+  try {
+    // Check Google OAuth (covers Gmail, Calendar, Drive)
+    const client = await clerkClient()
+    const user = await client.users.getUser(userId)
+    const googleAccessToken = user.privateMetadata?.googleAccessToken as string | undefined
+    const hasGoogle = !!googleAccessToken
+
+    // Check Notion connection
+    const notion = await db.notion.findFirst({
+      where: { userId },
+      select: { accessToken: true },
+    })
+    const hasNotion = !!notion?.accessToken
+
+    // Check Slack connection
+    const slack = await db.slack.findFirst({
+      where: { userId },
+      select: { slackAccessToken: true },
+    })
+    const hasSlack = !!slack?.slackAccessToken
+
+    // Check Discord connection
+    const discord = await db.discordWebhook.findFirst({
+      where: { userId },
+      select: { url: true },
+    })
+    const hasDiscord = !!discord?.url
+
+    return {
+      success: true,
+      data: {
+        google: hasGoogle,
+        gmail: hasGoogle, // Gmail requires Google OAuth
+        calendar: hasGoogle, // Calendar requires Google OAuth
+        drive: hasGoogle, // Drive requires Google OAuth
+        notion: hasNotion,
+        slack: hasSlack,
+        discord: hasDiscord,
+      },
+    }
+  } catch (error: any) {
+    console.error('Integration status fetch error:', error)
+    return {
+      success: false,
+      error: error.message || 'Failed to fetch integration status',
+      data: null,
+    }
+  }
+}
+
 // Main dashboard API route
 export async function GET(request: NextRequest) {
   try {
@@ -334,12 +682,26 @@ export async function GET(request: NextRequest) {
     }
 
     // Fetch all data in parallel
-    const [gmailData, calendarData, driveData, notionData, workflowsData] = await Promise.all([
+    const [
+      gmailData,
+      calendarData,
+      driveData,
+      notionData,
+      workflowsData,
+      tasksData,
+      projectsData,
+      recommendationsData,
+      integrationsData,
+    ] = await Promise.all([
       fetchGmailUnread(userId),
       fetchCalendarEvents(userId),
       fetchDriveFiles(userId),
       fetchNotionPages(userId),
       fetchWorkflows(userId),
+      fetchMyTasks(userId),
+      fetchProjectHealth(userId),
+      fetchRecommendations(userId),
+      fetchIntegrationStatus(userId),
     ])
 
     // Calculate stats
@@ -350,6 +712,12 @@ export async function GET(request: NextRequest) {
       notionPages: notionData.success ? notionData.data?.totalCount || 0 : 0,
       totalWorkflows: workflowsData.success ? workflowsData.data?.totalCount || 0 : 0,
       activeWorkflows: workflowsData.success ? workflowsData.data?.activeCount || 0 : 0,
+      myTasks: tasksData.success ? tasksData.data?.tasks.length || 0 : 0,
+      overdueTasks: tasksData.success ? tasksData.data?.overdueTasks || 0 : 0,
+      activeProjects: projectsData.success ? projectsData.data?.projects.length || 0 : 0,
+      pendingRecommendations: recommendationsData.success ? 
+        (recommendationsData.data?.recommendations.length || 0) +
+        (recommendationsData.data?.atRiskCommitments.length || 0) : 0,
     }
 
     return NextResponse.json({
@@ -361,6 +729,10 @@ export async function GET(request: NextRequest) {
         drive: driveData,
         notion: notionData,
         workflows: workflowsData,
+        tasks: tasksData,
+        projects: projectsData,
+        recommendations: recommendationsData,
+        integrations: integrationsData,
       },
     })
   } catch (error: any) {

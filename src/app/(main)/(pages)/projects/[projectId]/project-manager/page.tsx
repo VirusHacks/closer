@@ -103,8 +103,8 @@ const ProjectDetailPage = async ({ params }: Props) => {
             className="rounded-lg border p-4 hover:border-primary/50 transition-colors group"
           >
             <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-500/10 group-hover:bg-blue-500/20 transition-colors">
-                <ListTodo className="h-5 w-5 text-blue-500" />
+              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-white/10 group-hover:bg-white/15 transition-colors">
+                <ListTodo className="h-5 w-5 text-white" />
               </div>
               <div>
                 <p className="text-base font-semibold">My Tasks</p>
@@ -120,8 +120,8 @@ const ProjectDetailPage = async ({ params }: Props) => {
             className="rounded-lg border p-4 hover:border-primary/50 transition-colors group"
           >
             <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-purple-500/10 group-hover:bg-purple-500/20 transition-colors">
-                <LayoutGrid className="h-5 w-5 text-purple-500" />
+              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-white/10 group-hover:bg-white/15 transition-colors">
+                <LayoutGrid className="h-5 w-5 text-white" />
               </div>
               <div>
                 <p className="text-base font-semibold">Team Board</p>
@@ -137,8 +137,8 @@ const ProjectDetailPage = async ({ params }: Props) => {
             className="rounded-lg border p-4 hover:border-primary/50 transition-colors group"
           >
             <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-pink-500/10 group-hover:bg-pink-500/20 transition-colors">
-                <CalendarDays className="h-5 w-5 text-pink-500" />
+              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-white/10 group-hover:bg-white/15 transition-colors">
+                <CalendarDays className="h-5 w-5 text-white" />
               </div>
               <div>
                 <p className="text-base font-semibold">Calendar</p>
@@ -154,8 +154,8 @@ const ProjectDetailPage = async ({ params }: Props) => {
             className="rounded-lg border p-4 hover:border-primary/50 transition-colors group"
           >
             <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-indigo-500/10 group-hover:bg-indigo-500/20 transition-colors">
-                <Users className="h-5 w-5 text-indigo-500" />
+              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-white/10 group-hover:bg-white/15 transition-colors">
+                <Users className="h-5 w-5 text-white" />
               </div>
               <div>
                 <p className="text-base font-semibold">Team</p>

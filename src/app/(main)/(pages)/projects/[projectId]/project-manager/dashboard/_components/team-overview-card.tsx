@@ -29,10 +29,10 @@ type Props = {
 }
 
 const ROLE_CONFIG: Record<ProjectRole | 'OWNER', { label: string; icon: React.ElementType; color: string }> = {
-  OWNER: { label: 'Owner', icon: Crown, color: 'text-yellow-500' },
-  ADMIN: { label: 'Admin', icon: Shield, color: 'text-blue-500' },
-  MEMBER: { label: 'Member', icon: UserCheck, color: 'text-green-500' },
-  VIEWER: { label: 'Viewer', icon: Eye, color: 'text-gray-500' },
+  OWNER: { label: 'Owner', icon: Crown, color: 'text-white font-bold opacity-100' },
+  ADMIN: { label: 'Admin', icon: Shield, color: 'text-white font-semibold opacity-80' },
+  MEMBER: { label: 'Member', icon: UserCheck, color: 'text-white font-normal opacity-60' },
+  VIEWER: { label: 'Viewer', icon: Eye, color: 'text-white font-light opacity-40' },
 }
 
 const TeamOverviewCard = ({ projectId, totalCount, members }: Props) => {

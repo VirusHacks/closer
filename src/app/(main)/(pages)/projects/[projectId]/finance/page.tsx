@@ -5,23 +5,58 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { DollarSign, ArrowLeft, Loader2 } from 'lucide-react'
 import Link from 'next/link'
-import { getResourcePlanningData } from '../project-manager/resource-planning/_actions/resource-actions'
+import {
+  getBudgetOverview,
+  getCostTrendAnalysis,
+  getResourceCostBreakdown,
+  getExpensesByCategory,
+  getROIMetrics,
+  getBudgetAlerts,
+  getCostOptimizationSuggestions,
+  getBurnRateData,
+} from './_actions/finance-actions'
 import FinanceDashboardClient from './_components/finance-dashboard-client'
+import BudgetConfigButton from './_components/budget-config-button'
 
 type Props = {
   params: { projectId: string }
 }
 
 const FinanceDashboardContent = async ({ projectId }: { projectId: string }) => {
-  const result = await getResourcePlanningData(projectId)
-  if (result.error || !result.data) {
-    return (
-      <div className="p-6 text-center text-muted-foreground">
-        No resource planning data available yet.
-      </div>
-    )
-  }
-  return <FinanceDashboardClient data={result.data} />
+  // Fetch all finance data in parallel
+  const [
+    budgetResult,
+    costTrendResult,
+    resourceCostResult,
+    expensesResult,
+    roiResult,
+    alertsResult,
+    optimizationResult,
+    burnRateResult,
+  ] = await Promise.all([
+    getBudgetOverview(projectId),
+    getCostTrendAnalysis(projectId),
+    getResourceCostBreakdown(projectId),
+    getExpensesByCategory(projectId),
+    getROIMetrics(projectId),
+    getBudgetAlerts(projectId),
+    getCostOptimizationSuggestions(projectId),
+    getBurnRateData(projectId),
+  ])
+
+  return (
+    <FinanceDashboardClient
+      projectId={projectId}
+      budgetData={budgetResult.data}
+      costTrendData={costTrendResult.data}
+      resourceCostData={resourceCostResult.data}
+      expensesData={expensesResult.data}
+      roiData={roiResult.data}
+      alertsData={alertsResult.data}
+      optimizationData={optimizationResult.data}
+      burnRateData={burnRateResult.data}
+    />
+  )
 }
 
 const FinanceDashboard = async ({ params }: Props) => {
@@ -33,29 +68,42 @@ const FinanceDashboard = async ({ params }: Props) => {
 
   return (
     <div className="flex flex-col relative">
-      <div className="sticky top-0 z-[10] p-6 bg-background/50 backdrop-blur-lg border-b">
-        <div className="flex items-center gap-4">
-          <Link href="/projects">
-            <Button variant="ghost" size="icon">
-              <ArrowLeft className="h-5 w-5" />
-            </Button>
-          </Link>
-          <div className="flex items-center gap-3">
-            <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-green-500/10">
-              <DollarSign className="h-6 w-6 text-green-500" />
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h1 className="text-2xl font-bold">Finance & HR Dashboard</h1>
-                <Badge variant="secondary" className="font-mono text-sm">
-                  {project.key}
-                </Badge>
+      <div className="sticky top-0 z-[10] p-6 bg-background/50 backdrop-blur-lg border-b border-white/10">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-4">
+            <Link href="/projects">
+              <Button variant="ghost" size="icon">
+                <ArrowLeft className="h-5 w-5" />
+              </Button>
+            </Link>
+            <div className="flex items-center gap-3">
+              <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-white/10 border border-white/20">
+                <DollarSign className="h-6 w-6" />
               </div>
-              <p className="text-muted-foreground text-sm">
-                {project.name} — Cost efficiency & burnout risk monitoring
-              </p>
+              <div>
+                <div className="flex items-center gap-2">
+                  <h1 className="text-2xl font-bold">Finance Dashboard</h1>
+                  <Badge variant="secondary" className="font-mono text-sm">
+                    {project.key}
+                  </Badge>
+                </div>
+                <p className="text-muted-foreground text-sm">
+                  {project.name} — Budget tracking, cost analysis & optimization
+                </p>
+              </div>
             </div>
           </div>
+          <BudgetConfigButton 
+            projectId={params.projectId}
+            currentBudget={{
+              totalBudget: project.totalBudget || undefined,
+              laborBudget: project.laborBudget || undefined,
+              expenseBudget: project.expenseBudget || undefined,
+              fiscalPeriod: project.fiscalPeriod || undefined,
+              budgetStartDate: project.budgetStartDate || undefined,
+              budgetEndDate: project.budgetEndDate || undefined,
+            }}
+          />
         </div>
       </div>
 

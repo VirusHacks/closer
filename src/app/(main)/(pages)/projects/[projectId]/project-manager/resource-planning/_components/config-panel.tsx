@@ -82,8 +82,8 @@ const ConfigPanel = ({ config, projectId }: Props) => {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <div className="h-9 w-9 rounded-lg bg-gradient-to-br from-slate-500/20 to-zinc-600/20 flex items-center justify-center ring-1 ring-slate-500/20">
-            <Settings2 className="h-4 w-4 text-slate-500" />
+          <div className="h-9 w-9 rounded-lg bg-card border border-white/10 flex items-center justify-center">
+            <Settings2 className="h-4 w-4 text-white" />
           </div>
           <div>
             <h3 className="text-sm font-semibold">Engine Configuration</h3>
@@ -97,7 +97,7 @@ const ConfigPanel = ({ config, projectId }: Props) => {
           className={cn(
             'gap-1.5 text-xs h-8 transition-all',
             dirty
-              ? 'bg-violet-600 hover:bg-violet-700 text-white shadow-sm'
+              ? 'bg-white/10 hover:bg-white/15 border-2 border-white/30 text-white shadow-sm font-bold'
               : 'bg-muted text-muted-foreground'
           )}
         >
@@ -115,24 +115,22 @@ const ConfigPanel = ({ config, projectId }: Props) => {
         <CardContent className="p-5 space-y-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <Scale className="h-4 w-4 text-violet-500" />
+              <Scale className="h-4 w-4 text-white" />
               <span className="text-sm font-semibold">Reward Weights</span>
             </div>
             <Badge
               className={cn(
-                'text-[10px] border-0',
-                weightsValid
-                  ? 'bg-emerald-500/10 text-emerald-600'
-                  : 'bg-red-500/10 text-red-600'
+                'text-[10px] border-0 bg-white/10 text-white',
+                weightsValid ? 'font-bold' : 'font-light'
               )}
             >
               Sum: {weightSum.toFixed(2)}
             </Badge>
           </div>
           {!weightsValid && (
-            <div className="flex items-center gap-2 text-xs text-red-600 bg-red-500/10 px-3 py-2 rounded-lg">
+            <div className="flex items-center gap-2 text-xs text-white bg-white/10 border border-white/30 px-3 py-2 rounded-lg">
               <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
-              Weights must sum to approximately 1.0
+              ⚠ Weights must sum to approximately 1.0
             </div>
           )}
           <div className="grid grid-cols-2 gap-4">
@@ -140,32 +138,28 @@ const ConfigPanel = ({ config, projectId }: Props) => {
               label="Delivery Slippage"
               value={values.deliverySlippageWeight}
               onChange={(v) => update('deliverySlippageWeight', v)}
-              color="text-red-500"
             />
             <WeightInput
               label="Cost Overrun"
               value={values.costOverrunWeight}
               onChange={(v) => update('costOverrunWeight', v)}
-              color="text-amber-500"
             />
             <WeightInput
               label="Overwork Penalty"
               value={values.overworkWeight}
               onChange={(v) => update('overworkWeight', v)}
-              color="text-orange-500"
             />
             <WeightInput
               label="On-Time Bonus"
               value={values.onTimeBonusWeight}
               onChange={(v) => update('onTimeBonusWeight', v)}
-              color="text-emerald-500"
             />
           </div>
           <div className="h-2 rounded-full bg-muted overflow-hidden flex">
-            <div className="bg-red-500 transition-all" style={{ width: `${(values.deliverySlippageWeight / weightSum) * 100}%` }} />
-            <div className="bg-amber-500 transition-all" style={{ width: `${(values.costOverrunWeight / weightSum) * 100}%` }} />
-            <div className="bg-orange-500 transition-all" style={{ width: `${(values.overworkWeight / weightSum) * 100}%` }} />
-            <div className="bg-emerald-500 transition-all" style={{ width: `${(values.onTimeBonusWeight / weightSum) * 100}%` }} />
+            <div className="bg-white transition-all" style={{ width: `${(values.deliverySlippageWeight / weightSum) * 100}%`, opacity: 0.3 }} />
+            <div className="bg-white transition-all" style={{ width: `${(values.costOverrunWeight / weightSum) * 100}%`, opacity: 0.5 }} />
+            <div className="bg-white transition-all" style={{ width: `${(values.overworkWeight / weightSum) * 100}%`, opacity: 0.7 }} />
+            <div className="bg-white transition-all" style={{ width: `${(values.onTimeBonusWeight / weightSum) * 100}%`, opacity: 0.9 }} />
           </div>
         </CardContent>
       </Card>
@@ -174,7 +168,7 @@ const ConfigPanel = ({ config, projectId }: Props) => {
       <Card>
         <CardContent className="p-5 space-y-4">
           <div className="flex items-center gap-2">
-            <SlidersHorizontal className="h-4 w-4 text-blue-500" />
+            <SlidersHorizontal className="h-4 w-4 text-white" />
             <span className="text-sm font-semibold">Planning Cycle</span>
           </div>
           <div className="grid grid-cols-2 gap-4">
@@ -192,7 +186,7 @@ const ConfigPanel = ({ config, projectId }: Props) => {
             <div className="flex items-center justify-between rounded-lg border p-3">
               <div className="space-y-0.5">
                 <div className="flex items-center gap-1.5">
-                  <Brain className="h-3.5 w-3.5 text-violet-500" />
+                  <Brain className="h-3.5 w-3.5 text-white" />
                   <Label className="text-xs font-medium">RL Learning</Label>
                 </div>
                 <p className="text-[10px] text-muted-foreground">Thompson Sampling</p>
@@ -210,7 +204,7 @@ const ConfigPanel = ({ config, projectId }: Props) => {
       <Card>
         <CardContent className="p-5 space-y-4">
           <div className="flex items-center gap-2">
-            <Flame className="h-4 w-4 text-orange-500" />
+            <Flame className="h-4 w-4 text-white" />
             <span className="text-sm font-semibold">Alert Thresholds</span>
           </div>
           <div className="grid grid-cols-3 gap-4">
@@ -267,16 +261,16 @@ function WeightInput({
   label,
   value,
   onChange,
-  color,
 }: {
   label: string
   value: number
   onChange: (v: number) => void
-  color: string
 }) {
+  // Use opacity based on weight value - higher weight = higher opacity
+  const opacity = Math.min(Math.max(value * 2, 0.4), 1.0)
   return (
     <div className="space-y-1.5">
-      <Label className={cn('text-xs', color)}>{label}</Label>
+      <Label className="text-xs text-white" style={{ opacity }}>{label}</Label>
       <Input
         type="number"
         step={0.05}

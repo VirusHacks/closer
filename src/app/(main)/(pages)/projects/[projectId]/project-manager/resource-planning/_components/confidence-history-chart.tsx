@@ -18,7 +18,7 @@ const ConfidenceHistoryChart = ({ history }: Props) => {
       <Card className="h-full">
         <CardContent className="p-6">
           <div className="flex items-center gap-2 mb-5">
-            <TrendingUp className="h-4 w-4 text-violet-500" />
+            <TrendingUp className="h-4 w-4 text-white" />
             <h3 className="text-sm font-semibold">Confidence Trend</h3>
           </div>
           <div className="flex flex-col items-center justify-center py-10 text-center">
@@ -60,36 +60,37 @@ const ConfidenceHistoryChart = ({ history }: Props) => {
   const linePath = points.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x} ${p.y}`).join(' ')
   const areaPath = linePath + ` L ${points[points.length - 1].x} ${padding.top + chartH} L ${points[0].x} ${padding.top + chartH} Z`
 
-  const getColor = (c: number) => {
-    if (c >= 80) return '#10b981'
-    if (c >= 60) return '#f59e0b'
-    if (c >= 40) return '#f97316'
-    return '#ef4444'
+  // Use opacity to show confidence level instead of color
+  const getOpacity = (c: number) => {
+    if (c >= 80) return 1.0
+    if (c >= 60) return 0.8
+    if (c >= 40) return 0.6
+    return 0.4
   }
 
-  const lineColor = getColor(latest)
+  const lineOpacity = getOpacity(latest)
 
   return (
     <Card className="h-full">
       <CardContent className="p-6">
         <div className="flex items-center justify-between mb-5">
           <div className="flex items-center gap-2">
-            <TrendingUp className="h-4 w-4 text-violet-500" />
+            <TrendingUp className="h-4 w-4 text-white" />
             <h3 className="text-sm font-semibold">Confidence Trend</h3>
           </div>
 
           <div className="flex items-center gap-3">
             {/* Current value */}
-            <span className="text-lg font-bold tabular-nums" style={{ color: lineColor }}>
+            <span className="text-lg font-bold tabular-nums text-white">
               {latest}%
             </span>
 
             {/* Trend indicator */}
             <div className={cn(
               'flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold',
-              overallTrend > 0 && 'bg-emerald-500/10 text-emerald-600',
-              overallTrend < 0 && 'bg-red-500/10 text-red-600',
-              overallTrend === 0 && 'bg-muted text-muted-foreground',
+              overallTrend > 0 && 'bg-white/10 text-white font-bold',
+              overallTrend < 0 && 'bg-white/10 text-white/60 font-light',
+              overallTrend === 0 && 'bg-white/5 text-white/60',
             )}>
               {overallTrend > 0 ? <TrendingUp className="h-3 w-3" /> :
                overallTrend < 0 ? <TrendingDown className="h-3 w-3" /> :
@@ -132,8 +133,8 @@ const ConfidenceHistoryChart = ({ history }: Props) => {
             {/* Gradient area fill */}
             <defs>
               <linearGradient id="confidenceGradient" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor={lineColor} stopOpacity="0.2" />
-                <stop offset="100%" stopColor={lineColor} stopOpacity="0.02" />
+                <stop offset="0%" stopColor="#ffffff" stopOpacity={lineOpacity * 0.3} />
+                <stop offset="100%" stopColor="#ffffff" stopOpacity="0.02" />
               </linearGradient>
             </defs>
             <path d={areaPath} fill="url(#confidenceGradient)" />
@@ -142,7 +143,8 @@ const ConfidenceHistoryChart = ({ history }: Props) => {
             <path
               d={linePath}
               fill="none"
-              stroke={lineColor}
+              stroke="#ffffff"
+              strokeOpacity={lineOpacity}
               strokeWidth="2.5"
               strokeLinecap="round"
               strokeLinejoin="round"
@@ -156,7 +158,8 @@ const ConfidenceHistoryChart = ({ history }: Props) => {
                   cy={p.y}
                   r="4"
                   fill="var(--background)"
-                  stroke={lineColor}
+                  stroke="#ffffff"
+                  strokeOpacity={lineOpacity}
                   strokeWidth="2"
                 />
                 {/* Date labels (show every 2-3) */}

@@ -48,8 +48,8 @@ const ProjectSummaryCard = ({ project }: Props) => {
                     Archived
                   </Badge>
                 ) : (
-                  <Badge variant="default" className="bg-green-500/10 text-green-500 hover:bg-green-500/20">
-                    Active
+                  <Badge variant="default" className="bg-white/10 text-white hover:bg-white/20">
+                    ✅ Active
                   </Badge>
                 )}
               </div>

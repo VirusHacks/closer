@@ -18,9 +18,9 @@ const CustomTooltip = ({ active, payload, label }: any) => {
   if (active && payload && payload.length) {
     const value = payload[0].value as number;
     return (
-      <div className="bg-[#0a0a0a] border border-gray-700 rounded-lg p-3 shadow-xl">
+      <div className="bg-card border rounded-lg p-3 shadow-xl">
         <p className="font-semibold text-sm text-white mb-2">{label}</p>
-        <p className="text-sm font-bold text-indigo-400">{formatCurrency(value)}</p>
+        <p className="text-sm font-bold text-white">{formatCurrency(value)}</p>
       </div>
     );
   }
@@ -46,15 +46,15 @@ export default function RevenueByHourAreaChart() {
   const totalRevenue = data.reduce((sum, item) => sum + item.revenue, 0);
 
   return (
-    <Card className="bg-[#0a0a0a] border border-gray-800">
-      <CardHeader className="border-b border-gray-800">
+    <Card className="bg-card border">
+      <CardHeader className="border-b">
         <div className="flex items-center justify-between">
           <div>
             <CardTitle className="text-lg font-semibold text-white flex items-center gap-2">
-              <Clock className="h-4 w-4 text-indigo-400" />
+              <Clock className="h-5 w-5" />
               Revenue by Hour of Day
             </CardTitle>
-            <CardDescription className="mt-1 text-gray-400 text-sm">
+            <CardDescription className="mt-1 text-sm">
               Best hour: {String(bestHour.hour).padStart(2, "0")}:00 ({formatCurrency(bestHour.revenue)}) • Total: {formatCurrency(totalRevenue)}
             </CardDescription>
           </div>
@@ -66,8 +66,8 @@ export default function RevenueByHourAreaChart() {
             <AreaChart data={chartData} margin={{ top: 10, right: 30, left: 0, bottom: 80 }}>
               <defs>
                 <linearGradient id="colorHour" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#6366f1" stopOpacity={0.8}/>
-                  <stop offset="95%" stopColor="#6366f1" stopOpacity={0.1}/>
+                  <stop offset="5%" stopColor="#ffffff" stopOpacity={0.3}/>
+                  <stop offset="95%" stopColor="#ffffff" stopOpacity={0.05}/>
                 </linearGradient>
               </defs>
               <CartesianGrid strokeDasharray="3 3" stroke="#1f1f1f" opacity={0.5} />
@@ -95,12 +95,12 @@ export default function RevenueByHourAreaChart() {
               <Area
                 type="monotone"
                 dataKey="revenue"
-                stroke="#6366f1"
+                stroke="#ffffff"
                 strokeWidth={3}
                 fill="url(#colorHour)"
                 name="Revenue"
-                dot={{ fill: "#6366f1", r: 4, strokeWidth: 2, stroke: "#fff" }}
-                activeDot={{ r: 6, fill: "#6366f1", stroke: "#fff", strokeWidth: 2 }}
+                dot={{ fill: "#ffffff", r: 4, strokeWidth: 2, stroke: "#000" }}
+                activeDot={{ r: 6, fill: "#ffffff", stroke: "#000", strokeWidth: 2 }}
               />
             </AreaChart>
           </ResponsiveContainer>

@@ -13,9 +13,9 @@ export default function ForecastMetricsCards() {
     return (
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         {[1, 2, 3, 4].map((i) => (
-          <Card key={i} className="bg-[#0a0a0a] border border-gray-800">
+          <Card key={i} className="bg-card border">
             <CardContent className="p-6">
-              <div className="h-24 animate-pulse bg-gray-900 rounded" />
+              <div className="h-24 animate-pulse bg-white/5 rounded" />
             </CardContent>
           </Card>
         ))}
@@ -35,36 +35,28 @@ export default function ForecastMetricsCards() {
       value: `97%`,
       description: "Lower is better",
       icon: Target,
-      iconColor: "text-emerald-400",
-      borderColor: "border-emerald-500/30",
-      bgColor: "bg-emerald-500/10",
+      borderWidth: "border-2",
     },
     {
       title: "Mean Absolute Error",
       value: `35`,
       description: "Average prediction error",
       icon: BarChart3,
-      iconColor: "text-blue-400",
-      borderColor: "border-blue-500/30",
-      bgColor: "bg-blue-500/10",
+      borderWidth: "border",
     },
     {
       title: "Root Mean Squared Error",
       value: `35`,
       description: "Prediction variance",
       icon: TrendingUp,
-      iconColor: "text-purple-400",
-      borderColor: "border-purple-500/30",
-      bgColor: "bg-purple-500/10",
+      borderWidth: "border",
     },
     {
       title: "Model Status",
       value: "Excellent",
       description: "Prophet AI Model",
       icon: Sparkles,
-      iconColor: "text-amber-400",
-      borderColor: "border-amber-500/30",
-      bgColor: "bg-amber-500/10",
+      borderWidth: "border",
     },
   ];
 
@@ -73,17 +65,17 @@ export default function ForecastMetricsCards() {
       {cards.map((card, index) => (
         <Card
           key={index}
-          className={`bg-[#0a0a0a] border ${card.borderColor} hover:border-opacity-60 transition-all duration-300`}
+          className={`bg-card ${card.borderWidth} border-white/20 hover:border-white/30 transition-all duration-300`}
         >
           <CardContent className="p-6">
             <div className="flex items-center justify-between">
               <div className="flex-1">
-                <p className="text-sm font-medium text-gray-400 mb-2">{card.title}</p>
+                <p className="text-sm font-medium text-white/60 mb-2">{card.title}</p>
                 <p className="text-2xl font-bold text-white">{card.value}</p>
-                <p className="text-xs text-gray-500 mt-2">{card.description}</p>
+                <p className="text-xs text-white/40 mt-2">{card.description}</p>
               </div>
-              <div className={`${card.iconColor} ${card.bgColor} p-3 rounded-lg`}>
-                <card.icon className="h-5 w-5" />
+              <div className="bg-white/5 p-3 rounded-lg">
+                <card.icon className="h-5 w-5 text-white" />
               </div>
             </div>
           </CardContent>

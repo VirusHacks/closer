@@ -5,7 +5,6 @@ import { Mail, Calendar, FolderOpen, FileText, Workflow, Activity, TrendingUp, T
 import Link from 'next/link'
 import { Badge } from '@/components/ui/badge'
 import { cn } from '@/lib/utils'
-import { MiniChart } from './MiniChart'
 
 interface StatsBarProps {
   stats: {
@@ -113,46 +112,24 @@ export function StatsBar({ stats, isLoading, previousStats }: StatsBarProps) {
             rel={isExternal ? 'noopener noreferrer' : undefined}
           >
             <Card className="hover:bg-accent/50 hover:scale-105 transition-all cursor-pointer h-full group">
-              <CardContent className="p-2.5">
-                <div className="flex items-center justify-between mb-1.5">
-                  <div className={cn('p-1.5 rounded-md transition-colors', item.bgColor, 'group-hover:scale-110')}>
-                    <Icon className={cn('h-3.5 w-3.5', item.color)} />
-                  </div>
-                  <div className="flex items-center gap-1">
-                    {trend && (
-                      <div className={cn(
-                        'flex items-center gap-0.5 text-[0.65rem]',
-                        trend.direction === 'up' ? 'text-green-500' : 'text-red-500'
-                      )}>
-                        {trend.direction === 'up' ? (
-                          <TrendingUp className="h-3 w-3" />
-                        ) : (
-                          <TrendingDown className="h-3 w-3" />
-                        )}
-                        <span>{trend.value}</span>
-                      </div>
-                    )}
-                    {item.value > 0 && (
-                      <Badge variant="secondary" className="text-xs px-1.5 py-0 h-5">
-                        {item.value}
-                      </Badge>
-                    )}
-                  </div>
+              <CardContent className="p-4 flex flex-col items-center justify-center text-center">
+                <div className={cn('p-2.5 rounded-md transition-colors mb-3', item.bgColor, 'group-hover:scale-110')}>
+                  <Icon className={cn('h-6 w-6', item.color)} />
                 </div>
-                <p className="text-sm font-semibold leading-tight">{item.value}</p>
-                <p className="text-xs text-muted-foreground truncate leading-tight mb-1">{item.label}</p>
-                {/* Mini chart showing trend */}
-                {item.value > 0 && (
-                  <MiniChart
-                    data={[
-                      item.previous || item.value * 0.8,
-                      item.value * 0.9,
-                      item.value,
-                    ]}
-                    color={item.bgColor.replace('bg-', 'bg-').replace('/10', '')}
-                    height={12}
-                    className="opacity-60"
-                  />
+                <p className="text-3xl font-bold mb-1">{item.value}</p>
+                <p className="text-xs text-muted-foreground truncate leading-tight">{item.label}</p>
+                {trend && (
+                  <div className={cn(
+                    'flex items-center gap-0.5 text-[0.65rem] mt-2',
+                    trend.direction === 'up' ? 'text-green-500' : 'text-red-500'
+                  )}>
+                    {trend.direction === 'up' ? (
+                      <TrendingUp className="h-3 w-3" />
+                    ) : (
+                      <TrendingDown className="h-3 w-3" />
+                    )}
+                    <span>{trend.value}</span>
+                  </div>
                 )}
               </CardContent>
             </Card>

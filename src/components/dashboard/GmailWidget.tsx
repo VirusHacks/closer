@@ -4,7 +4,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Mail, ExternalLink, RefreshCw, Inbox, Star, AlertCircle, Search, Paperclip, Bot } from 'lucide-react'
+import { Mail, ExternalLink, RefreshCw, Inbox, Star, AlertCircle, Search, Paperclip, Sparkles } from 'lucide-react'
 import { useState, useEffect, useMemo } from 'react'
 import { formatDistanceToNow } from 'date-fns'
 import Link from 'next/link'
@@ -85,7 +85,7 @@ export function GmailWidget({ data, error, onRefresh }: GmailWidgetProps) {
 
   if (error) {
     return (
-      <Card className="flex flex-col">
+      <Card className="flex flex-col h-[600px]">
         <CardHeader className="flex-shrink-0 pb-3">
           <CardTitle className="flex items-center gap-2 text-base">
             <Mail className="h-4 w-4" />
@@ -115,7 +115,7 @@ export function GmailWidget({ data, error, onRefresh }: GmailWidgetProps) {
 
   if (!data) {
     return (
-      <Card className="flex flex-col">
+      <Card className="flex flex-col h-[600px]">
         <CardHeader className="flex-shrink-0 pb-3">
           <CardTitle className="flex items-center gap-2 text-base">
             <Mail className="h-4 w-4" />
@@ -135,7 +135,7 @@ export function GmailWidget({ data, error, onRefresh }: GmailWidgetProps) {
   const unreadCount = data.unreadCount || 0
 
   return (
-    <Card className="flex flex-col">
+    <Card className="flex flex-col h-[600px]">
       <CardHeader className="flex-shrink-0 py-3 px-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
@@ -147,15 +147,14 @@ export function GmailWidget({ data, error, onRefresh }: GmailWidgetProps) {
               </Badge>
             )}
           </div>
-          <div className="flex items-center gap-1">
+          <div className="flex items-center gap-1.5">
             <Button
-              variant="ghost"
-              size="icon"
+              size="sm"
               onClick={() => setIsAIModalOpen(true)}
-              className="h-7 w-7"
-              title="AI Assistant"
+              className="h-7 text-xs gap-1.5"
             >
-              <Bot className="h-3.5 w-3.5" />
+              <Sparkles className="h-3.5 w-3.5" />
+              Ask AI
             </Button>
             <Button
               variant="ghost"

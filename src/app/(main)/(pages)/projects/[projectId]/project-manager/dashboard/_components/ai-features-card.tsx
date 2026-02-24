@@ -51,8 +51,8 @@ export default function AIFeaturesCard({ projectId }: AIFeaturesCardProps) {
           <Card className="border hover:border-primary/50 transition-all">
             <CardContent className="pt-4">
               <div className="flex items-start gap-3">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-blue-500/10">
-                  <Users className="h-5 w-5 text-blue-500" />
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-white/10">
+                  <Users className="h-5 w-5 text-white" />
                 </div>
                 <div className="flex-1 space-y-2">
                   <div>
@@ -81,8 +81,8 @@ export default function AIFeaturesCard({ projectId }: AIFeaturesCardProps) {
           <Card className="border hover:border-primary/50 transition-all">
             <CardContent className="pt-4">
               <div className="flex items-start gap-3">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-green-500/10">
-                  <TrendingUp className="h-5 w-5 text-green-500" />
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-white/10">
+                  <TrendingUp className="h-5 w-5 text-white" />
                 </div>
                 <div className="flex-1 space-y-2">
                   <div>
@@ -111,8 +111,8 @@ export default function AIFeaturesCard({ projectId }: AIFeaturesCardProps) {
           <Card className="border hover:border-primary/50 transition-all">
             <CardContent className="pt-4">
               <div className="flex items-start gap-3">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-purple-500/10">
-                  <Gauge className="h-5 w-5 text-purple-500" />
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-white/10">
+                  <Gauge className="h-5 w-5 text-white" />
                 </div>
                 <div className="flex-1 space-y-2">
                   <div>

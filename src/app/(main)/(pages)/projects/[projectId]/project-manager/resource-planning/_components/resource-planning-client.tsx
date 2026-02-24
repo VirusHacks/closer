@@ -102,10 +102,10 @@ const ResourcePlanningClient = ({ data }: Props) => {
   }
 
   const healthScore = calculateHealthScore()
-  const healthStatus = healthScore >= 80 ? { label: 'Healthy', color: 'text-green-500', emoji: '🟢', bgColor: 'bg-green-500/10', borderColor: 'border-green-500/30' } :
-                       healthScore >= 60 ? { label: 'Good', color: 'text-blue-500', emoji: '🔵', bgColor: 'bg-blue-500/10', borderColor: 'border-blue-500/30' } :
-                       healthScore >= 40 ? { label: 'Needs Attention', color: 'text-yellow-500', emoji: '🟡', bgColor: 'bg-yellow-500/10', borderColor: 'border-yellow-500/30' } :
-                       { label: 'At Risk', color: 'text-red-500', emoji: '🔴', bgColor: 'bg-red-500/10', borderColor: 'border-red-500/30' }
+  const healthStatus = healthScore >= 80 ? { label: 'Healthy', weight: 'font-bold', emoji: '🟽', opacity: 1.0, borderColor: 'border-green-500/50', color: 'text-green-500' } :
+                       healthScore >= 60 ? { label: 'Good', weight: 'font-semibold', emoji: '✅', opacity: 0.8, borderColor: 'border-blue-500/50', color: 'text-blue-500' } :
+                       healthScore >= 40 ? { label: 'Needs Attention', weight: 'font-medium', emoji: '⚠️', opacity: 0.6, borderColor: 'border-yellow-500/50', color: 'text-yellow-500' } :
+                       { label: 'At Risk', weight: 'font-light', emoji: '🚨', opacity: 0.4, borderColor: 'border-red-500/50', color: 'text-red-500' }
 
   return (
     <div className="flex-1">
@@ -139,14 +139,14 @@ const ResourcePlanningClient = ({ data }: Props) => {
                       className={cn(
                         'flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 transition-all',
                         isActive
-                          ? 'border-violet-500 text-foreground bg-violet-500/5'
+                          ? 'border-white/50 text-foreground bg-white/5 font-semibold'
                           : 'border-transparent text-muted-foreground hover:text-foreground hover:bg-muted/50'
                       )}
                     >
                       <Icon className="h-4 w-4" />
                       {tab.label}
                       {tab.id === 'recommendations' && pendingCount > 0 && (
-                        <span className="inline-flex items-center justify-center h-5 min-w-[20px] px-1.5 rounded-full bg-violet-500 text-white text-[10px] font-bold animate-pulse">
+                        <span className="inline-flex items-center justify-center h-5 min-w-[20px] px-1.5 rounded-full bg-white/20 border border-white/30 text-white text-[10px] font-bold animate-pulse">
                           {pendingCount}
                         </span>
                       )}
@@ -187,7 +187,7 @@ const ResourcePlanningClient = ({ data }: Props) => {
                   className={cn(
                     'flex items-center gap-2 px-4 py-2 text-xs font-medium border-b-2 transition-colors',
                     isActive
-                      ? 'border-violet-500 text-foreground'
+                      ? 'border-white/50 text-foreground font-semibold'
                       : 'border-transparent text-muted-foreground hover:text-foreground'
                   )}
                 >
@@ -238,7 +238,7 @@ const ResourcePlanningClient = ({ data }: Props) => {
                   <div className="flex-1">
                     <div className="flex items-center gap-2 mb-2">
                       <span className="text-2xl">{healthStatus.emoji}</span>
-                      <span className={cn("text-xl font-semibold", healthStatus.color)}>
+                      <span className={cn("text-xl text-white", healthStatus.weight)} style={{opacity: healthStatus.opacity}}>
                         {healthStatus.label}
                       </span>
                     </div>
@@ -253,34 +253,34 @@ const ResourcePlanningClient = ({ data }: Props) => {
                       </p>
                     )}
                     {healthScore >= 40 && healthScore < 60 && (
-                      <p className="text-sm text-yellow-600">
+                      <p className="text-sm text-white font-medium">
                         ⚠️ Several issues detected. Review recommendations below to improve project health.
                       </p>
                     )}
                     {healthScore < 40 && (
-                      <p className="text-sm text-red-600">
-                        🔴 Multiple critical issues. Take immediate action to prevent delays.
+                      <p className="text-sm text-white font-bold">
+                        🚨 Multiple critical issues. Take immediate action to prevent delays.
                       </p>
                     )}
 
                     {/* Quick Stats */}
                     <div className="grid grid-cols-3 gap-3 mt-4">
                       <div className="flex items-center gap-2">
-                        <CheckCircle className={cn("h-4 w-4", overloadedCount === 0 ? "text-green-500" : "text-muted-foreground")} />
+                        <CheckCircle className={cn("h-4 w-4 text-white", overloadedCount === 0 ? "opacity-100" : "opacity-40")} />
                         <div>
                           <p className="text-xs text-muted-foreground">Team Balance</p>
                           <p className="text-sm font-semibold">{overloadedCount === 0 ? 'Balanced' : `${overloadedCount} Overloaded`}</p>
                         </div>
                       </div>
                       <div className="flex items-center gap-2">
-                        <Target className={cn("h-4 w-4", riskCount === 0 ? "text-green-500" : "text-yellow-500")} />
+                        <Target className={cn("h-4 w-4 text-white", riskCount === 0 ? "opacity-100" : "opacity-60")} />
                         <div>
                           <p className="text-xs text-muted-foreground">Active Risks</p>
                           <p className="text-sm font-semibold">{riskCount === 0 ? 'All Clear' : `${riskCount} High`}</p>
                         </div>
                       </div>
                       <div className="flex items-center gap-2">
-                        <Sparkles className={cn("h-4 w-4", pendingCount === 0 ? "text-green-500" : "text-violet-500")} />
+                        <Sparkles className={cn("h-4 w-4 text-white", pendingCount === 0 ? "opacity-100" : "opacity-80")} />
                         <div>
                           <p className="text-xs text-muted-foreground">Suggestions</p>
                           <p className="text-sm font-semibold">{pendingCount === 0 ? 'None' : `${pendingCount} Pending`}</p>
@@ -294,9 +294,9 @@ const ResourcePlanningClient = ({ data }: Props) => {
 
             {/* What Needs Attention Section */}
             {(riskCount > 0 || overloadedCount > 0) ? (
-              <Card className="border-2 border-yellow-500/50 bg-yellow-500/5">
+              <Card className="border-2 border-white/30 bg-white/5">
                 <CardHeader>
-                  <CardTitle className="flex items-center gap-2 text-yellow-600">
+                  <CardTitle className="flex items-center gap-2 text-white font-medium">
                     <AlertTriangle className="h-5 w-5" />
                     What Needs Your Attention
                   </CardTitle>
@@ -305,7 +305,7 @@ const ResourcePlanningClient = ({ data }: Props) => {
                 <CardContent>
                   <div className="space-y-3">
                     {data.utilization.filter(u => u.status === 'OVERLOADED').map((member, idx) => (
-                      <Card key={idx} className="border-2 border-red-500/30 bg-red-500/5">
+                      <Card key={idx} className="border-2 border-white/40 bg-white/5">
                         <CardContent className="pt-4 pb-4">
                           <div className="flex justify-between items-start mb-3">
                             <div className="flex items-center gap-2">
@@ -341,7 +341,7 @@ const ResourcePlanningClient = ({ data }: Props) => {
                     ))}
 
                     {data.state.risks.filter(r => r.riskLevel === 'CRITICAL' || r.riskLevel === 'HIGH').slice(0, 2).map((risk, idx) => (
-                      <Card key={idx} className="border-2 border-orange-500/30 bg-orange-500/5">
+                      <Card key={idx} className="border-2 border-white/30 bg-white/5">
                         <CardContent className="pt-4 pb-4">
                           <div className="flex justify-between items-start mb-2">
                             <div className="flex items-center gap-2">
@@ -354,7 +354,7 @@ const ResourcePlanningClient = ({ data }: Props) => {
                               </div>
                             </div>
                             <Badge className={cn(
-                              risk.riskLevel === 'CRITICAL' ? 'bg-red-500' : 'bg-orange-500'
+                              risk.riskLevel === 'CRITICAL' ? 'bg-white/50 font-bold' : 'bg-white/30 font-semibold'
                             )}>
                               {risk.riskLevel}
                             </Badge>
@@ -377,11 +377,11 @@ const ResourcePlanningClient = ({ data }: Props) => {
                 </CardContent>
               </Card>
             ) : (
-              <Card className="border-2 border-green-500/50 bg-green-500/5">
+              <Card className="border-2 border-white/30 bg-white/5">
                 <CardContent className="pt-8 pb-8">
                   <div className="text-center">
-                    <CheckCircle className="h-16 w-16 text-green-500 mx-auto mb-4" />
-                    <h3 className="text-xl font-semibold mb-2">✅ All Clear!</h3>
+                    <CheckCircle className="h-16 w-16 text-white mx-auto mb-4" />
+                    <h3 className="text-xl font-semibold mb-2">All Clear!</h3>
                     <p className="text-muted-foreground mb-1">
                       No critical issues right now. Your team is balanced and on track.
                     </p>
@@ -432,7 +432,7 @@ const ResourcePlanningClient = ({ data }: Props) => {
             <div className="flex flex-col gap-4">
               <div>
                 <h3 className="text-xl font-semibold flex items-center gap-2 mb-2">
-                  <Zap className="h-6 w-6 text-violet-500" />
+                  <Zap className="h-6 w-6 text-white" />
                   Ways to Speed Up Your Project
                 </h3>
                 <p className="text-muted-foreground text-sm">
@@ -447,7 +447,7 @@ const ResourcePlanningClient = ({ data }: Props) => {
                   size="sm"
                   className={cn(
                     "rounded-full",
-                    !recommendationFilter && "bg-violet-500/10 text-violet-600 border-violet-500/30"
+                    !recommendationFilter && "bg-white/10 text-white border-white/30"
                   )}
                   onClick={() => setRecommendationFilter(null)}
                 >
@@ -458,7 +458,7 @@ const ResourcePlanningClient = ({ data }: Props) => {
                   size="sm"
                   className={cn(
                     "rounded-full",
-                    recommendationFilter === 'quick-wins' && "bg-green-500/10 text-green-600 border-green-500/30"
+                    recommendationFilter === 'quick-wins' && "bg-white/10 text-white border-white/30"
                   )}
                   onClick={() => setRecommendationFilter('quick-wins')}
                 >
@@ -470,7 +470,7 @@ const ResourcePlanningClient = ({ data }: Props) => {
                   size="sm"
                   className={cn(
                     "rounded-full",
-                    recommendationFilter === 'balance-team' && "bg-blue-500/10 text-blue-600 border-blue-500/30"
+                    recommendationFilter === 'balance-team' && "bg-white/10 text-white border-white/30"
                   )}
                   onClick={() => setRecommendationFilter('balance-team')}
                 >
@@ -482,7 +482,7 @@ const ResourcePlanningClient = ({ data }: Props) => {
                   size="sm"
                   className={cn(
                     "rounded-full",
-                    recommendationFilter === 'reduce-scope' && "bg-orange-500/10 text-orange-600 border-orange-500/30"
+                    recommendationFilter === 'reduce-scope' && "bg-white/10 text-white border-white/30"
                   )}
                   onClick={() => setRecommendationFilter('reduce-scope')}
                 >
@@ -496,21 +496,21 @@ const ResourcePlanningClient = ({ data }: Props) => {
             {filteredRecommendations.length > 0 ? (
               <div className="space-y-4">
                 {filteredRecommendations.map((rec: any, idx: number) => (
-                  <Card key={rec.id} className="border-2 border-violet-500/30 hover:border-violet-500/50 transition-colors">
+                  <Card key={rec.id} className="border-2 border-white/30 hover:border-white/40 transition-colors">
                     <CardContent className="pt-6 pb-6">
                       <div className="flex items-start gap-4">
                         {/* Priority Badge */}
                         <div className="flex flex-col items-center gap-1">
                           <div className={cn(
                             "w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold",
-                            (rec.expectedDaysSaved || 0) >= 5 ? "bg-green-500 text-white" :
-                            (rec.expectedDaysSaved || 0) >= 3 ? "bg-blue-500 text-white" :
-                            "bg-gray-500 text-white"
+                            (rec.expectedDaysSaved || 0) >= 5 ? "bg-white/50 text-white" :
+                            (rec.expectedDaysSaved || 0) >= 3 ? "bg-white/40 text-white" :
+                            "bg-white/20 text-white"
                           )}>
                             {idx + 1}
                           </div>
                           {(rec.expectedDaysSaved || 0) >= 3 && (
-                            <Badge className="bg-green-500/20 text-green-600 text-[10px] px-1">Quick Win</Badge>
+                            <Badge className="bg-white/20 text-white text-[10px] px-1">Quick Win</Badge>
                           )}
                         </div>
 
@@ -535,20 +535,20 @@ const ResourcePlanningClient = ({ data }: Props) => {
                           </div>
 
                           {/* Impact Metrics */}
-                          <div className="bg-violet-500/5 rounded-lg p-3 mb-3">
+                          <div className="bg-white/5 rounded-lg p-3 mb-3">
                             <p className="text-xs text-muted-foreground mb-2 font-medium">Expected Impact:</p>
                             <div className="flex items-center gap-4 flex-wrap">
                               {(rec.expectedDaysSaved || 0) > 0 && (
                                 <div className="flex items-center gap-1">
-                                  <Clock className="h-4 w-4 text-green-500" />
-                                  <span className="text-sm font-semibold text-green-600">
+                                  <Clock className="h-4 w-4 text-white" />
+                                  <span className="text-sm font-semibold text-white">
                                     Save {rec.expectedDaysSaved} day{rec.expectedDaysSaved !== 1 ? 's' : ''}
                                   </span>
                                 </div>
                               )}
                               {rec.confidence && (
                                 <div className="flex items-center gap-1">
-                                  <TrendingUp className="h-4 w-4 text-blue-500" />
+                                  <TrendingUp className="h-4 w-4 text-white" />
                                   <span className="text-sm">
                                     {Math.round(rec.confidence * 100)}% confident
                                   </span>
@@ -556,7 +556,7 @@ const ResourcePlanningClient = ({ data }: Props) => {
                               )}
                               {rec.estimatedEffort && (
                                 <div className="flex items-center gap-1">
-                                  <Timer className="h-4 w-4 text-orange-500" />
+                                  <Timer className="h-4 w-4 text-white" />
                                   <span className="text-sm">
                                     {rec.estimatedEffort} to implement
                                   </span>
@@ -577,7 +577,7 @@ const ResourcePlanningClient = ({ data }: Props) => {
                           <div className="flex gap-2">
                             <Button 
                               size="sm"
-                              className="bg-violet-500 hover:bg-violet-600"
+                              className="bg-white/20 hover:bg-white/30"
                               onClick={() => {
                                 // Apply recommendation logic here
                                 console.log('Applying recommendation:', rec.id)
@@ -615,7 +615,7 @@ const ResourcePlanningClient = ({ data }: Props) => {
               <Card>
                 <CardContent className="pt-12 pb-12">
                   <div className="text-center">
-                    <CheckCircle className="h-16 w-16 text-green-500 mx-auto mb-4 opacity-50" />
+                    <CheckCircle className="h-16 w-16 text-white mx-auto mb-4 opacity-50" />
                     <h3 className="text-xl font-semibold mb-2">No Recommendations Right Now</h3>
                     <p className="text-muted-foreground mb-6">
                       {recommendationFilter 
@@ -649,9 +649,9 @@ const ResourcePlanningClient = ({ data }: Props) => {
                         <div className="flex items-center justify-between">
                           <div className="flex items-center gap-3">
                             {rec.status === 'ACCEPTED' ? (
-                              <CheckCircle className="h-5 w-5 text-green-500" />
+                              <CheckCircle className="h-5 w-5 text-white" />
                             ) : (
-                              <XCircle className="h-5 w-5 text-gray-500" />
+                              <XCircle className="h-5 w-5 text-white opacity-50" />
                             )}
                             <div>
                               <p className="font-medium">{rec.reasoning}</p>
@@ -661,7 +661,7 @@ const ResourcePlanningClient = ({ data }: Props) => {
                             </div>
                           </div>
                           {rec.expectedDaysSaved && rec.status === 'ACCEPTED' && (
-                            <Badge className="bg-green-500/20 text-green-600">
+                            <Badge className="bg-white/20 text-white">
                               Saved {rec.expectedDaysSaved}d
                             </Badge>
                           )}
@@ -689,7 +689,7 @@ const ResourcePlanningClient = ({ data }: Props) => {
           <div className="space-y-6 animate-in fade-in duration-300">
             <div>
               <h3 className="text-xl font-semibold flex items-center gap-2 mb-2">
-                <History className="h-6 w-6 text-blue-500" />
+                <History className="h-6 w-6 text-white" />
                 Planning History
               </h3>
               <p className="text-muted-foreground text-sm">
@@ -706,10 +706,10 @@ const ResourcePlanningClient = ({ data }: Props) => {
 
             {/* Impact Summary */}
             {decidedRecommendations.filter((r: any) => r.status === 'ACCEPTED').length > 0 && (
-              <Card className="border-2 border-green-500/30 bg-green-500/5">
+              <Card className="border-2 border-white/30 bg-white/5">
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
-                    <TrendingUp className="h-5 w-5 text-green-500" />
+                    <TrendingUp className="h-5 w-5 text-white" />
                     Overall Impact
                   </CardTitle>
                   <CardDescription>Cumulative improvements from accepted recommendations</CardDescription>
@@ -717,11 +717,11 @@ const ResourcePlanningClient = ({ data }: Props) => {
                 <CardContent>
                   <div className="grid gap-4 md:grid-cols-3">
                     <div className="flex items-center gap-3">
-                      <div className="w-12 h-12 rounded-full bg-green-500/20 flex items-center justify-center">
-                        <Clock className="h-6 w-6 text-green-500" />
+                      <div className="w-12 h-12 rounded-full bg-white/20 flex items-center justify-center">
+                        <Clock className="h-6 w-6 text-white" />
                       </div>
                       <div>
-                        <p className="text-2xl font-bold text-green-600">
+                        <p className="text-2xl font-bold text-white">
                           {decidedRecommendations
                             .filter((r: any) => r.status === 'ACCEPTED')
                             .reduce((sum: number, r: any) => sum + (r.expectedDaysSaved || 0), 0)}d
@@ -730,22 +730,22 @@ const ResourcePlanningClient = ({ data }: Props) => {
                       </div>
                     </div>
                     <div className="flex items-center gap-3">
-                      <div className="w-12 h-12 rounded-full bg-blue-500/20 flex items-center justify-center">
-                        <CheckCircle className="h-6 w-6 text-blue-500" />
+                      <div className="w-12 h-12 rounded-full bg-white/20 flex items-center justify-center">
+                        <CheckCircle className="h-6 w-6 text-white" />
                       </div>
                       <div>
-                        <p className="text-2xl font-bold text-blue-600">
+                        <p className="text-2xl font-bold text-white">
                           {decidedRecommendations.filter((r: any) => r.status === 'ACCEPTED').length}
                         </p>
                         <p className="text-sm text-muted-foreground">Improvements Applied</p>
                       </div>
                     </div>
                     <div className="flex items-center gap-3">
-                      <div className="w-12 h-12 rounded-full bg-violet-500/20 flex items-center justify-center">
-                        <Sparkles className="h-6 w-6 text-violet-500" />
+                      <div className="w-12 h-12 rounded-full bg-white/20 flex items-center justify-center">
+                        <Sparkles className="h-6 w-6 text-white" />
                       </div>
                       <div>
-                        <p className="text-2xl font-bold text-violet-600">
+                        <p className="text-2xl font-bold text-white">
                           {Math.round(
                             (decidedRecommendations.filter((r: any) => r.status === 'ACCEPTED').length /
                               Math.max(decidedRecommendations.length, 1)) * 100
@@ -800,10 +800,10 @@ const ResourcePlanningClient = ({ data }: Props) => {
             </Card>
 
             {/* Quick Presets */}
-            <Card className="border-2 border-violet-500/30">
+            <Card className="border-2 border-white/30">
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
-                  <Zap className="h-5 w-5 text-violet-500" />
+                  <Zap className="h-5 w-5 text-white" />
                   Quick Presets
                 </CardTitle>
                 <CardDescription>Apply tested configurations for common scenarios</CardDescription>
@@ -812,7 +812,7 @@ const ResourcePlanningClient = ({ data }: Props) => {
                 <div className="grid gap-3 md:grid-cols-2">
                   <Button variant="outline" className="h-auto py-4 flex-col items-start">
                     <div className="flex items-center gap-2 mb-1">
-                      <Rocket className="h-5 w-5 text-blue-500" />
+                      <Rocket className="h-5 w-5 text-white" />
                       <span className="font-semibold">Speed Focused</span>
                     </div>
                     <p className="text-xs text-muted-foreground text-left">
@@ -821,7 +821,7 @@ const ResourcePlanningClient = ({ data }: Props) => {
                   </Button>
                   <Button variant="outline" className="h-auto py-4 flex-col items-start">
                     <div className="flex items-center gap-2 mb-1">
-                      <Users className="h-5 w-5 text-green-500" />
+                      <Users className="h-5 w-5 text-white" />
                       <span className="font-semibold">Team Wellness</span>
                     </div>
                     <p className="text-xs text-muted-foreground text-left">
@@ -830,7 +830,7 @@ const ResourcePlanningClient = ({ data }: Props) => {
                   </Button>
                   <Button variant="outline" className="h-auto py-4 flex-col items-start">
                     <div className="flex items-center gap-2 mb-1">
-                      <Target className="h-5 w-5 text-orange-500" />
+                      <Target className="h-5 w-5 text-white" />
                       <span className="font-semibold">Quality First</span>
                     </div>
                     <p className="text-xs text-muted-foreground text-left">
@@ -839,7 +839,7 @@ const ResourcePlanningClient = ({ data }: Props) => {
                   </Button>
                   <Button variant="outline" className="h-auto py-4 flex-col items-start">
                     <div className="flex items-center gap-2 mb-1">
-                      <Activity className="h-5 w-5 text-violet-500" />
+                      <Activity className="h-5 w-5 text-white" />
                       <span className="font-semibold">Balanced (Default)</span>
                     </div>
                     <p className="text-xs text-muted-foreground text-left">

@@ -43,10 +43,10 @@ const TYPE_ICONS: Record<IssueType, React.ElementType> = {
 }
 
 const STATUS_COLORS: Record<IssueStatus, string> = {
-  TODO: 'bg-gray-500',
-  IN_PROGRESS: 'bg-blue-500',
-  IN_REVIEW: 'bg-yellow-500',
-  DONE: 'bg-green-500',
+  TODO: 'bg-white opacity-40',
+  IN_PROGRESS: 'bg-white opacity-80',
+  IN_REVIEW: 'bg-white opacity-60',
+  DONE: 'bg-white opacity-100',
 }
 
 const TimelinePreviewCard = ({ projectId, projectKey, issues }: Props) => {

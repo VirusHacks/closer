@@ -19,16 +19,16 @@ const formatCurrency = (value: number) => {
 const CustomTooltip = ({ active, payload, label }: any) => {
   if (active && payload && payload.length) {
     return (
-      <div className="bg-[#0a0a0a] border border-gray-700 rounded-lg p-3 shadow-xl">
-        <p className="font-semibold text-sm text-white mb-2 border-b border-gray-800 pb-2">{`Month: ${label}`}</p>
+      <div className="bg-card border rounded-lg p-3 shadow-xl">
+        <p className="font-semibold text-sm text-white mb-2 border-b border-white/10 pb-2">{`Month: ${label}`}</p>
         <div className="space-y-2">
           {payload.map((item: any, index: number) => (
             <div key={index} className="flex items-center justify-between gap-4">
               <div className="flex items-center gap-2">
                 <div className="w-3 h-3 rounded-full" style={{ backgroundColor: item.color }} />
-                <span className="text-xs font-medium text-gray-400">{item.name}</span>
+                <span className="text-xs font-medium text-white/60">{item.name}</span>
               </div>
-              <span className="text-sm font-bold text-blue-400">{formatCurrency(item.value)}</span>
+              <span className="text-sm font-bold text-white">{formatCurrency(item.value)}</span>
             </div>
           ))}
         </div>
@@ -46,14 +46,14 @@ export default function AOVTrendLineChart() {
   // Don't render if no data
   if (data.length === 0) {
     return (
-      <Card className="bg-[#0a0a0a] border border-gray-800">
-        <CardHeader className="border-b border-gray-800">
+      <Card className="bg-card border">
+        <CardHeader className="border-b">
           <CardTitle className="text-lg font-semibold text-white">Average Order Value Trend</CardTitle>
-          <CardDescription className="text-gray-400 text-sm">Customer spending patterns</CardDescription>
+          <CardDescription className="text-sm">Customer spending patterns</CardDescription>
         </CardHeader>
         <CardContent className="p-6">
           <div className="h-[400px] flex items-center justify-center">
-            <p className="text-gray-500">No data available</p>
+            <p className="text-white/40">No data available</p>
           </div>
         </CardContent>
       </Card>
@@ -65,14 +65,14 @@ export default function AOVTrendLineChart() {
   const minAOV = Math.min(...data.map(item => item.aov));
 
   return (
-    <Card className="bg-[#0a0a0a] border border-gray-800">
-      <CardHeader className="border-b border-gray-800">
+    <Card className="bg-card border">
+      <CardHeader className="border-b">
         <div className="flex items-center justify-between">
           <div>
             <CardTitle className="text-lg font-semibold text-white">
               Average Order Value Trend
             </CardTitle>
-            <CardDescription className="mt-1 text-gray-400 text-sm">
+            <CardDescription className="mt-1 text-sm">
               Average: {formatCurrency(avgAOV)} • Range: {formatCurrency(minAOV)} - {formatCurrency(maxAOV)}
             </CardDescription>
           </div>
@@ -80,7 +80,7 @@ export default function AOVTrendLineChart() {
             variant="outline"
             size="sm"
             onClick={() => router.push("/dashboard/orders")}
-            className="ml-4 border-purple-500/30 hover:bg-purple-500/10"
+            className="ml-4 border-white/20 hover:bg-white/5"
           >
             View Details
             <ArrowRight className="h-4 w-4 ml-2" />
@@ -112,10 +112,10 @@ export default function AOVTrendLineChart() {
               <Line
                 type="monotone"
                 dataKey="aov"
-                stroke="#3b82f6"
+                stroke="#ffffff"
                 strokeWidth={3}
-                dot={{ fill: "#3b82f6", r: 5, strokeWidth: 2, stroke: "#fff" }}
-                activeDot={{ r: 8, fill: "#3b82f6", stroke: "#fff", strokeWidth: 2 }}
+                dot={{ fill: "#ffffff", r: 5, strokeWidth: 2, stroke: "#000" }}
+                activeDot={{ r: 8, fill: "#ffffff", stroke: "#000", strokeWidth: 2 }}
                 name="Average Order Value"
               />
             </LineChart>

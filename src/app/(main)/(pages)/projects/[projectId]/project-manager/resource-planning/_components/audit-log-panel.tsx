@@ -34,13 +34,13 @@ type Props = {
   projectId: string
 }
 
-const actionConfig: Record<string, { icon: any; label: string; color: string; bg: string }> = {
-  PLANNING_CYCLE_RUN: { icon: Play, label: 'Planning Cycle', color: 'text-violet-500', bg: 'bg-violet-500/10' },
-  RECOMMENDATION_ACCEPTED: { icon: Check, label: 'Accepted', color: 'text-emerald-500', bg: 'bg-emerald-500/10' },
-  RECOMMENDATION_REJECTED: { icon: X, label: 'Rejected', color: 'text-red-500', bg: 'bg-red-500/10' },
-  RECOMMENDATION_MODIFIED: { icon: Edit3, label: 'Modified', color: 'text-amber-500', bg: 'bg-amber-500/10' },
-  CONFIG_UPDATED: { icon: Settings, label: 'Config Updated', color: 'text-blue-500', bg: 'bg-blue-500/10' },
-  ALLOCATION_UPDATED: { icon: RefreshCw, label: 'Allocation', color: 'text-cyan-500', bg: 'bg-cyan-500/10' },
+const actionConfig: Record<string, { icon: any; label: string; emoji: string; weight: string }> = {
+  PLANNING_CYCLE_RUN: { icon: Play, label: 'Planning Cycle', emoji: '▶️', weight: 'font-bold' },
+  RECOMMENDATION_ACCEPTED: { icon: Check, label: 'Accepted', emoji: '✅', weight: 'font-semibold' },
+  RECOMMENDATION_REJECTED: { icon: X, label: 'Rejected', emoji: '❌', weight: 'font-light' },
+  RECOMMENDATION_MODIFIED: { icon: Edit3, label: 'Modified', emoji: '✏️', weight: 'font-medium' },
+  CONFIG_UPDATED: { icon: Settings, label: 'Config Updated', emoji: '⚙️', weight: 'font-semibold' },
+  ALLOCATION_UPDATED: { icon: RefreshCw, label: 'Allocation', emoji: '🔄', weight: 'font-medium' },
 }
 
 const AuditLogPanel = ({ projectId }: Props) => {
@@ -87,8 +87,8 @@ const AuditLogPanel = ({ projectId }: Props) => {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <div className="h-9 w-9 rounded-lg bg-gradient-to-br from-cyan-500/20 to-blue-600/20 flex items-center justify-center ring-1 ring-cyan-500/20">
-            <ClipboardList className="h-4 w-4 text-cyan-500" />
+          <div className="h-9 w-9 rounded-lg bg-card border border-white/10 flex items-center justify-center">
+            <ClipboardList className="h-4 w-4 text-white" />
           </div>
           <div>
             <h3 className="text-sm font-semibold">Audit Log</h3>
@@ -130,8 +130,8 @@ const AuditLogPanel = ({ projectId }: Props) => {
                     const cfg = actionConfig[entry.action] || {
                       icon: RefreshCw,
                       label: entry.action,
-                      color: 'text-muted-foreground',
-                      bg: 'bg-muted',
+                      emoji: '❓',
+                      weight: 'font-normal',
                     }
                     const Icon = cfg.icon
                     const isExpanded = expanded.has(entry.id)
@@ -148,17 +148,14 @@ const AuditLogPanel = ({ projectId }: Props) => {
                           )}
                         >
                           {/* Timeline dot */}
-                          <div className={cn(
-                            'h-7 w-7 rounded-md flex items-center justify-center shrink-0',
-                            cfg.bg
-                          )}>
-                            <Icon className={cn('h-3.5 w-3.5', cfg.color)} />
+                          <div className="h-7 w-7 rounded-md flex items-center justify-center shrink-0 bg-white/10">
+                            <Icon className="h-3.5 w-3.5 text-white" />
                           </div>
                           
                           {/* Content */}
                           <div className="flex-1 min-w-0">
                             <div className="flex items-center gap-2">
-                              <span className="text-xs font-medium">{cfg.label}</span>
+                              <span className={cn('text-xs text-white', cfg.weight)}>{cfg.emoji} {cfg.label}</span>
                               {entry.entityType && (
                                 <Badge variant="outline" className="text-[9px] py-0 h-3.5">
                                   {entry.entityType}

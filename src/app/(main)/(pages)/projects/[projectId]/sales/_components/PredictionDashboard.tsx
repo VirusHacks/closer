@@ -32,13 +32,13 @@ export default function PredictionDashboard() {
 
   if (loading) {
     return (
-      <div className="w-full space-y-6">
+      <div className="w-full flex flex-col gap-6">
         {/* Metrics Cards Skeleton */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
           {[1, 2, 3, 4].map((i) => (
-            <Card key={i} className="bg-[#0a0a0a] border border-gray-800">
+            <Card key={i} className="bg-card border">
               <CardContent className="p-6">
-                <div className="h-24 animate-pulse bg-gray-900 rounded" />
+                <div className="h-24 animate-pulse bg-white/5 rounded" />
               </CardContent>
             </Card>
           ))}
@@ -48,19 +48,19 @@ export default function PredictionDashboard() {
         {[1, 2, 3].map((row) => (
           <div key={row} className={row === 3 ? "grid grid-cols-1 gap-6" : "grid grid-cols-1 lg:grid-cols-2 gap-6"}>
             {row === 3 ? (
-              <Card className="bg-[#0a0a0a] border border-gray-800">
+              <Card className="bg-card border">
                 <CardContent className="p-6">
                   <div className="h-[450px] flex items-center justify-center">
-                    <Loader2 className="h-8 w-8 animate-spin text-purple-400" />
+                    <Loader2 className="h-8 w-8 animate-spin text-white" />
                   </div>
                 </CardContent>
               </Card>
             ) : (
               [1, 2].map((col) => (
-                <Card key={col} className="bg-[#0a0a0a] border border-gray-800">
+                <Card key={col} className="bg-card border">
                   <CardContent className="p-6">
                     <div className="h-[450px] flex items-center justify-center">
-                      <Loader2 className="h-8 w-8 animate-spin text-purple-400" />
+                      <Loader2 className="h-8 w-8 animate-spin text-white" />
                     </div>
                   </CardContent>
                 </Card>
@@ -73,12 +73,12 @@ export default function PredictionDashboard() {
   }
 
   return (
-    <div className="w-full space-y-6">
+    <div className="w-full flex flex-col gap-6">
       {/* Header with Refresh and Store Buttons */}
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-2xl font-bold text-white">AI Forecast Dashboard</h2>
-          <p className="text-gray-400 mt-1 text-sm">
+          <h2 className="text-2xl font-semibold text-white">AI Forecast Dashboard</h2>
+          <p className="text-white/60 mt-1 text-sm">
             Prophet AI-powered predictions based on historical data
           </p>
         </div>
@@ -87,7 +87,7 @@ export default function PredictionDashboard() {
             onClick={handleRefresh}
             disabled={refreshing || loading}
             variant="outline"
-            className="gap-2 border-purple-500/30 hover:bg-purple-500/10"
+            className="gap-2 border-white/20 hover:bg-white/5"
           >
             <RefreshCw className={`h-4 w-4 ${refreshing ? "animate-spin" : ""}`} />
             {refreshing ? "Refreshing..." : "Refresh Forecasts"}

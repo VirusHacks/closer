@@ -51,10 +51,10 @@ const TYPE_ICONS: Record<IssueType, React.ElementType> = {
 }
 
 const PRIORITY_CONFIG: Record<IssuePriority, { icon: React.ElementType; color: string }> = {
-  CRITICAL: { icon: AlertCircle, color: 'text-red-500' },
-  HIGH: { icon: ArrowUp, color: 'text-orange-500' },
-  MEDIUM: { icon: Minus, color: 'text-yellow-500' },
-  LOW: { icon: ArrowDown, color: 'text-gray-500' },
+  CRITICAL: { icon: AlertCircle, color: 'text-white font-bold opacity-100' },
+  HIGH: { icon: ArrowUp, color: 'text-white font-semibold opacity-80' },
+  MEDIUM: { icon: Minus, color: 'text-white font-normal opacity-60' },
+  LOW: { icon: ArrowDown, color: 'text-white font-light opacity-40' },
 }
 
 const BacklogPreviewCard = ({ projectId, projectKey, totalCount, issues }: Props) => {

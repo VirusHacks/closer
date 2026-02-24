@@ -15,10 +15,10 @@ import { useRouter } from 'next/navigation'
 import { IssueStatus } from '@/lib/types'
 
 const statusIcons: Record<IssueStatus, React.ReactNode> = {
-  TODO: <Circle className="h-4 w-4 text-gray-400" />,
-  IN_PROGRESS: <Clock className="h-4 w-4 text-blue-500" />,
-  IN_REVIEW: <Eye className="h-4 w-4 text-yellow-500" />,
-  DONE: <CheckCircle2 className="h-4 w-4 text-green-500" />,
+  TODO: <Circle className="h-4 w-4 text-white opacity-40" />,
+  IN_PROGRESS: <Clock className="h-4 w-4 text-white opacity-60" />,
+  IN_REVIEW: <Eye className="h-4 w-4 text-white opacity-80" />,
+  DONE: <CheckCircle2 className="h-4 w-4 text-white opacity-100" />,
 }
 
 const statusLabels: Record<IssueStatus, string> = {
@@ -29,10 +29,10 @@ const statusLabels: Record<IssueStatus, string> = {
 }
 
 const statusColors: Record<IssueStatus, string> = {
-  TODO: 'bg-gray-500/10 hover:bg-gray-500/20 text-gray-500',
-  IN_PROGRESS: 'bg-blue-500/10 hover:bg-blue-500/20 text-blue-500',
-  IN_REVIEW: 'bg-yellow-500/10 hover:bg-yellow-500/20 text-yellow-500',
-  DONE: 'bg-green-500/10 hover:bg-green-500/20 text-green-500',
+  TODO: 'bg-white/5 hover:bg-white/10 text-white opacity-40 font-light',
+  IN_PROGRESS: 'bg-white/10 hover:bg-white/15 text-white opacity-60 font-normal',
+  IN_REVIEW: 'bg-white/10 hover:bg-white/15 text-white opacity-80 font-semibold',
+  DONE: 'bg-white/15 hover:bg-white/20 text-white opacity-100 font-bold',
 }
 
 type Props = {

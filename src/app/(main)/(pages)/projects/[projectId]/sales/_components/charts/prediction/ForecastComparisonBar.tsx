@@ -17,16 +17,16 @@ const formatCurrency = (value: number) => {
 const CustomTooltip = ({ active, payload, label }: any) => {
   if (active && payload && payload.length) {
     return (
-      <div className="bg-background/95 backdrop-blur-md border-2 border-purple-500/50 rounded-xl p-4 shadow-2xl">
-        <p className="font-bold text-lg text-foreground mb-3 border-b border-border pb-2">{label}</p>
+      <div className="bg-card border rounded-lg p-4 shadow-xl">
+        <p className="font-bold text-lg text-white mb-3 border-b border-white/10 pb-2">{label}</p>
         <div className="space-y-2">
           {payload.map((item: any, index: number) => (
             <div key={index} className="flex items-center justify-between gap-4">
               <div className="flex items-center gap-2">
                 <div className="w-3 h-3 rounded-full" style={{ backgroundColor: item.color }} />
-                <span className="text-sm font-medium text-muted-foreground">{item.name}</span>
+                <span className="text-sm font-medium text-white/60">{item.name}</span>
               </div>
-              <span className="text-lg font-bold text-primary">
+              <span className="text-lg font-bold text-white">
                 {item.dataKey === "revenue" ? formatCurrency(item.value) : Math.round(item.value)}
               </span>
             </div>
@@ -43,14 +43,14 @@ export default function ForecastComparisonBar() {
 
   if (!revenueForecast || !ordersForecast || revenueForecast.error || ordersForecast.error) {
     return (
-      <Card className="bg-gradient-to-br from-card to-card/80 border-purple-500/30 backdrop-blur-sm shadow-xl">
-        <CardHeader className="border-b border-border/50">
-          <CardTitle className="text-xl font-bold">Historical vs Forecast Comparison</CardTitle>
+      <Card className="bg-card border">
+        <CardHeader className="border-b">
+          <CardTitle className="text-lg font-semibold">Historical vs Forecast Comparison</CardTitle>
           <CardDescription>Side-by-side comparison</CardDescription>
         </CardHeader>
         <CardContent className="p-6">
           <div className="h-[450px] flex items-center justify-center">
-            <p className="text-muted-foreground">No comparison data available</p>
+            <p className="text-white/60">No comparison data available</p>
           </div>
         </CardContent>
       </Card>
@@ -86,14 +86,14 @@ export default function ForecastComparisonBar() {
 
   if (!data || data.length === 0) {
     return (
-      <Card className="bg-gradient-to-br from-card to-card/80 border-purple-500/30 backdrop-blur-sm shadow-xl">
-        <CardHeader className="border-b border-border/50">
-          <CardTitle className="text-xl font-bold">Historical vs Forecast Comparison</CardTitle>
+      <Card className="bg-card border">
+        <CardHeader className="border-b">
+          <CardTitle className="text-lg font-semibold">Historical vs Forecast Comparison</CardTitle>
           <CardDescription>Side-by-side comparison</CardDescription>
         </CardHeader>
         <CardContent className="p-6">
           <div className="h-[450px] flex items-center justify-center">
-            <p className="text-muted-foreground">No comparison data available</p>
+            <p className="text-white/60">No comparison data available</p>
           </div>
         </CardContent>
       </Card>
@@ -101,12 +101,12 @@ export default function ForecastComparisonBar() {
   }
 
   return (
-    <Card className="bg-gradient-to-br from-card to-card/80 border-purple-500/30 backdrop-blur-sm shadow-xl hover:shadow-2xl transition-all duration-300">
-      <CardHeader className="border-b border-border/50 bg-gradient-to-r from-purple-500/10 to-transparent">
+    <Card className="bg-card border">
+      <CardHeader className="border-b">
         <div className="flex items-center justify-between">
           <div>
-            <CardTitle className="text-xl font-bold flex items-center gap-2">
-              <TrendingUp className="h-5 w-5 text-purple-400" />
+            <CardTitle className="text-lg font-semibold flex items-center gap-2">
+              <TrendingUp className="h-5 w-5" />
               Historical vs Forecast Comparison
             </CardTitle>
             <CardDescription className="mt-2">
@@ -116,7 +116,7 @@ export default function ForecastComparisonBar() {
         </div>
       </CardHeader>
       <CardContent className="p-6">
-        <div className="bg-gradient-to-br from-background/50 to-background/30 rounded-xl p-4 border border-purple-500/20">
+        <div className="bg-black rounded-lg p-4 border border-white/10">
           <ResponsiveContainer width="100%" height={450}>
             <BarChart data={data} margin={{ top: 10, right: 30, left: 0, bottom: 80 }}>
               <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--muted-foreground))" opacity={0.2} />
@@ -148,10 +148,10 @@ export default function ForecastComparisonBar() {
                 wrapperStyle={{ color: "hsl(var(--foreground))", fontWeight: 600 }}
                 iconType="circle"
               />
-              <Bar yAxisId="left" dataKey="historicalRevenue" fill="#8b5cf6" radius={[8, 8, 0, 0]} name="Historical Revenue" />
-              <Bar yAxisId="left" dataKey="forecastRevenue" fill="#a78bfa" radius={[8, 8, 0, 0]} name="Forecast Revenue" />
-              <Bar yAxisId="right" dataKey="historicalOrders" fill="#3b82f6" radius={[8, 8, 0, 0]} name="Historical Orders" />
-              <Bar yAxisId="right" dataKey="forecastOrders" fill="#60a5fa" radius={[8, 8, 0, 0]} name="Forecast Orders" />
+              <Bar yAxisId="left" dataKey="historicalRevenue" fill="#ffffff" radius={[8, 8, 0, 0]} name="Historical Revenue" />
+              <Bar yAxisId="left" dataKey="forecastRevenue" fill="#d4d4d4" radius={[8, 8, 0, 0]} name="Forecast Revenue" />
+              <Bar yAxisId="right" dataKey="historicalOrders" fill="#a3a3a3" radius={[8, 8, 0, 0]} name="Historical Orders" />
+              <Bar yAxisId="right" dataKey="forecastOrders" fill="#737373" radius={[8, 8, 0, 0]} name="Forecast Orders" />
             </BarChart>
           </ResponsiveContainer>
         </div>

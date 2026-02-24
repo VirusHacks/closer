@@ -66,10 +66,10 @@ const KanbanColumn = ({
       ref={setNodeRef}
       className={cn(
         'flex flex-col flex-1 min-w-[280px] bg-muted/30 rounded-lg border transition-all',
-        isOver && isDropAllowed && 'border-primary/50 bg-muted/50 ring-2 ring-primary/20',
-        isOver && !isDropAllowed && 'border-red-500/50 bg-red-500/10',
+        isOver && isDropAllowed && 'border-2 border-white/40 bg-white/5',
+        isOver && !isDropAllowed && 'border border-white/20 bg-white/5 opacity-60',
         isDragging && !isDropAllowed && 'opacity-50 border-dashed',
-        isDragging && isDropAllowed && 'border-green-500/30',
+        isDragging && isDropAllowed && 'border-white/30',
         isUpdating && 'opacity-70 pointer-events-none'
       )}
     >
@@ -82,7 +82,7 @@ const KanbanColumn = ({
         </span>
         {/* Show blocked indicator when dragging and transition not allowed */}
         {isDragging && !isDropAllowed && (
-          <Ban className="h-4 w-4 text-red-500 ml-1" />
+          <Ban className="h-4 w-4 text-muted-foreground ml-1" />
         )}
       </div>
 
@@ -96,8 +96,8 @@ const KanbanColumn = ({
             {issues.length === 0 ? (
               <div className={cn(
                 'flex items-center justify-center h-24 text-muted-foreground text-sm',
-                isDragging && isDropAllowed && 'border-2 border-dashed border-green-500/30 rounded-lg bg-green-500/5',
-                isDragging && !isDropAllowed && 'border-2 border-dashed border-red-500/30 rounded-lg'
+                isDragging && isDropAllowed && 'border-2 border-dashed border-white/40 rounded-lg bg-white/5',
+                isDragging && !isDropAllowed && 'border border-dashed border-white/20 rounded-lg bg-white/5 opacity-60'
               )}>
                 {isDragging && !isDropAllowed ? 'Not allowed' : 'No issues'}
               </div>

@@ -65,7 +65,7 @@ export const getProjectDashboardData = async (projectId: string) => {
         take: 10,
       }),
 
-      // All issues for stats
+      // All issues for stats with more details
       db.issue.findMany({
         where: {
           projectId,
@@ -77,6 +77,9 @@ export const getProjectDashboardData = async (projectId: string) => {
           priority: true,
           dueDate: true,
           sprintId: true,
+          title: true,
+          createdAt: true,
+          assigneeId: true,
         },
       }),
 
@@ -97,7 +100,7 @@ export const getProjectDashboardData = async (projectId: string) => {
         },
       }),
 
-      // Backlog issues (not in any sprint)
+      // Backlog issues (not in any sprint) with full details
       db.issue.findMany({
         where: {
           projectId,
@@ -108,6 +111,7 @@ export const getProjectDashboardData = async (projectId: string) => {
           id: true,
           number: true,
           title: true,
+          description: true,
           type: true,
           status: true,
           priority: true,
@@ -123,7 +127,7 @@ export const getProjectDashboardData = async (projectId: string) => {
           { priority: 'desc' },
           { createdAt: 'desc' },
         ],
-        take: 5,
+        take: 10,
       }),
 
       // Recent activity (issue updates)
@@ -150,11 +154,23 @@ export const getProjectDashboardData = async (projectId: string) => {
         take: 8,
       }),
 
-      // All sprints for context
+      // Recent completed sprints for velocity calculation
       db.sprint.findMany({
-        where: { projectId },
-        orderBy: { createdAt: 'desc' },
-        take: 5,
+        where: { 
+          projectId,
+          status: 'COMPLETED',
+        },
+        include: {
+          issues: {
+            where: { isArchived: false },
+            select: {
+              id: true,
+              status: true,
+            },
+          },
+        },
+        orderBy: { endDate: 'desc' },
+        take: 6,
       }),
     ])
 
@@ -166,16 +182,25 @@ export const getProjectDashboardData = async (projectId: string) => {
         IN_PROGRESS: issues.filter((i) => i.status === 'IN_PROGRESS').length,
         IN_REVIEW: issues.filter((i) => i.status === 'IN_REVIEW').length,
         DONE: issues.filter((i) => i.status === 'DONE').length,
-      } as Record<IssueStatus, number>,
+        Blocked: [], // Blocked issues would require a custom field or status - empty for now
+      } as any,
       byPriority: {
-        CRITICAL: issues.filter((i) => i.priority === 'CRITICAL').length,
-        HIGH: issues.filter((i) => i.priority === 'HIGH').length,
-        MEDIUM: issues.filter((i) => i.priority === 'MEDIUM').length,
-        LOW: issues.filter((i) => i.priority === 'LOW').length,
-      } as Record<IssuePriority, number>,
+        Critical: issues.filter((i) => i.priority === 'CRITICAL').length,
+        High: issues.filter((i) => i.priority === 'HIGH').length,
+        Medium: issues.filter((i) => i.priority === 'MEDIUM').length,
+        Low: issues.filter((i) => i.priority === 'LOW').length,
+      },
       overdue: issues.filter(
         (i) => i.dueDate && new Date(i.dueDate) < new Date() && i.status !== 'DONE'
       ).length,
+    }
+
+    // Helper function to calculate days since
+    const calculateDaysSince = (date: Date): string => {
+      const days = Math.floor((new Date().getTime() - date.getTime()) / (1000 * 60 * 60 * 24))
+      if (days === 0) return 'today'
+      if (days === 1) return '1 day'
+      return `${days} days`
     }
 
     // Sprint progress
@@ -240,14 +265,36 @@ export const getProjectDashboardData = async (projectId: string) => {
         userId: project.owner.clerkId,
         role: 'OWNER' as const,
         user: project.owner,
+        assignedIssues: issues.filter((i) => 
+          i.assigneeId === project.owner.clerkId && 
+          i.status !== 'DONE'
+        ).length,
       },
       ...members.map((m) => ({
         id: m.id,
         userId: m.userId,
         role: m.role,
         user: m.user,
+        assignedIssues: issues.filter((i) => 
+          i.assigneeId === m.userId && 
+          i.status !== 'DONE'
+        ).length,
       })),
     ]
+
+    // Format recent sprints with stats for velocity
+    const recentSprints = sprints.map((sprint) => ({
+      id: sprint.id,
+      name: sprint.name,
+      goal: sprint.goal,
+      startDate: sprint.startDate?.toISOString() || null,
+      endDate: sprint.endDate?.toISOString() || null,
+      status: sprint.status,
+      stats: {
+        total: sprint.issues.length,
+        completed: sprint.issues.filter((i) => i.status === 'DONE').length,
+      },
+    }))
 
     return {
       data: {
@@ -273,6 +320,7 @@ export const getProjectDashboardData = async (projectId: string) => {
             id: i.id,
             number: i.number,
             title: i.title,
+            description: i.description,
             type: i.type,
             status: i.status,
             priority: i.priority,
@@ -298,6 +346,7 @@ export const getProjectDashboardData = async (projectId: string) => {
           updatedAt: i.updatedAt.toISOString(),
           assignee: i.assignee,
         })),
+        recentSprints,
         sprintsCount: sprints.length,
       },
       error: null,

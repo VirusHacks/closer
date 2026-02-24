@@ -44,25 +44,25 @@ import { useRouter } from 'next/navigation'
 import { IssueType, IssueStatus, IssuePriority } from '@/lib/types'
 
 const issueTypeIcons: Record<IssueType, React.ReactNode> = {
-  EPIC: <Zap className="h-4 w-4 text-purple-500" />,
-  STORY: <BookOpen className="h-4 w-4 text-green-500" />,
-  TASK: <CheckSquare className="h-4 w-4 text-blue-500" />,
-  BUG: <Bug className="h-4 w-4 text-red-500" />,
-  SUBTASK: <Layers className="h-4 w-4 text-gray-500" />,
+  EPIC: <Zap className="h-4 w-4 text-white opacity-100" />,
+  STORY: <BookOpen className="h-4 w-4 text-white opacity-80" />,
+  TASK: <CheckSquare className="h-4 w-4 text-white opacity-60" />,
+  BUG: <Bug className="h-4 w-4 text-white opacity-90" />,
+  SUBTASK: <Layers className="h-4 w-4 text-white opacity-40" />,
 }
 
 const priorityIcons: Record<IssuePriority, React.ReactNode> = {
-  LOW: <ArrowDown className="h-4 w-4 text-gray-400" />,
-  MEDIUM: <Minus className="h-4 w-4 text-yellow-500" />,
-  HIGH: <ArrowUp className="h-4 w-4 text-orange-500" />,
-  CRITICAL: <AlertTriangle className="h-4 w-4 text-red-500" />,
+  LOW: <ArrowDown className="h-4 w-4 text-white opacity-40 font-light" />,
+  MEDIUM: <Minus className="h-4 w-4 text-white opacity-60 font-normal" />,
+  HIGH: <ArrowUp className="h-4 w-4 text-white opacity-80 font-semibold" />,
+  CRITICAL: <AlertTriangle className="h-4 w-4 text-white opacity-100 font-bold" />,
 }
 
 const statusIcons: Record<IssueStatus, React.ReactNode> = {
-  TODO: <Circle className="h-4 w-4 text-gray-400" />,
-  IN_PROGRESS: <Clock className="h-4 w-4 text-blue-500" />,
-  IN_REVIEW: <Eye className="h-4 w-4 text-yellow-500" />,
-  DONE: <CheckCircle2 className="h-4 w-4 text-green-500" />,
+  TODO: <Circle className="h-4 w-4 text-white opacity-40" />,
+  IN_PROGRESS: <Clock className="h-4 w-4 text-white opacity-60" />,
+  IN_REVIEW: <Eye className="h-4 w-4 text-white opacity-80" />,
+  DONE: <CheckCircle2 className="h-4 w-4 text-white opacity-100" />,
 }
 
 const statusLabels: Record<IssueStatus, string> = {
@@ -73,10 +73,10 @@ const statusLabels: Record<IssueStatus, string> = {
 }
 
 const statusColors: Record<IssueStatus, string> = {
-  TODO: 'bg-gray-500/10 text-gray-500',
-  IN_PROGRESS: 'bg-blue-500/10 text-blue-500',
-  IN_REVIEW: 'bg-yellow-500/10 text-yellow-500',
-  DONE: 'bg-green-500/10 text-green-500',
+  TODO: 'bg-white/5 text-white opacity-40 font-light',
+  IN_PROGRESS: 'bg-white/10 text-white opacity-60 font-normal',
+  IN_REVIEW: 'bg-white/10 text-white opacity-80 font-semibold',
+  DONE: 'bg-white/15 text-white opacity-100 font-bold',
 }
 
 type Props = {

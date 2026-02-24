@@ -18,16 +18,16 @@ const CustomTooltip = ({ active, payload, label }: any) => {
   if (active && payload && payload.length) {
     const value = payload[0].value as number;
     return (
-      <div className="bg-[#0a0a0a] border border-gray-700 rounded-lg p-3 shadow-xl">
+      <div className="bg-card border rounded-lg p-3 shadow-xl">
         <p className="font-semibold text-sm text-white mb-2">{label}</p>
-        <p className="text-sm font-bold text-emerald-400">{formatCurrency(value)}</p>
+        <p className="text-sm font-bold text-white">{formatCurrency(value)}</p>
       </div>
     );
   }
   return null;
 };
 
-const COLORS = ["#8b5cf6", "#3b82f6", "#10b981", "#f59e0b", "#ef4444", "#ec4899", "#06b6d4", "#6366f1", "#a855f7", "#14b8a6"];
+const GRAYSCALE_COLORS = ["#ffffff", "#f5f5f5", "#e5e5e5", "#d4d4d4", "#a3a3a3", "#8c8c8c", "#737373", "#525252", "#404040", "#262626"];
 
 export default function TopCountriesBarChart() {
   const { topCountries } = useDashboardDataContext();
@@ -42,15 +42,15 @@ export default function TopCountriesBarChart() {
   const topCountry = data[0];
 
   return (
-    <Card className="bg-[#0a0a0a] border border-gray-800">
-      <CardHeader className="border-b border-gray-800">
+    <Card className="bg-card border">
+      <CardHeader className="border-b">
         <div className="flex items-center justify-between">
           <div>
             <CardTitle className="text-lg font-semibold text-white flex items-center gap-2">
-              <Globe className="h-4 w-4 text-emerald-400" />
+              <Globe className="h-5 w-5" />
               Top Countries by Revenue
             </CardTitle>
-            <CardDescription className="mt-1 text-gray-400 text-sm">
+            <CardDescription className="mt-1 text-sm">
               {topCountry.country} leads with {formatCurrency(topCountry.revenue)} • Total: {formatCurrency(totalRevenue)}
             </CardDescription>
           </div>
@@ -79,7 +79,7 @@ export default function TopCountriesBarChart() {
               <Tooltip content={<CustomTooltip />} />
               <Bar dataKey="revenue" radius={[0, 8, 8, 0]}>
                 {data.map((entry, index) => (
-                  <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                  <Cell key={`cell-${index}`} fill={GRAYSCALE_COLORS[index % GRAYSCALE_COLORS.length]} />
                 ))}
               </Bar>
             </BarChart>

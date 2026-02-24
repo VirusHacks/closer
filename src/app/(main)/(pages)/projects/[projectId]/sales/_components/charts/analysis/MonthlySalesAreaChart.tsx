@@ -19,16 +19,16 @@ const formatCurrency = (value: number) => {
 const CustomTooltip = ({ active, payload, label }: any) => {
   if (active && payload && payload.length) {
     return (
-      <div className="bg-[#0a0a0a] border border-gray-700 rounded-lg p-3 shadow-xl">
-        <p className="font-semibold text-sm text-white mb-2 border-b border-gray-800 pb-2">{`${label}`}</p>
+      <div className="bg-card border rounded-lg p-3 shadow-xl">
+        <p className="font-semibold text-sm text-white mb-2 border-b border-white/10 pb-2">{`${label}`}</p>
         <div className="space-y-2">
           {payload.map((item: any, index: number) => (
             <div key={index} className="flex items-center justify-between gap-4">
               <div className="flex items-center gap-2">
                 <div className="w-3 h-3 rounded-full" style={{ backgroundColor: item.color }} />
-                <span className="text-xs font-medium text-gray-400">{item.name}</span>
+                <span className="text-xs font-medium text-white/60">{item.name}</span>
               </div>
-              <span className="text-sm font-bold text-purple-400">{formatCurrency(item.value)}</span>
+              <span className="text-sm font-bold text-white">{formatCurrency(item.value)}</span>
             </div>
           ))}
         </div>
@@ -53,18 +53,18 @@ export default function MonthlySalesAreaChart() {
   const growth = data.length > 1 ? ((data[data.length - 1].revenue - data[0].revenue) / data[0].revenue) * 100 : 0;
 
   return (
-    <Card className="bg-[#0a0a0a] border border-gray-800">
-      <CardHeader className="border-b border-gray-800">
+    <Card className="bg-card border">
+      <CardHeader className="border-b">
         <div className="flex items-center justify-between">
           <div className="flex-1">
-            <CardTitle className="text-xl font-bold flex items-center gap-2">
-              <div className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+            <CardTitle className="text-lg font-semibold flex items-center gap-2">
+              <div className="w-2 h-2 rounded-full bg-white" />
               Monthly Revenue Trend
             </CardTitle>
-            <CardDescription className="mt-1 text-gray-400 text-sm">
+            <CardDescription className="mt-1 text-sm">
               Total: {formatCurrency(totalRevenue)} • Avg: {formatCurrency(avgRevenue)}/month
               {growth !== 0 && (
-                <span className={`ml-2 ${growth > 0 ? 'text-emerald-400' : 'text-red-400'}`}>
+                <span className="ml-2 font-semibold">
                   {growth > 0 ? '↑' : '↓'} {Math.abs(growth).toFixed(1)}%
                 </span>
               )}
@@ -74,7 +74,7 @@ export default function MonthlySalesAreaChart() {
             variant="outline"
             size="sm"
             onClick={() => router.push("/dashboard/revenue")}
-            className="ml-4 border-purple-500/30 hover:bg-purple-500/10"
+            className="ml-4 border-white/20 hover:bg-white/5"
           >
             View Details
             <ArrowRight className="h-4 w-4 ml-2" />
@@ -87,8 +87,8 @@ export default function MonthlySalesAreaChart() {
             <AreaChart data={data} margin={{ top: 10, right: 30, left: 0, bottom: 0 }}>
               <defs>
                 <linearGradient id="colorRevenue" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#8b5cf6" stopOpacity={0.8}/>
-                  <stop offset="95%" stopColor="#8b5cf6" stopOpacity={0.1}/>
+                  <stop offset="5%" stopColor="#ffffff" stopOpacity={0.3}/>
+                  <stop offset="95%" stopColor="#ffffff" stopOpacity={0.05}/>
                 </linearGradient>
               </defs>
               <CartesianGrid strokeDasharray="3 3" stroke="#1f1f1f" opacity={0.5} />
@@ -112,12 +112,12 @@ export default function MonthlySalesAreaChart() {
               <Area
                 type="monotone"
                 dataKey="revenue"
-                stroke="#8b5cf6"
+                stroke="#ffffff"
                 strokeWidth={3}
                 fill="url(#colorRevenue)"
                 name="Revenue"
-                dot={{ fill: "#8b5cf6", r: 5, strokeWidth: 2, stroke: "#fff" }}
-                activeDot={{ r: 8, fill: "#8b5cf6", stroke: "#fff", strokeWidth: 2 }}
+                dot={{ fill: "#ffffff", r: 5, strokeWidth: 2, stroke: "#000" }}
+                activeDot={{ r: 8, fill: "#ffffff", stroke: "#000", strokeWidth: 2 }}
               />
             </AreaChart>
           </ResponsiveContainer>

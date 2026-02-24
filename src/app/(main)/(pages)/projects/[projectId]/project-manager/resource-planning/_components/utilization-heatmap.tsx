@@ -13,10 +13,10 @@ type Props = {
 }
 
 const statusConfig = {
-  IDLE: { label: 'Idle', color: 'bg-slate-400', barColor: 'bg-slate-400', dot: 'bg-slate-400', text: 'text-slate-500' },
-  NORMAL: { label: 'Normal', color: 'bg-emerald-500', barColor: 'bg-emerald-500', dot: 'bg-emerald-500', text: 'text-emerald-500' },
-  BUSY: { label: 'Busy', color: 'bg-amber-500', barColor: 'bg-amber-500', dot: 'bg-amber-500', text: 'text-amber-500' },
-  OVERLOADED: { label: 'Overloaded', color: 'bg-red-500', barColor: 'bg-red-500', dot: 'bg-red-500', text: 'text-red-500' },
+  IDLE: { label: 'Idle 💤', opacity: 0.3, weight: 'font-light' },
+  NORMAL: { label: 'Normal ✓', opacity: 0.7, weight: 'font-medium' },
+  BUSY: { label: 'Busy ⚡', opacity: 0.9, weight: 'font-semibold' },
+  OVERLOADED: { label: 'Overloaded 🚨', opacity: 1.0, weight: 'font-bold' },
 }
 
 const UtilizationHeatmap = ({ utilization }: Props) => {
@@ -31,7 +31,7 @@ const UtilizationHeatmap = ({ utilization }: Props) => {
       <CardContent className="p-6">
         <div className="flex items-center justify-between mb-5">
           <div className="flex items-center gap-2">
-            <Users className="h-4 w-4 text-violet-500" />
+            <Users className="h-4 w-4 text-white" />
             <h3 className="text-sm font-semibold">Team Utilization</h3>
           </div>
           <div className="flex items-center gap-2">
@@ -39,13 +39,13 @@ const UtilizationHeatmap = ({ utilization }: Props) => {
               avg {avgUtil}%
             </Badge>
             {overloaded > 0 && (
-              <Badge className="bg-red-500/10 text-red-600 hover:bg-red-500/20 border-0 text-[10px]">
-                {overloaded} overloaded
+              <Badge className="bg-white/10 text-white hover:bg-white/15 border border-white/30 text-[10px] font-bold">
+                🚨 {overloaded} overloaded
               </Badge>
             )}
             {idle > 0 && (
-              <Badge className="bg-slate-500/10 text-slate-500 hover:bg-slate-500/20 border-0 text-[10px]">
-                {idle} idle
+              <Badge className="bg-white/5 text-white/60 hover:bg-white/10 border border-white/20 text-[10px] font-light">
+                💤 {idle} idle
               </Badge>
             )}
           </div>
@@ -70,10 +70,10 @@ const UtilizationHeatmap = ({ utilization }: Props) => {
                           <div className="flex items-center justify-between mb-1.5">
                             <div className="flex items-center gap-2 min-w-0">
                               {/* Avatar circle with initial */}
-                              <div className={cn(
-                                'h-6 w-6 rounded-full flex items-center justify-center text-[10px] font-bold text-white shrink-0',
-                                cfg.color
-                              )}>
+                              <div
+                                className="h-6 w-6 rounded-full flex items-center justify-center text-[10px] font-bold bg-white text-background shrink-0"
+                                style={{ opacity: cfg.opacity }}
+                              >
                                 {member.userName.charAt(0).toUpperCase()}
                               </div>
                               <span className="text-sm font-medium truncate max-w-[120px]">
@@ -85,12 +85,12 @@ const UtilizationHeatmap = ({ utilization }: Props) => {
                             </div>
                             <div className="flex items-center gap-2">
                               {member.burnoutRisk > 60 && (
-                                <Flame className="h-3.5 w-3.5 text-orange-500 animate-pulse" />
+                                <Flame className="h-3.5 w-3.5 text-white animate-pulse" />
                               )}
                               {member.status === 'OVERLOADED' && (
-                                <AlertCircle className="h-3.5 w-3.5 text-red-500" />
+                                <AlertCircle className="h-3.5 w-3.5 text-white" />
                               )}
-                              <span className={cn('text-xs font-mono font-semibold tabular-nums', cfg.text)}>
+                              <span className={cn('text-xs font-mono tabular-nums text-white', cfg.weight)}>
                                 {member.utilization}%
                               </span>
                             </div>
@@ -100,11 +100,13 @@ const UtilizationHeatmap = ({ utilization }: Props) => {
                           <div className="h-2 w-full bg-muted rounded-full overflow-hidden">
                             <div
                               className={cn(
-                                'h-full rounded-full transition-all duration-700 ease-out',
-                                cfg.barColor,
+                                'h-full rounded-full transition-all duration-700 ease-out bg-white',
                                 member.utilization > 100 && 'animate-pulse'
                               )}
-                              style={{ width: `${Math.min(member.utilization, 100)}%` }}
+                              style={{ 
+                                width: `${Math.min(member.utilization, 100)}%`,
+                                opacity: cfg.opacity
+                              }}
                             />
                           </div>
                         </div>
@@ -115,7 +117,7 @@ const UtilizationHeatmap = ({ utilization }: Props) => {
                           <span>Utilization</span><span className="font-mono text-right">{member.utilization}%</span>
                           <span>Tasks</span><span className="font-mono text-right">{member.taskCount}</span>
                           <span>Burnout Risk</span><span className="font-mono text-right">{member.burnoutRisk}%</span>
-                          <span>Status</span><span className={cn('text-right font-medium', cfg.text)}>{cfg.label}</span>
+                          <span>Status</span><span className={cn('text-right text-white', cfg.weight)}>{cfg.label}</span>
                         </div>
                       </TooltipContent>
                     </Tooltip>
@@ -127,7 +129,7 @@ const UtilizationHeatmap = ({ utilization }: Props) => {
             <div className="flex items-center gap-4 pt-3 border-t mt-4">
               {Object.entries(statusConfig).map(([key, cfg]) => (
                 <div key={key} className="flex items-center gap-1.5">
-                  <div className={cn('h-2 w-2 rounded-full', cfg.dot)} />
+                  <div className="h-2 w-2 rounded-full bg-white" style={{ opacity: cfg.opacity }} />
                   <span className="text-[10px] text-muted-foreground">{cfg.label}</span>
                 </div>
               ))}

@@ -30,10 +30,10 @@ type Props = {
 }
 
 const STATUS_CONFIG: Record<IssueStatus, { icon: React.ElementType; color: string; label: string }> = {
-  TODO: { icon: Circle, color: 'text-gray-500', label: 'To Do' },
-  IN_PROGRESS: { icon: RefreshCw, color: 'text-blue-500', label: 'In Progress' },
-  IN_REVIEW: { icon: Eye, color: 'text-yellow-500', label: 'In Review' },
-  DONE: { icon: CheckCircle2, color: 'text-green-500', label: 'Done' },
+  TODO: { icon: Circle, color: 'text-white opacity-40', label: 'To Do' },
+  IN_PROGRESS: { icon: RefreshCw, color: 'text-white opacity-80', label: 'In Progress' },
+  IN_REVIEW: { icon: Eye, color: 'text-white opacity-60', label: 'In Review' },
+  DONE: { icon: CheckCircle2, color: 'text-white opacity-100 font-bold', label: 'Done' },
 }
 
 const ActivityFeedCard = ({ projectId, projectKey, activities }: Props) => {
@@ -70,9 +70,9 @@ const ActivityFeedCard = ({ projectId, projectKey, activities }: Props) => {
                   {/* Status Icon */}
                   <div className={cn(
                     "h-8 w-8 rounded-full flex items-center justify-center flex-shrink-0",
-                    activity.status === 'DONE' ? 'bg-green-500/10' : 
-                    activity.status === 'IN_PROGRESS' ? 'bg-blue-500/10' :
-                    activity.status === 'IN_REVIEW' ? 'bg-yellow-500/10' : 'bg-gray-500/10'
+                    activity.status === 'DONE' ? 'bg-white/20' : 
+                    activity.status === 'IN_PROGRESS' ? 'bg-white/15' :
+                    activity.status === 'IN_REVIEW' ? 'bg-white/10' : 'bg-white/5'
                   )}>
                     <StatusIcon className={cn("h-4 w-4", statusConfig.color)} />
                   </div>

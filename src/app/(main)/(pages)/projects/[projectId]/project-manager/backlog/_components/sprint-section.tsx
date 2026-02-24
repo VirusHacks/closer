@@ -106,9 +106,9 @@ const SprintSection = ({
   })
 
   const statusColors = {
-    active: 'bg-green-500',
-    planned: 'bg-blue-500',
-    completed: 'bg-gray-500',
+    active: 'bg-white opacity-80',
+    planned: 'bg-white opacity-40',
+    completed: 'bg-white opacity-20',
   }
 
   const formatDate = (date: Date | null) => {
@@ -142,8 +142,8 @@ const SprintSection = ({
         ref={setNodeRef}
         className={cn(
           'rounded-lg border transition-colors',
-          variant === 'active' && 'border-green-500/30 bg-green-500/5',
-          variant === 'planned' && 'border-blue-500/30 bg-blue-500/5',
+          variant === 'active' && 'border-2 border-white/40 bg-white/10',
+          variant === 'planned' && 'border border-white/20 bg-white/5',
           variant === 'completed' && 'bg-muted/10',
           isOver && variant !== 'completed' && 'border-primary/50 bg-primary/5',
           isUpdating && 'opacity-70 pointer-events-none'
@@ -229,11 +229,11 @@ const SprintSection = ({
                   <DropdownMenuSeparator />
                   <DropdownMenuItem
                     onClick={() => setShowDeleteDialog(true)}
-                    className="text-red-600"
+                    className="text-white font-bold"
                     disabled={variant === 'active'}
                   >
                     <Trash2 className="h-4 w-4 mr-2" />
-                    Delete Sprint
+                    🗑 Delete Sprint
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
@@ -282,8 +282,8 @@ const SprintSection = ({
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={handleDelete} className="bg-red-600">
-              Delete
+            <AlertDialogAction onClick={handleDelete} className="bg-white/10 border-2 border-white/30 font-bold">
+              🗑 Delete
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

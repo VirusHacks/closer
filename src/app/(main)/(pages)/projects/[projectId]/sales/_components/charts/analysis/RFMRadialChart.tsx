@@ -9,10 +9,10 @@ const CustomTooltip = ({ active, payload }: any) => {
   if (active && payload && payload.length) {
     const data = payload[0];
     return (
-      <div className="bg-[#0a0a0a] border border-gray-700 rounded-lg p-3 shadow-xl">
+      <div className="bg-card border rounded-lg p-3 shadow-xl">
         <p className="font-semibold text-sm text-white mb-2">{data.name}</p>
-        <p className="text-sm font-bold text-pink-400">{data.value} customers</p>
-        <p className="text-xs text-gray-400 mt-1">
+        <p className="text-sm font-bold text-white">{data.value} customers</p>
+        <p className="text-xs text-white/60 mt-1">
           {((data.value / data.payload.total) * 100).toFixed(1)}% of total
         </p>
       </div>
@@ -21,13 +21,13 @@ const CustomTooltip = ({ active, payload }: any) => {
   return null;
 };
 
-const COLORS = {
-  "Champions": "#10b981",
-  "Loyal Customers": "#3b82f6",
-  "Potential Loyalists": "#f59e0b",
-  "New Customers": "#8b5cf6",
-  "At-Risk": "#ef4444",
-  "Lost Customers": "#6b7280",
+const GRAYSCALE_COLORS = {
+  "Champions": "#ffffff",
+  "Loyal Customers": "#f5f5f5",
+  "Potential Loyalists": "#e5e5e5",
+  "New Customers": "#d4d4d4",
+  "At-Risk": "#a3a3a3",
+  "Lost Customers": "#737373",
 };
 
 const RADIAN = Math.PI / 180;
@@ -65,15 +65,15 @@ export default function RFMRadialChart() {
   const largestSegment = data.reduce((max, item) => item.count > max.count ? item : max, data[0]);
 
   return (
-    <Card className="bg-[#0a0a0a] border border-gray-800">
-      <CardHeader className="border-b border-gray-800">
+    <Card className="bg-card border">
+      <CardHeader className="border-b">
         <div className="flex items-center justify-between">
           <div>
             <CardTitle className="text-lg font-semibold text-white flex items-center gap-2">
-              <Users className="h-4 w-4 text-pink-400" />
+              <Users className="h-5 w-5" />
               RFM Customer Segmentation
             </CardTitle>
-            <CardDescription className="mt-1 text-gray-400 text-sm">
+            <CardDescription className="mt-1 text-sm">
               {largestSegment.segment} is largest ({largestSegment.count} customers) • Total: {totalCustomers} customers
             </CardDescription>
           </div>
@@ -94,14 +94,14 @@ export default function RFMRadialChart() {
                 dataKey="count"
               >
                 {data.map((entry, index) => (
-                  <Cell key={`cell-${index}`} fill={COLORS[entry.segment as keyof typeof COLORS] || "#8b5cf6"} />
+                  <Cell key={`cell-${index}`} fill={GRAYSCALE_COLORS[entry.segment as keyof typeof GRAYSCALE_COLORS] || "#ffffff"} />
                 ))}
               </Pie>
               <Tooltip content={<CustomTooltip />} />
               <Legend
                 wrapperStyle={{ color: "#999", fontSize: "12px" }}
                 iconType="circle"
-                formatter={(value) => <span className="text-gray-400">{value}</span>}
+                formatter={(value) => <span className="text-white/60">{value}</span>}
               />
             </PieChart>
           </ResponsiveContainer>

@@ -21,18 +21,18 @@ import Link from 'next/link'
 import { IssueType, IssuePriority } from '@/lib/types'
 
 const issueTypeIcons: Record<IssueType, React.ReactNode> = {
-  EPIC: <Zap className="h-3.5 w-3.5 text-purple-500" />,
-  STORY: <BookOpen className="h-3.5 w-3.5 text-green-500" />,
-  TASK: <CheckSquare className="h-3.5 w-3.5 text-blue-500" />,
-  BUG: <Bug className="h-3.5 w-3.5 text-red-500" />,
-  SUBTASK: <Layers className="h-3.5 w-3.5 text-gray-500" />,
+  EPIC: <Zap className="h-3.5 w-3.5 text-white" style={{ opacity: 1.0 }} />,
+  STORY: <BookOpen className="h-3.5 w-3.5 text-white" style={{ opacity: 0.8 }} />,
+  TASK: <CheckSquare className="h-3.5 w-3.5 text-white" style={{ opacity: 0.7 }} />,
+  BUG: <Bug className="h-3.5 w-3.5 text-white" style={{ opacity: 0.9 }} />,
+  SUBTASK: <Layers className="h-3.5 w-3.5 text-white" style={{ opacity: 0.5 }} />,
 }
 
 const priorityIcons: Record<IssuePriority, React.ReactNode> = {
-  LOW: <ArrowDown className="h-3.5 w-3.5 text-gray-400" />,
-  MEDIUM: <Minus className="h-3.5 w-3.5 text-yellow-500" />,
-  HIGH: <ArrowUp className="h-3.5 w-3.5 text-orange-500" />,
-  CRITICAL: <AlertTriangle className="h-3.5 w-3.5 text-red-500" />,
+  LOW: <ArrowDown className="h-3.5 w-3.5 text-white font-light" style={{ opacity: 0.4 }} />,
+  MEDIUM: <Minus className="h-3.5 w-3.5 text-white font-medium" style={{ opacity: 0.6 }} />,
+  HIGH: <ArrowUp className="h-3.5 w-3.5 text-white font-semibold" style={{ opacity: 0.8 }} />,
+  CRITICAL: <AlertTriangle className="h-3.5 w-3.5 text-white font-bold" style={{ opacity: 1.0 }} />,
 }
 
 type KanbanIssue = {

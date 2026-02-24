@@ -22,11 +22,12 @@ import KanbanColumn from './kanban-column'
 import KanbanIssueCard from './kanban-issue-card'
 
 // Status column configuration - matches IssueStatusEnum from types.ts
+// Using progression-based opacity: 40% → 60% → 80% → 100%
 const COLUMNS: { id: IssueStatus; title: string; color: string }[] = [
-  { id: 'TODO', title: 'To Do', color: 'bg-gray-500' },
-  { id: 'IN_PROGRESS', title: 'In Progress', color: 'bg-blue-500' },
-  { id: 'IN_REVIEW', title: 'In Review', color: 'bg-yellow-500' },
-  { id: 'DONE', title: 'Done', color: 'bg-green-500' },
+  { id: 'TODO', title: 'To Do', color: 'bg-white opacity-40' },
+  { id: 'IN_PROGRESS', title: 'In Progress', color: 'bg-white opacity-60' },
+  { id: 'IN_REVIEW', title: 'In Review', color: 'bg-white opacity-80' },
+  { id: 'DONE', title: 'Done', color: 'bg-white opacity-100' },
 ]
 
 // Type for issue from getProjectIssues

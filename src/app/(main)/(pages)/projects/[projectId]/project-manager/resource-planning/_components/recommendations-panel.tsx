@@ -60,13 +60,13 @@ type Props = {
   compact?: boolean
 }
 
-const typeConfig: Record<string, { icon: any; label: string; color: string; bg: string }> = {
-  REASSIGN_TASK: { icon: ArrowRightLeft, label: 'Reassign', color: 'text-blue-500', bg: 'bg-blue-500/10' },
-  DELAY_TASK: { icon: Clock, label: 'Delay', color: 'text-amber-500', bg: 'bg-amber-500/10' },
-  SPLIT_TASK: { icon: Split, label: 'Split', color: 'text-purple-500', bg: 'bg-purple-500/10' },
-  ADD_REVIEWER: { icon: UserPlus, label: 'Add Reviewer', color: 'text-emerald-500', bg: 'bg-emerald-500/10' },
-  SUGGEST_EXTERNAL: { icon: UserPlus, label: 'External', color: 'text-cyan-500', bg: 'bg-cyan-500/10' },
-  REBALANCE_WORKLOAD: { icon: ArrowRightLeft, label: 'Rebalance', color: 'text-violet-500', bg: 'bg-violet-500/10' },
+const typeConfig: Record<string, { icon: any; label: string; emoji: string }> = {
+  REASSIGN_TASK: { icon: ArrowRightLeft, label: 'Reassign', emoji: '🔄' },
+  DELAY_TASK: { icon: Clock, label: 'Delay', emoji: '⏰' },
+  SPLIT_TASK: { icon: Split, label: 'Split', emoji: '✂️' },
+  ADD_REVIEWER: { icon: UserPlus, label: 'Add Reviewer', emoji: '👥' },
+  SUGGEST_EXTERNAL: { icon: UserPlus, label: 'External', emoji: '🌐' },
+  REBALANCE_WORKLOAD: { icon: ArrowRightLeft, label: 'Rebalance', emoji: '⚖️' },
 }
 
 const RecommendationsPanel = ({ recommendations, projectId, compact = false }: Props) => {
@@ -79,8 +79,8 @@ const RecommendationsPanel = ({ recommendations, projectId, compact = false }: P
       {!compact && (
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="h-9 w-9 rounded-lg bg-gradient-to-br from-violet-500/20 to-purple-600/20 flex items-center justify-center ring-1 ring-violet-500/20">
-              <Sparkles className="h-4 w-4 text-violet-500" />
+            <div className="h-9 w-9 rounded-lg bg-card border border-white/10 flex items-center justify-center">
+              <Sparkles className="h-4 w-4 text-white" />
             </div>
             <div>
               <h3 className="text-sm font-semibold">AI Recommendations</h3>
@@ -88,7 +88,7 @@ const RecommendationsPanel = ({ recommendations, projectId, compact = false }: P
             </div>
           </div>
           <div className="flex gap-2">
-            <Badge className="bg-violet-500/10 text-violet-600 hover:bg-violet-500/20 border-0 text-[10px]">
+            <Badge className="bg-white/10 text-white hover:bg-white/15 border border-white/30 text-[10px] font-semibold">
               {pending.length} pending
             </Badge>
             <Badge variant="outline" className="text-[10px]">
@@ -129,17 +129,12 @@ const RecommendationsPanel = ({ recommendations, projectId, compact = false }: P
             <div className="space-y-2 animate-in fade-in slide-in-from-top-2 duration-200">
               {decided.map(rec => {
                 const cfg = typeConfig[rec.type] || typeConfig.REASSIGN_TASK
+                const statusEmoji = rec.status === 'ACCEPTED' ? '✅' : rec.status === 'REJECTED' ? '❌' : '⚠️'
+                const statusWeight = rec.status === 'ACCEPTED' ? 'font-bold' : rec.status === 'REJECTED' ? 'font-light' : 'font-medium'
                 return (
                   <div key={rec.id} className="flex items-center gap-3 p-3 rounded-lg border bg-muted/20">
-                    <Badge
-                      className={cn(
-                        'text-[10px] border-0 shrink-0',
-                        rec.status === 'ACCEPTED' && 'bg-emerald-500/10 text-emerald-600',
-                        rec.status === 'REJECTED' && 'bg-red-500/10 text-red-600',
-                        rec.status === 'MODIFIED' && 'bg-amber-500/10 text-amber-600',
-                      )}
-                    >
-                      {rec.status}
+                    <Badge className={cn('text-[10px] border-0 shrink-0 bg-white/10 text-white', statusWeight)}>
+                      {statusEmoji} {rec.status}
                     </Badge>
                     <span className="text-xs truncate flex-1">{rec.title}</span>
                     <span className="text-[10px] text-muted-foreground shrink-0 tabular-nums">
@@ -180,25 +175,17 @@ function RecommendationCard({ rec, projectId }: { rec: RecommendationItem; proje
   }
 
   return (
-    <Card className={cn(
-      'overflow-hidden transition-shadow hover:shadow-md',
-      'border-l-[3px]',
-      rec.type === 'REASSIGN_TASK' && 'border-l-blue-500',
-      rec.type === 'DELAY_TASK' && 'border-l-amber-500',
-      rec.type === 'ADD_REVIEWER' && 'border-l-emerald-500',
-      rec.type === 'REBALANCE_WORKLOAD' && 'border-l-violet-500',
-      rec.type === 'SPLIT_TASK' && 'border-l-purple-500',
-    )}>
+    <Card className="overflow-hidden transition-shadow hover:shadow-md border-l-[3px] border-l-white/30">
       <CardContent className="p-4 space-y-3">
         {/* Header */}
         <div className="flex items-start gap-3">
-          <div className={cn('h-8 w-8 rounded-lg flex items-center justify-center shrink-0', cfg.bg)}>
-            <TypeIcon className={cn('h-4 w-4', cfg.color)} />
+          <div className="h-8 w-8 rounded-lg bg-white/10 flex items-center justify-center shrink-0">
+            <TypeIcon className="h-4 w-4 text-white" />
           </div>
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2 mb-0.5">
-              <Badge variant="outline" className={cn('text-[10px] py-0 h-4 border-0', cfg.bg, cfg.color)}>
-                {cfg.label}
+              <Badge variant="outline" className="text-[10px] py-0 h-4 border-0 bg-white/10 text-white">
+                {cfg.emoji} {cfg.label}
               </Badge>
               <span className="text-[10px] text-muted-foreground tabular-nums">
                 Score {rec.impactScore.toFixed(1)}
@@ -247,7 +234,7 @@ function RecommendationCard({ rec, projectId }: { rec: RecommendationItem; proje
             size="sm"
             onClick={() => handleDecision('ACCEPTED')}
             disabled={isPending}
-            className="h-7 text-xs gap-1 bg-emerald-600 hover:bg-emerald-700 text-white"
+            className="h-7 text-xs gap-1 bg-white/10 hover:bg-white/15 border-2 border-white/30 font-bold text-white"
           >
             {isPending ? <Loader2 className="h-3 w-3 animate-spin" /> : <Check className="h-3 w-3" />}
             Accept
@@ -259,7 +246,7 @@ function RecommendationCard({ rec, projectId }: { rec: RecommendationItem; proje
                 size="sm"
                 variant="outline"
                 disabled={isPending}
-                className="h-7 text-xs gap-1 text-red-600 border-red-200 hover:bg-red-50 hover:border-red-300 dark:border-red-800 dark:hover:bg-red-950"
+                className="h-7 text-xs gap-1 bg-white/5 hover:bg-white/10 border border-white/20"
               >
                 <X className="h-3 w-3" />
                 Reject
@@ -282,7 +269,7 @@ function RecommendationCard({ rec, projectId }: { rec: RecommendationItem; proje
                 <AlertDialogCancel>Cancel</AlertDialogCancel>
                 <AlertDialogAction
                   onClick={() => handleDecision('REJECTED')}
-                  className="bg-red-600 text-white hover:bg-red-700"
+                  className="bg-white/10 hover:bg-white/15 border-2 border-white/30 text-white"
                 >
                   Confirm Reject
                 </AlertDialogAction>
@@ -314,14 +301,15 @@ function ImpactPill({
     ? (value <= 0 ? `${value}${suffix}` : `+${value}${suffix}`)
     : (value >= 0 ? `+${value}${suffix}` : `${value}${suffix}`)
 
+  const arrow = positive ? '↑' : '↓'
+  const weight = positive ? 'font-bold' : 'font-light'
+  const opacity = positive ? 'text-white' : 'text-white/60'
+
   return (
-    <div className={cn(
-      'flex items-center gap-1.5 px-2 py-1 rounded-md text-[10px] font-medium',
-      positive ? 'bg-emerald-500/10 text-emerald-600' : 'bg-red-500/10 text-red-600'
-    )}>
+    <div className={cn('flex items-center gap-1.5 px-2 py-1 rounded-md text-[10px] bg-white/10', weight, opacity)}>
       {icon}
       <span className="text-muted-foreground">{label}</span>
-      <span className="font-semibold tabular-nums">{display}</span>
+      <span className="tabular-nums">{arrow} {display}</span>
     </div>
   )
 }

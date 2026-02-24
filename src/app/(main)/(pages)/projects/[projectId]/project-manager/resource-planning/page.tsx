@@ -32,7 +32,7 @@ const ResourcePlanningContent = async ({ projectId }: { projectId: string }) => 
 
 const ResourcePlanningPage = async ({ params }: Props) => {
   return (
-    <div className="flex flex-col relative min-h-screen bg-gradient-to-b from-background to-muted/20">
+    <div className="flex flex-col relative min-h-screen bg-background">
       {/* Header */}
       <div className="sticky top-0 z-[10] border-b bg-background/80 backdrop-blur-xl">
         <div className="px-6 py-4 flex items-center gap-4">
@@ -42,8 +42,8 @@ const ResourcePlanningPage = async ({ params }: Props) => {
             </Button>
           </Link>
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-violet-500/20 to-purple-600/20 ring-1 ring-violet-500/30">
-              <Brain className="h-5 w-5 text-violet-500" />
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-card border border-white/10">
+              <Brain className="h-5 w-5 text-white" />
             </div>
             <div>
               <h1 className="text-lg font-semibold tracking-tight">Resource Planning</h1>
@@ -59,7 +59,7 @@ const ResourcePlanningPage = async ({ params }: Props) => {
         fallback={
           <div className="flex items-center justify-center flex-1 py-32">
             <div className="text-center space-y-4">
-              <Loader2 className="h-8 w-8 animate-spin text-violet-500 mx-auto" />
+              <Loader2 className="h-8 w-8 animate-spin text-white mx-auto" />
               <p className="text-sm text-muted-foreground">Analyzing project state...</p>
             </div>
           </div>

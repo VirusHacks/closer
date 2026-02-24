@@ -54,10 +54,10 @@ export default function DeliveryEngineDashboardClient({ projectId }: DeliveryEng
   };
 
   const healthScore = calculateHealthScore();
-  const healthStatus = healthScore >= 80 ? { label: 'Healthy', color: 'text-green-500', emoji: '🟢' } :
-                       healthScore >= 60 ? { label: 'Good', color: 'text-blue-500', emoji: '🔵' } :
-                       healthScore >= 40 ? { label: 'Needs Attention', color: 'text-yellow-500', emoji: '🟡' } :
-                       { label: 'At Risk', color: 'text-red-500', emoji: '🔴' };
+  const healthStatus = healthScore >= 80 ? { label: 'Healthy', color: 'text-white font-bold', emoji: '🟢' } :
+                       healthScore >= 60 ? { label: 'Good', color: 'text-white font-semibold', emoji: '🔵' } :
+                       healthScore >= 40 ? { label: 'Needs Attention', color: 'text-white font-medium', emoji: '🟡' } :
+                       { label: 'At Risk', color: 'text-white font-light', emoji: '🔴' };
 
   return (
     <div className="space-y-6 p-6">
@@ -78,7 +78,7 @@ export default function DeliveryEngineDashboardClient({ projectId }: DeliveryEng
                 <Card>
                   <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                     <CardTitle className="text-base font-semibold">On-Time Delivery</CardTitle>
-                    <CheckCircle className="h-4 w-4 text-green-500" />
+                    <CheckCircle className="h-4 w-4 text-white" />
                   </CardHeader>
                   <CardContent>
                     <div className="text-2xl font-bold">{commitmentHealth.deliveryRate.toFixed(1)}%</div>
@@ -98,7 +98,7 @@ export default function DeliveryEngineDashboardClient({ projectId }: DeliveryEng
                 <Card>
                   <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                     <CardTitle className="text-base font-semibold">Need Attention</CardTitle>
-                    <AlertTriangle className="h-4 w-4 text-yellow-500" />
+                    <AlertTriangle className="h-4 w-4 text-white" />
                   </CardHeader>
                   <CardContent>
                     <div className="text-2xl font-bold">{commitmentHealth.atRisk}</div>
@@ -118,7 +118,7 @@ export default function DeliveryEngineDashboardClient({ projectId }: DeliveryEng
                 <Card>
                   <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                     <CardTitle className="text-base font-semibold">Average Timing</CardTitle>
-                    <Clock className="h-4 w-4 text-blue-500" />
+                    <Clock className="h-4 w-4 text-white" />
                   </CardHeader>
                   <CardContent>
                     <div className="text-2xl font-bold">
@@ -141,7 +141,7 @@ export default function DeliveryEngineDashboardClient({ projectId }: DeliveryEng
                 <Card>
                   <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                     <CardTitle className="text-base font-semibold">Revenue at Risk</CardTitle>
-                    <DollarSign className="h-4 w-4 text-red-500" />
+                    <DollarSign className="h-4 w-4 text-white" />
                   </CardHeader>
                   <CardContent>
                     <div className="text-2xl font-bold">
@@ -251,7 +251,7 @@ function OverviewTab({
 
   return (
     <div className="space-y-6">
-      {/* Health Score Card */}
+      {/* Health Score Card
       <Card className="border-2">
         <CardHeader>
           <div className="flex items-center justify-between">
@@ -300,25 +300,25 @@ function OverviewTab({
                 </p>
               )}
               {healthScore >= 40 && healthScore < 60 && (
-                <p className="text-sm text-yellow-600">
+                <p className="text-sm text-white font-medium">
                   ⚠️ Several promises are at risk. Review commitments below to catch delays early.
                 </p>
               )}
               {healthScore < 40 && (
-                <p className="text-sm text-red-600">
+                <p className="text-sm text-white font-semibold">
                   🔴 Multiple promises are in danger. Take action now to prevent delays.
                 </p>
               )}
             </div>
           </div>
         </CardContent>
-      </Card>
+      </Card> */}
 
       {/* Top Risks Section */}
       {atRiskCommitments.length > 0 ? (
-        <Card className="border-2 border-yellow-500/50">
+        <Card className="border-2 border-white/40">
           <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-yellow-600">
+            <CardTitle className="flex items-center gap-2 text-white font-semibold">
               <AlertTriangle className="h-5 w-5" />
               Needs Your Attention ({atRiskCommitments.length})
             </CardTitle>
@@ -326,7 +326,7 @@ function OverviewTab({
           </CardHeader>
           <CardContent className="space-y-3">
             {atRiskCommitments.slice(0, 3).map((commitment) => (
-              <Card key={commitment.id} className="border-2 border-yellow-500/30 bg-yellow-500/5">
+              <Card key={commitment.id} className="border-2 border-white/30 bg-white/5">
                 <CardContent className="pt-6">
                   <div className="flex justify-between items-start mb-3">
                     <div className="flex-1">
@@ -343,12 +343,12 @@ function OverviewTab({
                         </span>
                       </p>
                     </div>
-                    <Badge className="bg-yellow-500 text-black">
+                    <Badge className="bg-white/20 text-white font-bold">
                       {(commitment.currentConfidence * 100).toFixed(0)}% confident
                     </Badge>
                   </div>
                   
-                  <div className="bg-black/20 rounded p-3 mt-3">
+                  <div className="bg-white/10 rounded p-3 mt-3">
                     <p className="text-sm font-medium mb-2">💡 What you can do:</p>
                     <div className="space-y-1 text-sm text-muted-foreground">
                       <p>• Move low-priority tasks to next sprint</p>
@@ -379,16 +379,13 @@ function OverviewTab({
           </CardContent>
         </Card>
       ) : (
-        <Card className="border-2 border-green-500/50">
+        <Card className="border-2 border-white/40">
           <CardContent className="pt-6">
             <div className="text-center py-8">
-              <CheckCircle className="h-16 w-16 text-green-500 mx-auto mb-4" />
-              <h3 className="text-xl font-semibold mb-2">✅ All Clear!</h3>
+              <CheckCircle className="h-16 w-16 text-white mx-auto mb-4" />
+              <h3 className="text-xl font-semibold mb-2">All Clear!</h3>
               <p className="text-muted-foreground">
                 No promises are in danger right now. Keep up the great work!
-              </p>
-              <p className="text-sm text-muted-foreground mt-2">
-                💡 Tip: Review your commitments weekly to catch risks early
               </p>
             </div>
           </CardContent>
@@ -408,7 +405,7 @@ function OverviewTab({
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             <Button variant="outline" className="justify-start h-auto py-4" onClick={() => setShowNewPromiseModal(true)}>
               <div className="flex items-center gap-3 w-full">
-                <Plus className="h-5 w-5 text-blue-500" />
+                <Plus className="h-5 w-5 text-white" />
                 <div className="text-left flex-1">
                   <div className="font-semibold">Create New Promise</div>
                   <div className="text-xs text-muted-foreground">Make a commitment to a client</div>
@@ -418,7 +415,7 @@ function OverviewTab({
             
             <Button variant="outline" className="justify-start h-auto py-4" onClick={() => {}}>
               <div className="flex items-center gap-3 w-full">
-                <TrendingUp className="h-5 w-5 text-purple-500" />
+                <TrendingUp className="h-5 w-5 text-white" />
                 <div className="text-left flex-1">
                   <div className="font-semibold">Get Delivery Dates</div>
                   <div className="text-xs text-muted-foreground">See when work will be done</div>
@@ -428,7 +425,7 @@ function OverviewTab({
             
             <Button variant="outline" className="justify-start h-auto py-4" onClick={() => {}}>
               <div className="flex items-center gap-3 w-full">
-                <Zap className="h-5 w-5 text-orange-500" />
+                <Zap className="h-5 w-5 text-white" />
                 <div className="text-left flex-1">
                   <div className="font-semibold">Speed Up Delivery</div>
                   <div className="text-xs text-muted-foreground">See how to finish faster</div>
@@ -438,7 +435,7 @@ function OverviewTab({
             
             <Button variant="outline" className="justify-start h-auto py-4" onClick={() => {}}>
               <div className="flex items-center gap-3 w-full">
-                <Calendar className="h-5 w-5 text-green-500" />
+                <Calendar className="h-5 w-5 text-white" />
                 <div className="text-left flex-1">
                   <div className="font-semibold">View All Promises</div>
                   <div className="text-xs text-muted-foreground">See commitment tracker</div>
@@ -523,10 +520,10 @@ function PredictionsView({ projectId }: { projectId: string }) {
 
   const getConfidenceBadge = (confidence: string) => {
     const colors: Record<string, string> = {
-      VERY_HIGH: 'bg-green-500',
-      HIGH: 'bg-blue-500',
-      MEDIUM: 'bg-yellow-500',
-      LOW: 'bg-red-500',
+      VERY_HIGH: 'bg-white/20 font-bold',
+      HIGH: 'bg-white/15 font-semibold',
+      MEDIUM: 'bg-white/10 font-medium',
+      LOW: 'bg-white/10 font-light border border-white/30',
     };
     const labels: Record<string, string> = {
       VERY_HIGH: 'Very Confident',
@@ -535,7 +532,7 @@ function PredictionsView({ projectId }: { projectId: string }) {
       LOW: 'Uncertain',
     };
     return (
-      <Badge className={colors[confidence] || 'bg-gray-500'}>
+      <Badge className={colors[confidence] || 'bg-white/10'}>
         {labels[confidence] || 'PENDING'}
       </Badge>
     );
@@ -544,42 +541,6 @@ function PredictionsView({ projectId }: { projectId: string }) {
   return (
     <div className="space-y-4">
       {/* First Time Help - Onboarding */}
-      {showFirstTimeHelp && predictions.length === 0 && !generating && (
-        <Card className="border-2 border-blue-500/50 bg-blue-500/5">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              👋 Welcome to Delivery Predictions!
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <p className="text-base">
-              We'll help you know when your work will be done, so you can:
-            </p>
-            <div className="grid gap-2 text-sm">
-              <div className="flex items-center gap-2">
-                <CheckCircle className="h-4 w-4 text-green-500" />
-                <span>Give clients accurate delivery dates</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <CheckCircle className="h-4 w-4 text-green-500" />
-                <span>Spot delays before they happen</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <CheckCircle className="h-4 w-4 text-green-500" />
-                <span>Make safe promises you can keep</span>
-              </div>
-            </div>
-            <div className="bg-background/50 rounded p-4 border">
-              <p className="text-sm font-medium mb-2">🤔 How it works:</p>
-              <p className="text-sm text-muted-foreground">
-                We analyze your team's past performance and current workload to predict when tasks will be completed. 
-                It takes about 10 seconds to run the analysis.
-              </p>
-            </div>
-          </CardContent>
-        </Card>
-      )}
-
       <Card>
         <CardHeader>
           <div className="flex justify-between items-start">
@@ -605,7 +566,7 @@ function PredictionsView({ projectId }: { projectId: string }) {
               variant="default" 
               onClick={handleGeneratePredictions}
               disabled={generating}
-              className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700"
+              className=" "
             >
               {generating ? (
                 <>
@@ -624,7 +585,7 @@ function PredictionsView({ projectId }: { projectId: string }) {
         <CardContent>
           <div className="space-y-4">
             {error && (
-              <div className="p-3 rounded bg-red-500/10 border border-red-500/20 text-red-400 text-sm">
+              <div className="p-3 rounded bg-white/10 border border-white/30 text-white text-sm font-semibold">
                 {error}
               </div>
             )}
@@ -643,10 +604,10 @@ function PredictionsView({ projectId }: { projectId: string }) {
                   onClick={handleGeneratePredictions}
                   disabled={generating}
                   size="lg"
-                  className="bg-gradient-to-r from-blue-600 to-purple-600"
+                  className=""
                 >
                   <TrendingUp className="mr-2 h-5 w-5" />
-                  Get My First Prediction (Takes 10 sec)
+                  Get My First Prediction
                 </Button>
               </div>
             ) : (
@@ -670,9 +631,9 @@ function PredictionsView({ projectId }: { projectId: string }) {
                         <TooltipProvider>
                           <Tooltip delayDuration={0}>
                             <TooltipTrigger asChild>
-                              <div className="p-3 rounded bg-green-500/10 border border-green-500/20 cursor-help">
-                                <p className="text-xs text-green-400 font-medium mb-1">Best Case Scenario</p>
-                                <p className="text-lg font-bold text-green-300">
+                              <div className="p-3 rounded bg-white/10 border border-white/20 cursor-help">
+                                <p className="text-xs text-white font-medium mb-1">Best Case Scenario</p>
+                                <p className="text-lg font-bold text-white">
                                   {prediction.p50Date ? formatDate(prediction.p50Date) : 'N/A'}
                                 </p>
                                 <p className="text-xs text-muted-foreground mt-1">If everything goes smoothly</p>
@@ -685,9 +646,9 @@ function PredictionsView({ projectId }: { projectId: string }) {
 
                           <Tooltip delayDuration={0}>
                             <TooltipTrigger asChild>
-                              <div className="p-3 rounded bg-blue-500/10 border border-blue-500/20 cursor-help">
-                                <p className="text-xs text-blue-400 font-medium mb-1">Realistic Estimate</p>
-                                <p className="text-lg font-bold text-blue-300">
+                              <div className="p-3 rounded bg-white/10 border border-white/20 cursor-help">
+                                <p className="text-xs text-white font-medium mb-1">Realistic Estimate</p>
+                                <p className="text-lg font-bold text-white">
                                   {prediction.p70Date ? formatDate(prediction.p70Date) : 'N/A'}
                                 </p>
                                 <p className="text-xs text-muted-foreground mt-1">Accounting for typical delays</p>
@@ -700,12 +661,12 @@ function PredictionsView({ projectId }: { projectId: string }) {
 
                           <Tooltip delayDuration={0}>
                             <TooltipTrigger asChild>
-                              <div className="p-3 rounded bg-yellow-500/10 border-2 border-yellow-500/50 cursor-help">
+                              <div className="p-3 rounded bg-white/15 border-2 border-white/40 cursor-help">
                                 <div className="flex items-center gap-1 mb-1">
-                                  <Target className="h-3 w-3 text-yellow-400" />
-                                  <p className="text-xs text-yellow-400 font-bold">Safe to Promise Clients</p>
+                                  <Target className="h-3 w-3 text-white" />
+                                  <p className="text-xs text-white font-bold">Safe to Promise Clients</p>
                                 </div>
-                                <p className="text-xl font-bold text-yellow-300">
+                                <p className="text-xl font-bold text-white">
                                   {prediction.p90Date ? formatDate(prediction.p90Date) : 'N/A'}
                                 </p>
                                 <p className="text-xs text-muted-foreground mt-1">Very low risk of being late</p>
@@ -746,7 +707,7 @@ function PredictionsView({ projectId }: { projectId: string }) {
           <CardContent>
             <div className="space-y-3 text-sm">
               <div className="flex gap-3">
-                <div className="flex-shrink-0 w-6 h-6 rounded-full bg-green-500/20 flex items-center justify-center text-green-500 font-bold text-xs">
+                <div className="flex-shrink-0 w-6 h-6 rounded-full bg-white/20 flex items-center justify-center text-white font-bold text-xs">
                   1
                 </div>
                 <div>
@@ -755,7 +716,7 @@ function PredictionsView({ projectId }: { projectId: string }) {
                 </div>
               </div>
               <div className="flex gap-3">
-                <div className="flex-shrink-0 w-6 h-6 rounded-full bg-blue-500/20 flex items-center justify-center text-blue-500 font-bold text-xs">
+                <div className="flex-shrink-0 w-6 h-6 rounded-full bg-white/20 flex items-center justify-center text-white font-bold text-xs">
                   2
                 </div>
                 <div>
@@ -764,7 +725,7 @@ function PredictionsView({ projectId }: { projectId: string }) {
                 </div>
               </div>
               <div className="flex gap-3">
-                <div className="flex-shrink-0 w-6 h-6 rounded-full bg-yellow-500/20 flex items-center justify-center text-yellow-500 font-bold text-xs">
+                <div className="flex-shrink-0 w-6 h-6 rounded-full bg-white/20 flex items-center justify-center text-white font-bold text-xs">
                   3
                 </div>
                 <div>
@@ -796,7 +757,7 @@ function WhatIfScenariosView({ projectId }: { projectId: string }) {
       icon: Users,
       title: 'Add Team Members',
       description: 'See how adding developers speeds up delivery',
-      color: 'from-blue-500 to-cyan-500',
+      color: 'bg-white/10',
       impact: '20-40% faster',
     },
     {
@@ -804,7 +765,7 @@ function WhatIfScenariosView({ projectId }: { projectId: string }) {
       icon: Scissors,
       title: 'Remove Features',
       description: 'Impact of cutting lower-priority work',
-      color: 'from-purple-500 to-pink-500',
+      color: 'bg-white/10',
       impact: '~10% per feature',
     },
     {
@@ -812,7 +773,7 @@ function WhatIfScenariosView({ projectId }: { projectId: string }) {
       icon: Unlock,
       title: 'Remove Blockers',
       description: 'Unblock tasks waiting on dependencies',
-      color: 'from-orange-500 to-red-500',
+      color: 'bg-white/10',
       impact: 'High impact',
     },
     {
@@ -820,7 +781,7 @@ function WhatIfScenariosView({ projectId }: { projectId: string }) {
       icon: Zap,
       title: 'Combine Multiple Changes',
       description: 'Mix different approaches together',
-      color: 'from-green-500 to-emerald-500',
+      color: 'bg-white/10',
       impact: 'Custom analysis',
     },
   ];
@@ -854,13 +815,13 @@ function WhatIfScenariosView({ projectId }: { projectId: string }) {
                     onClick={() => setSelectedScenario(scenario.id)}
                   >
                     <div className={cn(
-                      "absolute inset-0 opacity-10 transition-opacity group-hover:opacity-20 bg-gradient-to-br",
+                      "absolute inset-0 opacity-10 transition-opacity group-hover:opacity-20",
                       scenario.color
                     )} />
                     <CardHeader className="relative">
                       <div className="flex items-start gap-3">
                         <div className={cn(
-                          "p-2 rounded-lg bg-gradient-to-br",
+                          "p-2 rounded-lg",
                           scenario.color
                         )}>
                           <Icon className="h-6 w-6 text-white" />
@@ -902,7 +863,7 @@ function WhatIfScenariosView({ projectId }: { projectId: string }) {
               {/* Add Developers Wizard */}
               {selectedScenario === 'add-devs' && (
                 <div className="space-y-6">
-                  <div className="p-4 rounded-lg bg-blue-500/10 border border-blue-500/20">
+                  <div className="p-4 rounded-lg bg-white/10 border border-white/20">
                     <h3 className="text-lg font-semibold mb-2">Add Team Members</h3>
                     <p className="text-sm text-muted-foreground">
                       More developers = faster delivery, but takes time for onboarding
@@ -929,22 +890,22 @@ function WhatIfScenariosView({ projectId }: { projectId: string }) {
 
                       {showResults && (
                         <div className="space-y-4 pt-4 border-t">
-                          <div className="p-4 rounded-lg bg-green-500/10 border border-green-500/20">
+                          <div className="p-4 rounded-lg bg-white/10 border border-white/30">
                             <div className="flex items-center justify-between mb-2">
                               <span className="text-sm font-medium">Current Finish Date:</span>
                               <span className="text-lg font-bold">April 15, 2026</span>
                             </div>
                             <div className="flex items-center justify-between">
                               <span className="text-sm font-medium">New Finish Date:</span>
-                              <span className="text-lg font-bold text-green-400">
+                              <span className="text-lg font-bold text-white">
                                 {addDevs === 1 && 'April 8, 2026'}
                                 {addDevs === 2 && 'April 3, 2026'}
                                 {addDevs === 3 && 'March 29, 2026'}
                                 {addDevs === 4 && 'March 25, 2026'}
                               </span>
                             </div>
-                            <div className="mt-2 pt-2 border-t border-green-500/20">
-                              <span className="text-sm font-bold text-green-400">
+                            <div className="mt-2 pt-2 border-t border-white/20">
+                              <span className="text-sm font-bold text-white">
                                 ✅ Save {addDevs * 7} days!
                               </span>
                             </div>
@@ -993,7 +954,7 @@ function WhatIfScenariosView({ projectId }: { projectId: string }) {
               {/* Reduce Scope Wizard */}
               {selectedScenario === 'reduce-scope' && (
                 <div className="space-y-6">
-                  <div className="p-4 rounded-lg bg-purple-500/10 border border-purple-500/20">
+                  <div className="p-4 rounded-lg bg-white/10 border border-white/20">
                     <h3 className="text-lg font-semibold mb-2">Remove Features</h3>
                     <p className="text-sm text-muted-foreground">
                       Cut lower-priority work to focus on what matters most
@@ -1020,29 +981,29 @@ function WhatIfScenariosView({ projectId }: { projectId: string }) {
 
                       {showResults && (
                         <div className="space-y-4 pt-4 border-t">
-                          <div className="p-4 rounded-lg bg-green-500/10 border border-green-500/20">
+                          <div className="p-4 rounded-lg bg-white/10 border border-white/30">
                             <div className="flex items-center justify-between mb-2">
                               <span className="text-sm font-medium">Current Finish Date:</span>
                               <span className="text-lg font-bold">April 15, 2026</span>
                             </div>
                             <div className="flex items-center justify-between">
                               <span className="text-sm font-medium">New Finish Date:</span>
-                              <span className="text-lg font-bold text-green-400">
+                              <span className="text-lg font-bold text-white">
                                 {reduceScope === 10 && 'April 10, 2026'}
                                 {reduceScope === 20 && 'April 5, 2026'}
                                 {reduceScope === 30 && 'March 30, 2026'}
                                 {reduceScope === 40 && 'March 24, 2026'}
                               </span>
                             </div>
-                            <div className="mt-2 pt-2 border-t border-green-500/20">
-                              <span className="text-sm font-bold text-green-400">
+                            <div className="mt-2 pt-2 border-t border-white/20">
+                              <span className="text-sm font-bold text-white">
                                 ✅ Finish {Math.floor(reduceScope / 2)} days earlier!
                               </span>
                             </div>
                           </div>
 
-                          <div className="p-4 rounded-lg border bg-orange-500/10 border-orange-500/20">
-                            <h4 className="text-sm font-semibold mb-2 text-orange-400">⚠️ Trade-offs</h4>
+                          <div className="p-4 rounded-lg border bg-white/10 border-white/20">
+                            <h4 className="text-sm font-semibold mb-2 text-white">⚠️ Trade-offs</h4>
                             <p className="text-sm text-muted-foreground mb-2">
                               Cutting {reduceScope}% of scope means:
                             </p>
@@ -1141,49 +1102,49 @@ function CommitmentsView({ projectId }: { projectId: string }) {
       ON_TRACK: {
         emoji: '🟢',
         label: 'On Track',
-        color: 'text-green-400',
-        bgColor: 'bg-green-500/5',
-        borderColor: 'border-green-500/30',
+        color: 'text-white font-bold',
+        bgColor: 'bg-white/5',
+        borderColor: 'border-white/30',
         description: 'Looking good! No action needed.',
       },
       AT_RISK: {
         emoji: '🟡',
         label: 'Needs Attention',
-        color: 'text-yellow-400',
-        bgColor: 'bg-yellow-500/5',
-        borderColor: 'border-yellow-500/50',
+        color: 'text-white font-medium',
+        bgColor: 'bg-white/5',
+        borderColor: 'border-white/40',
         description: 'Might be late - review below.',
       },
       DELAYED: {
         emoji: '🔴',
         label: 'Delayed',
-        color: 'text-red-400',
-        bgColor: 'bg-red-500/5',
-        borderColor: 'border-red-500/50',
+        color: 'text-white font-semibold',
+        bgColor: 'bg-white/5',
+        borderColor: 'border-white/40',
         description: 'Running behind - take action now!',
       },
       DELIVERED: {
         emoji: '✅',
         label: 'Delivered',
-        color: 'text-green-400',
-        bgColor: 'bg-green-500/10',
-        borderColor: 'border-green-500/30',
+        color: 'text-white font-bold',
+        bgColor: 'bg-white/10',
+        borderColor: 'border-white/30',
         description: 'Successfully completed!',
       },
       MISSED: {
         emoji: '❌',
         label: 'Missed',
-        color: 'text-red-400',
-        bgColor: 'bg-red-500/10',
-        borderColor: 'border-red-500/30',
+        color: 'text-white font-light opacity-60',
+        bgColor: 'bg-white/10',
+        borderColor: 'border-white/30',
         description: 'Deadline was missed.',
       },
       PENDING: {
         emoji: '⚪',
         label: 'Pending',
-        color: 'text-gray-400',
-        bgColor: 'bg-gray-500/5',
-        borderColor: 'border-gray-500/30',
+        color: 'text-white',
+        bgColor: 'bg-white/5',
+        borderColor: 'border-white/30',
         description: 'Not started yet.',
       },
     };
@@ -1289,7 +1250,7 @@ function CommitmentsView({ projectId }: { projectId: string }) {
                         </p>
                         <p className="flex items-center gap-2 text-muted-foreground">
                           <Calendar className="h-4 w-4" />
-                          <span>Due: <span className={cn("font-medium", isUrgent ? "text-red-400" : "text-foreground")}>
+                          <span>Due: <span className={cn("font-medium", isUrgent ? "text-white font-semibold" : "text-foreground")}>
                             {formatDate(commitment.committedDate)} ({daysUntil})
                           </span></span>
                         </p>
@@ -1298,11 +1259,11 @@ function CommitmentsView({ projectId }: { projectId: string }) {
                     <div className="text-right">
                       <Badge className={cn(
                         "text-sm px-3 py-1",
-                        commitment.status === 'ON_TRACK' && "bg-green-500",
-                        commitment.status === 'AT_RISK' && "bg-yellow-500 text-black",
-                        commitment.status === 'DELAYED' && "bg-red-500",
-                        commitment.status === 'DELIVERED' && "bg-green-500",
-                        commitment.status === 'MISSED' && "bg-red-500"
+                        commitment.status === 'ON_TRACK' && "bg-white/20 text-white font-bold",
+                        commitment.status === 'AT_RISK' && "bg-white/15 text-white font-medium border border-white/30",
+                        commitment.status === 'DELAYED' && "bg-white/20 text-white font-semibold border-2 border-white/40",
+                        commitment.status === 'DELIVERED' && "bg-white/20 text-white font-bold",
+                        commitment.status === 'MISSED' && "bg-white/10 text-white font-light opacity-60"
                       )}>
                         {config.label}
                       </Badge>
@@ -1318,9 +1279,9 @@ function CommitmentsView({ projectId }: { projectId: string }) {
                           <div 
                             className={cn(
                               "h-full transition-all",
-                              commitment.currentConfidence >= 0.7 ? "bg-green-500" :
-                              commitment.currentConfidence >= 0.5 ? "bg-yellow-500" :
-                              "bg-red-500"
+                              commitment.currentConfidence >= 0.7 ? "bg-white/40" :
+                              commitment.currentConfidence >= 0.5 ? "bg-white/30" :
+                              "bg-white/20"
                             )}
                             style={{ width: `${commitment.currentConfidence * 100}%` }}
                           />
@@ -1349,10 +1310,10 @@ function CommitmentsView({ projectId }: { projectId: string }) {
                   {/* Status Message */}
                   <div className={cn(
                     "p-3 rounded-lg mb-4 text-sm",
-                    commitment.status === 'ON_TRACK' && "bg-green-500/10 border border-green-500/20",
-                    commitment.status === 'AT_RISK' && "bg-yellow-500/10 border border-yellow-500/20",
-                    commitment.status === 'DELAYED' && "bg-red-500/10 border border-red-500/20",
-                    commitment.status === 'DELIVERED' && "bg-green-500/10 border border-green-500/20"
+                    commitment.status === 'ON_TRACK' && "bg-white/10 border border-white/20",
+                    commitment.status === 'AT_RISK' && "bg-white/10 border border-white/30",
+                    commitment.status === 'DELAYED' && "bg-white/10 border-2 border-white/40",
+                    commitment.status === 'DELIVERED' && "bg-white/10 border border-white/20"
                   )}>
                     <p className="font-medium mb-1">{config.description}</p>
                     
@@ -1554,7 +1515,7 @@ function NewPromiseModal({ open, onOpenChange, projectId, onSuccess }: NewPromis
 
         <form onSubmit={handleSubmit} className="space-y-6">
           {error && (
-            <div className="p-3 rounded bg-red-500/10 border border-red-500/20 text-red-400 text-sm">
+            <div className="p-3 rounded bg-white/10 border border-white/30 text-white text-sm font-semibold">
               {error}
             </div>
           )}
@@ -1603,7 +1564,7 @@ function NewPromiseModal({ open, onOpenChange, projectId, onSuccess }: NewPromis
 
             <div className="space-y-2">
               <Label htmlFor="target">
-                Select {targetType === 'ISSUE' ? 'Issue' : 'Sprint'} <span className="text-red-500">*</span>
+                Select {targetType === 'ISSUE' ? 'Issue' : 'Sprint'} <span className="text-white font-bold">*</span>
               </Label>
               <Select value={targetId} onValueChange={handleTargetChange}>
                 <SelectTrigger>
@@ -1636,7 +1597,7 @@ function NewPromiseModal({ open, onOpenChange, projectId, onSuccess }: NewPromis
             </div>
 
             {targetTitle && (
-              <div className="p-3 rounded bg-blue-500/10 border border-blue-500/20">
+              <div className="p-3 rounded bg-white/10 border border-white/30">
                 <p className="text-sm font-medium mb-1">You're promising:</p>
                 <p className="text-base font-semibold">{targetTitle}</p>
               </div>
@@ -1647,7 +1608,7 @@ function NewPromiseModal({ open, onOpenChange, projectId, onSuccess }: NewPromis
           <div className="space-y-4">
             <div>
               <Label htmlFor="committedTo">
-                Who are you promising this to? <span className="text-red-500">*</span>
+                Who are you promising this to? <span className="text-white font-bold">*</span>
               </Label>
               <p className="text-xs text-muted-foreground mt-1">Client name, stakeholder, or team</p>
               <Input
@@ -1662,7 +1623,7 @@ function NewPromiseModal({ open, onOpenChange, projectId, onSuccess }: NewPromis
 
             <div>
               <Label htmlFor="committedDate">
-                Promise Date (when you'll deliver) <span className="text-red-500">*</span>
+                Promise Date (when you'll deliver) <span className="text-white font-bold">*</span>
               </Label>
               <p className="text-xs text-muted-foreground mt-1">
                 💡 Tip: Choose the "Safe to Promise" date from predictions to reduce risk

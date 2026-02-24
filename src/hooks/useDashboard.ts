@@ -10,6 +10,10 @@ interface DashboardData {
     notionPages: number
     totalWorkflows: number
     activeWorkflows: number
+    myTasks: number
+    overdueTasks: number
+    activeProjects: number
+    pendingRecommendations: number
   }
   gmail: {
     success: boolean
@@ -84,11 +88,104 @@ interface DashboardData {
         name: string
         description: string
         publish: boolean | null
-        createdAt: string
-        updatedAt: string
+        createdAt: Date
+        updatedAt: Date
+        lastRunAt: Date | null
+        totalRuns: number
+        successfulRuns: number
       }>
       totalCount: number
       activeCount: number
+    } | null
+    error: string | null
+  }
+  tasks: {
+    success: boolean
+    data: {
+      tasks: Array<{
+        id: string
+        number: number
+        title: string
+        type: string
+        status: string
+        priority: "LOW" | "MEDIUM" | "HIGH" | "CRITICAL"
+        dueDate: string | null
+        project: {
+          id: string
+          name: string
+          key: string
+        }
+      }>
+      overdueTasks: number
+      dueTodayTasks: number
+      inProgressTasks: number
+      inReviewTasks: number
+    } | null
+    error: string | null
+  }
+  projects: {
+    success: boolean
+    data: {
+      projects: Array<{
+        id: string
+        name: string
+        key: string
+        currentSprint?: {
+          id: string
+          name: string
+          startDate: string
+          endDate: string
+          status: "PLANNED" | "ACTIVE" | "COMPLETED"
+          completedPoints: number
+          totalPoints: number
+        }
+        healthStatus: "ON_TRACK" | "AT_RISK" | "BEHIND"
+        blockersCount: number
+        deliveryConfidence?: number
+        issueStats: {
+          total: number
+          done: number
+          inProgress: number
+        }
+      }>
+    } | null
+    error: string | null
+  }
+  recommendations: {
+    success: boolean
+    data: {
+      recommendations: Array<{
+        id: string
+        type: "REASSIGN_TASK" | "DELAY_TASK" | "SPLIT_TASK" | "REBALANCE_WORKLOAD"
+        title: string
+        description: string
+        status: "PENDING" | "ACCEPTED" | "MODIFIED" | "REJECTED"
+        deliveryProbabilityChange: number | null
+        costImpactPercent: number | null
+        burnoutRiskChange: number | null
+        projectName: string
+      }>
+      atRiskCommitments: Array<{
+        id: string
+        projectName: string
+        dueDate: string
+        status: "AT_RISK" | "DELAYED"
+        riskLevel: "LOW" | "MEDIUM" | "HIGH"
+        revenueImpact: number | null
+      }>
+    } | null
+    error: string | null
+  }
+  integrations: {
+    success: boolean
+    data: {
+      google: boolean
+      gmail: boolean
+      calendar: boolean
+      drive: boolean
+      notion: boolean
+      slack: boolean
+      discord: boolean
     } | null
     error: string | null
   }

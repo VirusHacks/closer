@@ -8,20 +8,20 @@ import { Target } from "lucide-react";
 const CustomTooltip = ({ active, payload }: any) => {
   if (active && payload && payload.length) {
     return (
-      <div className="bg-background/95 backdrop-blur-md border-2 border-primary/50 rounded-xl p-4 shadow-2xl">
-        <p className="font-bold text-lg text-foreground mb-2">{payload[0].payload.segment}</p>
+      <div className="bg-card border rounded-lg p-4 shadow-xl">
+        <p className="font-bold text-lg text-white mb-2">{payload[0].payload.segment}</p>
         <div className="space-y-1">
           <p className="text-sm">
-            <span className="text-muted-foreground">Recency Score: </span>
-            <span className="font-bold text-primary">{payload[0].payload.rScore}/5</span>
+            <span className="text-white/60">Recency Score: </span>
+            <span className="font-bold text-white">{payload[0].payload.rScore}/5</span>
           </p>
           <p className="text-sm">
-            <span className="text-muted-foreground">Frequency Score: </span>
-            <span className="font-bold text-primary">{payload[0].payload.fScore}/5</span>
+            <span className="text-white/60">Frequency Score: </span>
+            <span className="font-bold text-white">{payload[0].payload.fScore}/5</span>
           </p>
           <p className="text-sm">
-            <span className="text-muted-foreground">Monetary Score: </span>
-            <span className="font-bold text-primary">{payload[0].payload.mScore}/5</span>
+            <span className="text-white/60">Monetary Score: </span>
+            <span className="font-bold text-white">{payload[0].payload.mScore}/5</span>
           </p>
         </div>
       </div>
@@ -60,12 +60,12 @@ export default function RFMRadarChart() {
   }
 
   return (
-    <Card className="bg-gradient-to-br from-card to-card/80 border-border/50 backdrop-blur-sm shadow-xl hover:shadow-2xl transition-all duration-300">
-      <CardHeader className="border-b border-border/50 bg-gradient-to-r from-purple-500/5 to-transparent">
+    <Card className="bg-card border">
+      <CardHeader className="border-b">
         <div className="flex items-center justify-between">
           <div>
-            <CardTitle className="text-xl font-bold flex items-center gap-2">
-              <Target className="h-5 w-5 text-purple-400" />
+            <CardTitle className="text-lg font-semibold flex items-center gap-2">
+              <Target className="h-5 w-5" />
               RFM Score Analysis
             </CardTitle>
             <CardDescription className="mt-2">
@@ -75,43 +75,43 @@ export default function RFMRadarChart() {
         </div>
       </CardHeader>
       <CardContent className="p-6">
-        <div className="bg-gradient-to-br from-background/50 to-background/30 rounded-xl p-4 border border-border/30">
+        <div className="bg-black rounded-lg p-4 border border-white/10">
           <ResponsiveContainer width="100%" height={400}>
             <RadarChart data={data}>
-              <PolarGrid stroke="hsl(var(--muted-foreground))" opacity={0.3} />
+              <PolarGrid stroke="#333" opacity={0.5} />
               <PolarAngleAxis
                 dataKey="segment"
-                tick={{ fill: "hsl(var(--foreground))", fontSize: 11, fontWeight: 600 }}
+                tick={{ fill: "#999", fontSize: 11 }}
               />
               <PolarRadiusAxis
                 angle={90}
                 domain={[0, 5]}
-                tick={{ fill: "hsl(var(--foreground))", fontSize: 10 }}
+                tick={{ fill: "#999", fontSize: 10 }}
               />
               <Radar
                 name="Recency"
                 dataKey="rScore"
-                stroke="#8b5cf6"
-                fill="#8b5cf6"
+                stroke="#ffffff"
+                fill="#ffffff"
                 fillOpacity={0.6}
               />
               <Radar
                 name="Frequency"
                 dataKey="fScore"
-                stroke="#3b82f6"
-                fill="#3b82f6"
-                fillOpacity={0.6}
+                stroke="#ffffff"
+                fill="#ffffff"
+                fillOpacity={0.4}
               />
               <Radar
                 name="Monetary"
                 dataKey="mScore"
-                stroke="#10b981"
-                fill="#10b981"
-                fillOpacity={0.6}
+                stroke="#ffffff"
+                fill="#ffffff"
+                fillOpacity={0.2}
               />
               <Tooltip content={<CustomTooltip />} />
               <Legend
-                wrapperStyle={{ color: "hsl(var(--foreground))", fontWeight: 600 }}
+                wrapperStyle={{ color: "#999" }}
                 iconType="circle"
               />
             </RadarChart>

@@ -107,10 +107,10 @@ export function AIProjectDashboardCard({
                 {cachedSummary.summary}
               </p>
               {cachedSummary.risks && cachedSummary.risks.length > 0 && (
-                <div className="flex items-center gap-1 text-yellow-500">
+                <div className="flex items-center gap-1 text-white font-semibold">
                   <AlertTriangle className="h-3 w-3" />
                   <span className="text-xs">
-                    {cachedSummary.risks.length} risk{cachedSummary.risks.length !== 1 ? 's' : ''} identified
+                    ⚠ {cachedSummary.risks.length} risk{cachedSummary.risks.length !== 1 ? 's' : ''} identified
                   </span>
                 </div>
               )}

@@ -28,14 +28,15 @@ const DeliveryConfidenceCard = ({
   overdueTasks,
   activeSprint,
 }: Props) => {
-  const getColor = (c: number) => {
-    if (c >= 80) return { ring: 'stroke-emerald-500', text: 'text-emerald-500', bg: 'bg-emerald-500', label: 'On Track', labelColor: 'bg-emerald-500/10 text-emerald-600 border-emerald-500/20' }
-    if (c >= 60) return { ring: 'stroke-amber-500', text: 'text-amber-500', bg: 'bg-amber-500', label: 'At Risk', labelColor: 'bg-amber-500/10 text-amber-600 border-amber-500/20' }
-    if (c >= 40) return { ring: 'stroke-orange-500', text: 'text-orange-500', bg: 'bg-orange-500', label: 'Needs Attention', labelColor: 'bg-orange-500/10 text-orange-600 border-orange-500/20' }
-    return { ring: 'stroke-red-500', text: 'text-red-500', bg: 'bg-red-500', label: 'Critical', labelColor: 'bg-red-500/10 text-red-600 border-red-500/20' }
+  // Use opacity to show confidence level instead of color
+  const getConfig = (c: number) => {
+    if (c >= 80) return { opacity: 1.0, label: 'Excellent', weight: 'font-bold' }
+    if (c >= 60) return { opacity: 0.8, label: 'Good', weight: 'font-semibold' }
+    if (c >= 40) return { opacity: 0.6, label: 'Fair', weight: 'font-medium' }
+    return { opacity: 0.4, label: 'Needs Focus', weight: 'font-light' }
   }
 
-  const config = getColor(confidence)
+  const config = getConfig(confidence)
   const circumference = 2 * Math.PI * 54
   const offset = circumference - (confidence / 100) * circumference
 
@@ -44,10 +45,10 @@ const DeliveryConfidenceCard = ({
       <CardContent className="p-6">
         <div className="flex items-center justify-between mb-5">
           <div className="flex items-center gap-2">
-            <Zap className="h-4 w-4 text-violet-500" />
+            <Zap className="h-4 w-4 text-white" />
             <h3 className="text-sm font-semibold">Delivery Confidence</h3>
           </div>
-          <Badge variant="outline" className={cn('text-[10px] font-semibold border', config.labelColor)}>
+          <Badge variant="outline" className={cn('text-[10px] font-semibold border border-white/30 bg-white/10 text-white', config.weight)}>
             {config.label}
           </Badge>
         </div>
@@ -69,7 +70,9 @@ const DeliveryConfidenceCard = ({
                 cy="65"
                 r="54"
                 fill="none"
-                className={cn(config.ring, 'transition-all duration-1000')}
+                stroke="#ffffff"
+                strokeOpacity={config.opacity}
+                className="transition-all duration-1000"
                 strokeWidth="8"
                 strokeLinecap="round"
                 strokeDasharray={circumference}
@@ -77,7 +80,7 @@ const DeliveryConfidenceCard = ({
               />
             </svg>
             <div className="absolute inset-0 flex flex-col items-center justify-center">
-              <span className={cn('text-3xl font-bold tabular-nums', config.text)}>
+              <span className={cn('text-3xl font-bold tabular-nums text-white', config.weight)}>
                 {confidence}
               </span>
               <span className="text-xs text-muted-foreground font-medium -mt-0.5">percent</span>
@@ -87,23 +90,23 @@ const DeliveryConfidenceCard = ({
           {/* Stats grid */}
           <div className="flex-1 grid grid-cols-2 gap-3">
             <StatItem
-              icon={<CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" />}
+              icon={<CheckCircle2 className="h-3.5 w-3.5 text-white" />}
               label="Done"
               value={`${doneTasks}/${totalTasks}`}
             />
             <StatItem
-              icon={<ListTodo className="h-3.5 w-3.5 text-blue-500" />}
+              icon={<ListTodo className="h-3.5 w-3.5 text-white" />}
               label="In Progress"
               value={String(inProgressTasks)}
             />
             <StatItem
-              icon={<AlertTriangle className="h-3.5 w-3.5 text-orange-500" />}
+              icon={<AlertTriangle className="h-3.5 w-3.5 text-white" />}
               label="Overdue"
               value={String(overdueTasks)}
               danger={overdueTasks > 0}
             />
             <StatItem
-              icon={<Clock className="h-3.5 w-3.5 text-violet-500" />}
+              icon={<Clock className="h-3.5 w-3.5 text-white" />}
               label="Sprint"
               value={activeSprint?.daysRemaining != null ? `${activeSprint.daysRemaining}d left` : '—'}
             />
@@ -131,13 +134,14 @@ const DeliveryConfidenceCard = ({
 function StatItem({ icon, label, value, danger }: { icon: React.ReactNode; label: string; value: string; danger?: boolean }) {
   return (
     <div className={cn(
-      'flex items-center gap-2.5 p-2.5 rounded-lg',
-      danger ? 'bg-red-500/5' : 'bg-muted/50'
+      'flex items-center gap-2 rounded-lg p-2.5',
+      danger ? 'bg-white/10 border-2 border-white/30' : 'bg-muted/50'
     )}>
+      {danger && <span className="text-base">⚠️</span>}
       {icon}
       <div className="min-w-0">
         <p className="text-xs text-muted-foreground uppercase tracking-wider">{label}</p>
-        <p className={cn('text-sm font-semibold tabular-nums', danger && 'text-red-500')}>{value}</p>
+        <p className={cn('text-sm font-semibold tabular-nums', danger && 'text-white font-bold')}>{value}</p>
       </div>
     </div>
   )

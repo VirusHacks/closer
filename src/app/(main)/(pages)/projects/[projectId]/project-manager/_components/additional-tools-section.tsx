@@ -61,9 +61,9 @@ export default function AdditionalToolsSection({ projectId }: Props) {
         <div className="grid gap-4 md:grid-cols-3">
           {additionalTools.map((tool) => {
             const colorClasses = {
-              green: 'bg-green-500/10 group-hover:bg-green-500/20 text-green-500',
-              orange: 'bg-orange-500/10 group-hover:bg-orange-500/20 text-orange-500',
-              cyan: 'bg-cyan-500/10 group-hover:bg-cyan-500/20 text-cyan-500',
+              green: 'bg-white/10 group-hover:bg-white/15 text-white',
+              orange: 'bg-white/10 group-hover:bg-white/15 text-white',
+              cyan: 'bg-white/10 group-hover:bg-white/15 text-white',
             }
 
             return (

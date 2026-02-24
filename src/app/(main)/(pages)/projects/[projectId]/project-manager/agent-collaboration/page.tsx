@@ -43,8 +43,8 @@ const AgentCollaborationPage = async ({ params }: Props) => {
             </Button>
           </Link>
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-blue-500/20 to-purple-600/20 ring-1 ring-blue-500/30">
-              <Users className="h-5 w-5 text-blue-500" />
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/10 ring-1 ring-white/30">
+              <Users className="h-5 w-5 text-white opacity-80" />
             </div>
             <div>
               <h1 className="text-lg font-semibold tracking-tight">Team Workload</h1>
@@ -60,7 +60,7 @@ const AgentCollaborationPage = async ({ params }: Props) => {
         fallback={
           <div className="flex items-center justify-center flex-1 py-32">
             <div className="flex flex-col items-center gap-3">
-              <Loader2 className="h-8 w-8 animate-spin text-blue-500/60" />
+              <Loader2 className="h-8 w-8 animate-spin text-white opacity-60" />
               <p className="text-sm text-muted-foreground">Loading team data...</p>
             </div>
           </div>

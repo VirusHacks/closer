@@ -137,24 +137,24 @@ type Props = {
 // ==========================================
 
 const agentTypeConfig: Record<string, { icon: React.ElementType; color: string; label: string }> = {
-  DEVELOPER: { icon: Users, color: 'text-blue-500', label: 'Developer' },
-  MANAGER: { icon: Shield, color: 'text-purple-500', label: 'Manager' },
-  OPTIMIZER: { icon: Target, color: 'text-amber-500', label: 'Optimizer' },
-  QA: { icon: CheckCircle2, color: 'text-green-500', label: 'QA' },
-  SCHEDULER: { icon: Clock, color: 'text-cyan-500', label: 'Scheduler' },
+  DEVELOPER: { icon: Users, color: 'text-white opacity-80', label: 'Developer' },
+  MANAGER: { icon: Shield, color: 'text-white opacity-80', label: 'Manager' },
+  OPTIMIZER: { icon: Target, color: 'text-white opacity-80', label: 'Optimizer' },
+  QA: { icon: CheckCircle2, color: 'text-white opacity-80', label: 'QA' },
+  SCHEDULER: { icon: Clock, color: 'text-white opacity-80', label: 'Scheduler' },
 }
 
 const messageTypeColors: Record<string, string> = {
-  HELP_REQUEST: 'bg-red-500/10 text-red-400 border-red-500/20',
-  TASK_OFFER: 'bg-green-500/10 text-green-400 border-green-500/20',
-  NEGOTIATION_PROPOSAL: 'bg-amber-500/10 text-amber-400 border-amber-500/20',
-  NEGOTIATION_RESPONSE: 'bg-amber-500/10 text-amber-400 border-amber-500/20',
-  STATUS_UPDATE: 'bg-blue-500/10 text-blue-400 border-blue-500/20',
-  ALERT: 'bg-red-500/10 text-red-400 border-red-500/20',
-  BROADCAST: 'bg-purple-500/10 text-purple-400 border-purple-500/20',
-  APPROVAL_REQUEST: 'bg-orange-500/10 text-orange-400 border-orange-500/20',
-  APPROVAL_RESPONSE: 'bg-teal-500/10 text-teal-400 border-teal-500/20',
-  PLANNING_TRIGGER: 'bg-violet-500/10 text-violet-400 border-violet-500/20',
+  HELP_REQUEST: 'bg-white/15 text-white opacity-100 font-bold border-white/40',
+  TASK_OFFER: 'bg-white/10 text-white opacity-80 font-semibold border-white/30',
+  NEGOTIATION_PROPOSAL: 'bg-white/10 text-white opacity-70 font-semibold border-white/30',
+  NEGOTIATION_RESPONSE: 'bg-white/10 text-white opacity-70 font-semibold border-white/30',
+  STATUS_UPDATE: 'bg-white/5 text-white opacity-60 border-white/20',
+  ALERT: 'bg-white/15 text-white opacity-100 font-bold border-2 border-white/40',
+  BROADCAST: 'bg-white/10 text-white opacity-70 font-semibold border-white/30',
+  APPROVAL_REQUEST: 'bg-white/12 text-white opacity-80 font-semibold border-white/35',
+  APPROVAL_RESPONSE: 'bg-white/10 text-white opacity-70 font-semibold border-white/30',
+  PLANNING_TRIGGER: 'bg-white/12 text-white opacity-80 font-semibold border-white/35',
 }
 
 function timeAgo(dateStr: string): string {
@@ -286,31 +286,31 @@ export default function AgentDashboardClient({ data, projectId, costData, health
           icon={Users}
           label="Team Members"
           value={`${data.summary.activeAgents}/${data.summary.totalAgents}`}
-          color="text-blue-500"
+          color="text-white opacity-80"
         />
         <StatCard
           icon={CheckCircle2}
           label="Tasks Automated"
           value={data.summary.totalMessages}
-          color="text-green-500"
+          color="text-white opacity-80"
         />
         <StatCard
           icon={AlertTriangle}
           label="Needs Review"
           value={data.summary.pendingApprovalCount}
-          color={data.summary.pendingApprovalCount > 0 ? 'text-amber-500' : 'text-muted-foreground'}
+          color={data.summary.pendingApprovalCount > 0 ? 'text-white opacity-100 font-bold' : 'text-muted-foreground'}
         />
         <StatCard
           icon={TrendingUp}
           label="Team Status"
           value={`${(data.summary.avgTrustScore * 100).toFixed(0)}%`}
-          color="text-purple-500"
+          color="text-white opacity-80"
         />
         <div className="flex items-center">
           <Button
             onClick={handlePlanningCycle}
             disabled={isPending || cycleRunning}
-            className="w-full h-full min-h-[72px] bg-gradient-to-br from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white shadow-lg disabled:opacity-70"
+            className="w-full h-full min-h-[72px] bg-white/15 hover:bg-white/20 border-2 border-white/40 text-white shadow-lg disabled:opacity-70"
           >
             <div className="flex flex-col items-center gap-1">
               {cycleRunning ? (
@@ -359,7 +359,7 @@ export default function AgentDashboardClient({ data, projectId, costData, health
             <Card className="border-border/50 bg-card/50 backdrop-blur-sm">
               <CardHeader className="pb-3">
                 <CardTitle className="text-sm font-semibold flex items-center gap-2">
-                  <Users className="h-4 w-4 text-blue-500" />
+                  <Users className="h-4 w-4 text-white opacity-80" />
                   Team Members
                 </CardTitle>
               </CardHeader>
@@ -385,7 +385,7 @@ export default function AgentDashboardClient({ data, projectId, costData, health
             <Card className="border-border/50 bg-card/50 backdrop-blur-sm">
               <CardHeader className="pb-3">
                 <CardTitle className="text-sm font-semibold flex items-center gap-2">
-                  <Activity className="h-4 w-4 text-purple-500" />
+                  <Activity className="h-4 w-4 text-white opacity-80" />
                   Activity Summary
                 </CardTitle>
               </CardHeader>
@@ -417,7 +417,7 @@ export default function AgentDashboardClient({ data, projectId, costData, health
             <Card className="border-border/50 bg-card/50 backdrop-blur-sm h-full">
               <CardHeader className="pb-3">
                 <CardTitle className="text-sm font-semibold flex items-center gap-2">
-                  <MessageSquare className="h-4 w-4 text-blue-500" />
+                  <MessageSquare className="h-4 w-4 text-white opacity-80" />
                   Recent Activity
                 </CardTitle>
               </CardHeader>
@@ -450,7 +450,7 @@ export default function AgentDashboardClient({ data, projectId, costData, health
             <Card className="border-border/50 bg-card/50 backdrop-blur-sm">
               <CardHeader className="pb-3">
                 <CardTitle className="text-sm font-semibold flex items-center gap-2">
-                  <Clock className="h-4 w-4 text-amber-500" />
+                  <Clock className="h-4 w-4 text-white opacity-80" />
                   Pending Review
                   {data.pendingApprovals.length > 0 && (
                     <Badge variant="destructive" className="ml-auto text-[10px]">
@@ -477,7 +477,7 @@ export default function AgentDashboardClient({ data, projectId, costData, health
                 ))}
                 {data.pendingApprovals.length === 0 && (
                   <div className="text-center py-8  space-y-2">
-                    <CheckCircle2 className="h-6 w-6 text-green-500/30 mx-auto" />
+                    <CheckCircle2 className="h-6 w-6 text-white/30 mx-auto" />
                     <p className="text-xs text-muted-foreground">
                       All tasks reviewed
                     </p>
@@ -582,8 +582,8 @@ function CostOptimizationPanel({
         <Card className="border-border/50 bg-card/50 backdrop-blur-sm">
           <CardContent className="p-4">
             <div className="flex items-center gap-2 mb-2">
-              <div className="p-1.5 rounded-md bg-emerald-500/10">
-                <CircleDollarSign className="h-4 w-4 text-emerald-500" />
+              <div className="p-1.5 rounded-md bg-white/10">
+                <CircleDollarSign className="h-4 w-4 text-white opacity-80" />
               </div>
               <span className="text-xs text-muted-foreground">Project Budget</span>
             </div>
@@ -594,17 +594,17 @@ function CostOptimizationPanel({
           </CardContent>
         </Card>
 
-        <Card className={`border-border/50 backdrop-blur-sm ${isOverBudget ? 'bg-red-500/5 border-red-500/20' : 'bg-card/50'}`}>
+        <Card className={`border-border/50 backdrop-blur-sm ${isOverBudget ? 'bg-white/10 border-2 border-white/40' : 'bg-card/50'}`}>
           <CardContent className="p-4">
             <div className="flex items-center gap-2 mb-2">
-              <div className={`p-1.5 rounded-md ${isOverBudget ? 'bg-red-500/10' : 'bg-blue-500/10'}`}>
-                <TrendingUp className={`h-4 w-4 ${isOverBudget ? 'text-red-500' : 'text-blue-500'}`} />
+              <div className={`p-1.5 rounded-md ${isOverBudget ? 'bg-white/15' : 'bg-white/10'}`}>
+                <TrendingUp className={`h-4 w-4 ${isOverBudget ? 'text-white opacity-100 font-bold' : 'text-white opacity-80'}`} />
               </div>
               <span className="text-xs text-muted-foreground">Projected Total</span>
             </div>
             <p className="text-xl font-bold">${costData.projectedTotal.toLocaleString()}</p>
             {isOverBudget && (
-              <p className="text-[10px] text-red-400 mt-1 flex items-center gap-1">
+              <p className="text-[10px] text-white opacity-100 font-bold mt-1 flex items-center gap-1">
                 <ArrowUpRight className="h-3 w-3" />
                 {overrunPercent}% over plan
               </p>
@@ -615,8 +615,8 @@ function CostOptimizationPanel({
         <Card className="border-border/50 bg-card/50 backdrop-blur-sm">
           <CardContent className="p-4">
             <div className="flex items-center gap-2 mb-2">
-              <div className="p-1.5 rounded-md bg-amber-500/10">
-                <Activity className="h-4 w-4 text-amber-500" />
+              <div className="p-1.5 rounded-md bg-white/10">
+                <Activity className="h-4 w-4 text-white opacity-80" />
               </div>
               <span className="text-xs text-muted-foreground">Daily Spend</span>
             </div>
@@ -627,8 +627,8 @@ function CostOptimizationPanel({
         <Card className="border-border/50 bg-card/50 backdrop-blur-sm">
           <CardContent className="p-4">
             <div className="flex items-center gap-2 mb-2">
-              <div className="p-1.5 rounded-md bg-purple-500/10">
-                <PieChart className="h-4 w-4 text-purple-500" />
+              <div className="p-1.5 rounded-md bg-white/10">
+                <PieChart className="h-4 w-4 text-white opacity-80" />
               </div>
               <span className="text-xs text-muted-foreground">Tasks per $1K</span>
             </div>
@@ -642,7 +642,7 @@ function CostOptimizationPanel({
         <Card className="lg:col-span-1 border-border/50 bg-card/50 backdrop-blur-sm">
           <CardHeader className="pb-3">
             <CardTitle className="text-sm font-semibold flex items-center gap-2">
-              <Users className="h-4 w-4 text-blue-500" />
+              <Users className="h-4 w-4 text-white opacity-80" />
               Team Cost Breakdown
             </CardTitle>
           </CardHeader>
@@ -661,7 +661,7 @@ function CostOptimizationPanel({
                     <div className="flex items-center gap-2">
                       <div className="flex-1 h-1.5 rounded-full bg-muted/50 overflow-hidden">
                         <div
-                          className="h-full rounded-full bg-gradient-to-r from-blue-500 to-purple-500"
+                          className="h-full rounded-full bg-white opacity-70"
                           style={{ width: `${Math.min(100, pct)}%` }}
                         />
                       </div>
@@ -686,7 +686,7 @@ function CostOptimizationPanel({
         <Card className="lg:col-span-1 border-border/50 bg-card/50 backdrop-blur-sm">
           <CardHeader className="pb-3">
             <CardTitle className="text-sm font-semibold flex items-center gap-2">
-              <TrendingDown className="h-4 w-4 text-emerald-500" />
+              <TrendingDown className="h-4 w-4 text-white opacity-80" />
               Savings Opportunities
             </CardTitle>
           </CardHeader>
@@ -695,11 +695,11 @@ function CostOptimizationPanel({
               {costData.costSavingOpportunities.map((opp, i) => (
                 <div
                   key={i}
-                  className="p-3 rounded-lg border border-green-500/20 bg-green-500/5 space-y-1.5"
+                  className="p-3 rounded-lg border border-white/30 bg-white/10 space-y-1.5"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex items-center gap-1.5">
-                      <Badge variant="outline" className="text-[9px] px-1.5 py-0 bg-green-500/10 text-green-400 border-green-500/20">
+                      <Badge variant="outline" className="text-[9px] px-1.5 py-0 bg-white/10 text-white opacity-80 border-white/30">
                         {opp.type}
                       </Badge>
                       <span className="text-xs font-medium">{opp.title}</span>
@@ -707,7 +707,7 @@ function CostOptimizationPanel({
                   </div>
                   <p className="text-[11px] text-muted-foreground leading-relaxed">{opp.description}</p>
                   <div className="flex items-center justify-between">
-                    <span className="text-[10px] text-green-400 font-medium flex items-center gap-1">
+                    <span className="text-[10px] text-white opacity-100 font-bold flex items-center gap-1">
                       <ArrowDownRight className="h-3 w-3" />
                       Save ~${Math.round(opp.potentialSaving).toLocaleString()}
                     </span>
@@ -719,7 +719,7 @@ function CostOptimizationPanel({
               ))}
               {costData.costSavingOpportunities.length === 0 && (
                 <div className="text-center py-6 space-y-2">
-                  <CheckCircle2 className="h-6 w-6 text-green-500/30 mx-auto" />
+                  <CheckCircle2 className="h-6 w-6 text-white/30 mx-auto" />
                   <p className="text-xs text-muted-foreground">Costs are optimized!</p>
                 </div>
               )}
@@ -731,7 +731,7 @@ function CostOptimizationPanel({
         <Card className="lg:col-span-1 border-border/50 bg-card/50 backdrop-blur-sm">
           <CardHeader className="pb-3">
             <CardTitle className="text-sm font-semibold flex items-center gap-2">
-              <Sparkles className="h-4 w-4 text-amber-500" />
+              <Sparkles className="h-4 w-4 text-white opacity-80" />
               AI Cost Optimizer
             </CardTitle>
           </CardHeader>
@@ -740,7 +740,7 @@ function CostOptimizationPanel({
               onClick={onRunAI}
               disabled={isPending || aiLoading}
               size="sm"
-              className="w-full bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white"
+              className="w-full bg-white/15 hover:bg-white/20 border-2 border-white/40 text-white font-bold"
             >
               {aiLoading ? (
                 <>
@@ -765,15 +765,15 @@ function CostOptimizationPanel({
                   <div className="space-y-2">
                     <p className="text-[10px] font-medium text-muted-foreground uppercase tracking-wider">Smart Suggestions</p>
                     {aiAnalysis.suggestions.map((s, i) => (
-                      <div key={i} className="p-2.5 rounded-lg border border-amber-500/15 bg-amber-500/5 space-y-1">
+                      <div key={i} className="p-2.5 rounded-lg border border-white/30 bg-white/10 space-y-1">
                         <div className="flex items-center gap-2">
-                          <Lightbulb className="h-3 w-3 text-amber-500 flex-shrink-0" />
+                          <Lightbulb className="h-3 w-3 text-white opacity-80 flex-shrink-0" />
                           <span className="text-xs font-medium">{s.title}</span>
                         </div>
                         <div className="flex gap-3 text-[10px] text-muted-foreground pl-5">
-                          <span>Impact: <span className={s.impact === 'High' ? 'text-emerald-400' : s.impact === 'Medium' ? 'text-amber-400' : 'text-muted-foreground'}>{s.impact}</span></span>
+                          <span>Impact: <span className={s.impact === 'High' ? 'text-white opacity-100 font-bold' : s.impact === 'Medium' ? 'text-white opacity-70 font-semibold' : 'text-muted-foreground'}>{s.impact}</span></span>
                           <span>Effort: {s.effort}</span>
-                          <span className="text-emerald-400">{s.saving}</span>
+                          <span className="text-white opacity-100 font-bold">{s.saving}</span>
                         </div>
                       </div>
                     ))}
@@ -811,31 +811,33 @@ function SprintHealthPanel({ healthData }: { healthData: SprintHealthData | null
     )
   }
 
-  const scoreColor =
+  const scoreColor = 'text-white'
+  const scoreOpacity =
     healthData.overallScore >= 70
-      ? 'text-emerald-500'
+      ? 'opacity-100'
       : healthData.overallScore >= 40
-        ? 'text-amber-500'
-        : 'text-red-500'
+        ? 'opacity-70'
+        : 'opacity-100'
+  const scoreFontWeight =
+    healthData.overallScore >= 70
+      ? 'font-bold'
+      : healthData.overallScore >= 40
+        ? 'font-semibold'
+        : 'font-bold'
 
-  const scoreGradient =
-    healthData.overallScore >= 70
-      ? 'from-emerald-500 to-teal-500'
-      : healthData.overallScore >= 40
-        ? 'from-amber-500 to-orange-500'
-        : 'from-red-500 to-rose-500'
+  const scoreGradient = 'from-white/20 to-white/10'
 
   const statusColors = {
-    healthy: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20',
-    warning: 'bg-amber-500/10 text-amber-400 border-amber-500/20',
-    critical: 'bg-red-500/10 text-red-400 border-red-500/20',
+    healthy: 'bg-white/10 text-white opacity-100 font-bold border-white/40',
+    warning: 'bg-white/10 text-white opacity-70 font-semibold border-white/30',
+    critical: 'bg-white/15 text-white opacity-100 font-bold border-2 border-white/50',
   }
 
   const severityColors = {
-    low: 'bg-blue-500/10 text-blue-400 border-blue-500/20',
-    medium: 'bg-amber-500/10 text-amber-400 border-amber-500/20',
-    high: 'bg-orange-500/10 text-orange-400 border-orange-500/20',
-    critical: 'bg-red-500/10 text-red-400 border-red-500/20',
+    low: 'bg-white/5 text-white opacity-40 font-light border-white/20',
+    medium: 'bg-white/10 text-white opacity-60 font-normal border-white/30',
+    high: 'bg-white/12 text-white opacity-80 font-semibold border-white/35',
+    critical: 'bg-white/15 text-white opacity-100 font-bold border-2 border-white/40',
   }
 
   return (
@@ -848,7 +850,7 @@ function SprintHealthPanel({ healthData }: { healthData: SprintHealthData | null
             <div className="flex-shrink-0 relative">
               <div className={`w-28 h-28 rounded-full flex items-center justify-center bg-gradient-to-br ${scoreGradient} p-[3px]`}>
                 <div className="w-full h-full rounded-full bg-background flex flex-col items-center justify-center">
-                  <span className={`text-3xl font-bold ${scoreColor}`}>{healthData.overallScore}</span>
+                  <span className={`text-3xl ${scoreColor} ${scoreOpacity} ${scoreFontWeight}`}>{healthData.overallScore}</span>
                   <span className="text-[10px] text-muted-foreground">/ 100</span>
                 </div>
               </div>
@@ -889,19 +891,21 @@ function SprintHealthPanel({ healthData }: { healthData: SprintHealthData | null
         <Card className="lg:col-span-2 border-border/50 bg-card/50 backdrop-blur-sm">
           <CardHeader className="pb-3">
             <CardTitle className="text-sm font-semibold flex items-center gap-2">
-              <Gauge className="h-4 w-4 text-blue-500" />
+              <Gauge className="h-4 w-4 text-white opacity-80" />
               Project Metrics
             </CardTitle>
           </CardHeader>
           <CardContent>
             <div className="space-y-4">
               {healthData.dimensions.map((dim) => {
-                const barColor =
+                const barOpacity =
                   dim.status === 'healthy'
-                    ? 'bg-emerald-500'
+                    ? 'opacity-100'
                     : dim.status === 'warning'
-                      ? 'bg-amber-500'
-                      : 'bg-red-500'
+                      ? 'opacity-70'
+                      : 'opacity-100'
+                const barBorder =
+                  dim.status === 'critical' ? 'border-2' : ''
                 return (
                   <div key={dim.name} className="space-y-1.5">
                     <div className="flex items-center justify-between">
@@ -918,7 +922,7 @@ function SprintHealthPanel({ healthData }: { healthData: SprintHealthData | null
                     </div>
                     <div className="h-2 rounded-full bg-muted/50 overflow-hidden">
                       <div
-                        className={`h-full rounded-full transition-all duration-500 ${barColor}`}
+                        className={`h-full rounded-full transition-all duration-500 bg-white ${barOpacity} ${barBorder}`}
                         style={{ width: `${dim.score}%` }}
                       />
                     </div>
@@ -936,7 +940,7 @@ function SprintHealthPanel({ healthData }: { healthData: SprintHealthData | null
           <Card className="border-border/50 bg-card/50 backdrop-blur-sm">
             <CardHeader className="pb-3">
               <CardTitle className="text-sm font-semibold flex items-center gap-2">
-                <AlertTriangle className="h-4 w-4 text-amber-500" />
+                <AlertTriangle className="h-4 w-4 text-white opacity-80" />
                 Attention Needed
                 {healthData.riskFactors.length > 0 && (
                   <Badge variant="destructive" className="ml-auto text-[10px]">
@@ -963,7 +967,7 @@ function SprintHealthPanel({ healthData }: { healthData: SprintHealthData | null
                 ))}
                 {healthData.riskFactors.length === 0 && (
                   <div className="text-center py-6 space-y-2">
-                    <CheckCircle2 className="h-6 w-6 text-emerald-500/30 mx-auto" />
+                    <CheckCircle2 className="h-6 w-6 text-white/30 mx-auto" />
                     <p className="text-xs text-muted-foreground">No active risk factors</p>
                   </div>
                 )}
@@ -975,7 +979,7 @@ function SprintHealthPanel({ healthData }: { healthData: SprintHealthData | null
           <Card className="border-border/50 bg-card/50 backdrop-blur-sm">
             <CardHeader className="pb-3">
               <CardTitle className="text-sm font-semibold flex items-center gap-2">
-                <Lightbulb className="h-4 w-4 text-amber-500" />
+                <Lightbulb className="h-4 w-4 text-white opacity-80" />
                 Suggested Actions
               </CardTitle>
             </CardHeader>
@@ -983,8 +987,8 @@ function SprintHealthPanel({ healthData }: { healthData: SprintHealthData | null
               <div className="space-y-2">
                 {healthData.recommendations.map((rec, i) => (
                   <div key={i} className="flex gap-2 items-start">
-                    <div className="w-5 h-5 rounded-full bg-amber-500/10 flex items-center justify-center flex-shrink-0 mt-0.5">
-                      <span className="text-[10px] font-bold text-amber-500">{i + 1}</span>
+                    <div className="w-5 h-5 rounded-full bg-white/10 flex items-center justify-center flex-shrink-0 mt-0.5">
+                      <span className="text-[10px] font-bold text-white opacity-80">{i + 1}</span>
                     </div>
                     <p className="text-xs text-foreground/80 leading-relaxed">{rec}</p>
                   </div>
@@ -1059,7 +1063,7 @@ function AgentCard({
           <span className="text-xs font-medium">{config.label}</span>
           <Badge
             variant="outline"
-            className={`text-[9px] px-1 py-0 ${isActive ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20' : 'bg-muted'
+            className={`text-[9px] px-1 py-0 ${isActive ? 'bg-white/15 text-white opacity-100 font-bold border-white/40' : 'bg-muted'
               }`}
           >
             {agent.status}
@@ -1105,7 +1109,7 @@ function AgentCard({
           disabled={isPending}
           title={isActive ? 'Pause' : 'Activate'}
         >
-          {isActive ? <Pause className="h-3 w-3" /> : <Play className="h-3 w-3 text-blue-500" />}
+          {isActive ? <Pause className="h-3 w-3" /> : <Play className="h-3 w-3 text-white opacity-80" />}
         </Button>
       </div>
     </div>
@@ -1169,7 +1173,7 @@ function DecisionCard({
   }
 
   return (
-    <div className="rounded-lg border border-amber-500/20 bg-amber-500/5 p-3 space-y-2">
+    <div className="rounded-lg border border-white/30 bg-white/10 p-3 space-y-2">
       <div className="flex items-start gap-2 cursor-pointer" onClick={onToggle}>
         <div className="mt-0.5">
           {expanded ? (
@@ -1210,7 +1214,7 @@ function DecisionCard({
             {impact.deliveryChange !== undefined && (
               <div className="text-[10px]">
                 <span className="text-muted-foreground">Delivery: </span>
-                <span className={impact.deliveryChange > 0 ? 'text-emerald-400' : 'text-red-400'}>
+                <span className={impact.deliveryChange > 0 ? 'text-white opacity-100 font-bold' : 'text-white opacity-70'}>
                   {impact.deliveryChange > 0 ? '+' : ''}
                   {impact.deliveryChange}%
                 </span>
@@ -1219,7 +1223,7 @@ function DecisionCard({
             {impact.costChange !== undefined && (
               <div className="text-[10px]">
                 <span className="text-muted-foreground">Cost: </span>
-                <span className={impact.costChange <= 0 ? 'text-emerald-400' : 'text-red-400'}>
+                <span className={impact.costChange <= 0 ? 'text-white opacity-100 font-bold' : 'text-white opacity-70'}>
                   {impact.costChange > 0 ? '+' : ''}
                   {impact.costChange}%
                 </span>
@@ -1228,7 +1232,7 @@ function DecisionCard({
             {impact.burnoutChange !== undefined && (
               <div className="text-[10px]">
                 <span className="text-muted-foreground">Burnout: </span>
-                <span className={impact.burnoutChange <= 0 ? 'text-emerald-400' : 'text-red-400'}>
+                <span className={impact.burnoutChange <= 0 ? 'text-white opacity-100 font-bold' : 'text-white opacity-70'}>
                   {impact.burnoutChange > 0 ? '+' : ''}
                   {impact.burnoutChange}%
                 </span>
@@ -1239,7 +1243,7 @@ function DecisionCard({
           <div className="flex gap-2 pt-1">
             <Button
               size="sm"
-              className="h-7 text-xs bg-emerald-600 hover:bg-emerald-700 flex-1"
+              className="h-7 text-xs bg-white/15 hover:bg-white/20 border-2 border-white/40 font-bold flex-1"
               onClick={onApprove}
               disabled={isPending}
             >
@@ -1249,7 +1253,7 @@ function DecisionCard({
             <Button
               size="sm"
               variant="outline"
-              className="h-7 text-xs border-red-500/30 text-red-400 hover:bg-red-500/10 flex-1"
+              className="h-7 text-xs border border-white/30 text-white opacity-80 hover:bg-white/10 flex-1"
               onClick={onReject}
               disabled={isPending}
             >
@@ -1265,12 +1269,12 @@ function DecisionCard({
 
 function DecisionStatusBadge({ status }: { status: AgentDecisionStatus }) {
   const config: Record<string, { className: string; icon: React.ElementType }> = {
-    APPROVED_BY_HUMAN: { className: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20', icon: CheckCircle2 },
-    REJECTED_BY_HUMAN: { className: 'bg-red-500/10 text-red-400 border-red-500/20', icon: XCircle },
-    AUTO_EXECUTED: { className: 'bg-blue-500/10 text-blue-400 border-blue-500/20', icon: Zap },
-    PROPOSED: { className: 'bg-amber-500/10 text-amber-400 border-amber-500/20', icon: Clock },
-    APPROVED_BY_AGENT: { className: 'bg-purple-500/10 text-purple-400 border-purple-500/20', icon: Bot },
-    PENDING_HUMAN: { className: 'bg-orange-500/10 text-orange-400 border-orange-500/20', icon: Clock },
+    APPROVED_BY_HUMAN: { className: 'bg-white/15 text-white opacity-100 font-bold border-2 border-white/40', icon: CheckCircle2 },
+    REJECTED_BY_HUMAN: { className: 'bg-white/10 text-white opacity-80 border-2 border-white/35', icon: XCircle },
+    AUTO_EXECUTED: { className: 'bg-white/15 text-white opacity-100 font-bold border-2 border-white/40', icon: Zap },
+    PROPOSED: { className: 'bg-white/5 text-white opacity-40 border-white/20', icon: Clock },
+    APPROVED_BY_AGENT: { className: 'bg-white/10 text-white opacity-70 border-white/30', icon: Bot },
+    PENDING_HUMAN: { className: 'bg-white/10 text-white opacity-60 border-white/30', icon: Clock },
     EXPIRED: { className: 'bg-muted text-muted-foreground', icon: Clock },
   }
 

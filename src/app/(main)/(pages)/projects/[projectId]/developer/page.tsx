@@ -5,7 +5,19 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Code, ArrowLeft } from 'lucide-react'
 import Link from 'next/link'
-import { getMyAssignedIssues, getAllProjectIssuesForDev, getDevStats } from './_actions/developer-actions'
+import {
+  getMyAssignedIssues,
+  getAllProjectIssuesForDev,
+  getDevStats,
+  getDeveloperVelocity,
+  getMyCodeQualityMetrics,
+  getFocusTimeAnalysis,
+  getMyBlockers,
+  getAttentionItems,
+  getMyPullRequests,
+  getBuildStatuses,
+  getDeploymentStatus,
+} from './_actions/developer-actions'
 import { getProjectWorkflow } from '@/app/(main)/(pages)/projects/[projectId]/project-manager/settings/workflow/_actions/workflow-actions'
 import DeveloperDashboardClient from './_components/developer-dashboard-client'
 import DevAssistantChat from '@/components/dev-assistant-chat'
@@ -15,12 +27,34 @@ type Props = {
 }
 
 const DeveloperPage = async ({ params }: Props) => {
-  const [projectResult, issuesResult, allIssuesResult, statsResult, workflowResult] = await Promise.all([
+  const [
+    projectResult,
+    issuesResult,
+    allIssuesResult,
+    statsResult,
+    workflowResult,
+    velocityResult,
+    codeQualityResult,
+    focusTimeResult,
+    blockersResult,
+    attentionResult,
+    prsResult,
+    buildsResult,
+    deploymentResult,
+  ] = await Promise.all([
     getProjectById(params.projectId),
     getMyAssignedIssues(params.projectId),
     getAllProjectIssuesForDev(params.projectId),
     getDevStats(params.projectId),
     getProjectWorkflow(params.projectId),
+    getDeveloperVelocity(params.projectId),
+    getMyCodeQualityMetrics(params.projectId),
+    getFocusTimeAnalysis(params.projectId),
+    getMyBlockers(params.projectId),
+    getAttentionItems(params.projectId),
+    getMyPullRequests(params.projectId),
+    getBuildStatuses(params.projectId),
+    getDeploymentStatus(params.projectId),
   ])
 
   const { data: project, error: projectError } = projectResult
@@ -56,8 +90,8 @@ const DeveloperPage = async ({ params }: Props) => {
             </Button>
           </Link>
           <div className="flex items-center gap-3">
-            <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-blue-500/10">
-              <Code className="h-6 w-6 text-blue-500" />
+            <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-white/10">
+              <Code className="h-6 w-6" />
             </div>
             <div>
               <div className="flex items-center gap-2">
@@ -83,6 +117,14 @@ const DeveloperPage = async ({ params }: Props) => {
         allProjectIssues={allIssuesResult.data || []}
         stats={statsResult.data || null}
         allowedTransitions={transitionMap}
+        velocityData={velocityResult.data || null}
+        codeQualityData={codeQualityResult.data || null}
+        focusTimeData={focusTimeResult.data || null}
+        blockersData={blockersResult.data || null}
+        attentionData={attentionResult.data || null}
+        prsData={prsResult.data || null}
+        buildsData={buildsResult.data || null}
+        deploymentData={deploymentResult.data || null}
       />
 
       {/* Floating AI Dev Assistant */}

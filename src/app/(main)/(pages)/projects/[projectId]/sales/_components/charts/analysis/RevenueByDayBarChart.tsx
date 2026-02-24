@@ -18,9 +18,9 @@ const CustomTooltip = ({ active, payload, label }: any) => {
   if (active && payload && payload.length) {
     const value = payload[0].value as number;
     return (
-      <div className="bg-[#0a0a0a] border border-gray-700 rounded-lg p-3 shadow-xl">
+      <div className="bg-card border rounded-lg p-3 shadow-xl">
         <p className="font-semibold text-sm text-white mb-2">{label}</p>
-        <p className="text-sm font-bold text-cyan-400">{formatCurrency(value)}</p>
+        <p className="text-sm font-bold text-white">{formatCurrency(value)}</p>
       </div>
     );
   }
@@ -41,15 +41,15 @@ export default function RevenueByDayBarChart() {
   const avgRevenue = totalRevenue / data.length;
 
   return (
-    <Card className="bg-[#0a0a0a] border border-gray-800">
-      <CardHeader className="border-b border-gray-800">
+    <Card className="bg-card border">
+      <CardHeader className="border-b">
         <div className="flex items-center justify-between">
           <div>
             <CardTitle className="text-lg font-semibold text-white flex items-center gap-2">
-              <Calendar className="h-4 w-4 text-cyan-400" />
+              <Calendar className="h-5 w-5" />
               Revenue by Day of Week
             </CardTitle>
-            <CardDescription className="mt-1 text-gray-400 text-sm">
+            <CardDescription className="mt-1 text-sm">
               {bestDay.day} is best ({formatCurrency(bestDay.revenue)}) • Average: {formatCurrency(avgRevenue)}/day
             </CardDescription>
           </div>
@@ -77,8 +77,8 @@ export default function RevenueByDayBarChart() {
                 {data.map((entry, index) => (
                   <Cell 
                     key={`cell-${index}`} 
-                    fill={entry.day === bestDay.day ? "#06b6d4" : "#06b6d4"}
-                    opacity={entry.day === bestDay.day ? 1 : 0.7}
+                    fill={entry.day === bestDay.day ? "#ffffff" : "#ffffff"}
+                    opacity={entry.day === bestDay.day ? 1 : 0.6}
                   />
                 ))}
               </Bar>

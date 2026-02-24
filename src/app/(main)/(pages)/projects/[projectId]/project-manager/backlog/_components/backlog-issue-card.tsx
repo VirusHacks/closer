@@ -26,25 +26,25 @@ import Link from 'next/link'
 import { IssueType, IssuePriority, IssueStatus } from '@/lib/types'
 
 const issueTypeIcons: Record<IssueType, React.ReactNode> = {
-  EPIC: <Zap className="h-4 w-4 text-purple-500" />,
-  STORY: <BookOpen className="h-4 w-4 text-green-500" />,
-  TASK: <CheckSquare className="h-4 w-4 text-blue-500" />,
-  BUG: <Bug className="h-4 w-4 text-red-500" />,
-  SUBTASK: <Layers className="h-4 w-4 text-gray-500" />,
+  EPIC: <Zap className="h-4 w-4 text-white opacity-100" />,
+  STORY: <BookOpen className="h-4 w-4 text-white opacity-80" />,
+  TASK: <CheckSquare className="h-4 w-4 text-white opacity-60" />,
+  BUG: <Bug className="h-4 w-4 text-white opacity-90" />,
+  SUBTASK: <Layers className="h-4 w-4 text-white opacity-50" />,
 }
 
 const priorityIcons: Record<IssuePriority, React.ReactNode> = {
-  LOW: <ArrowDown className="h-4 w-4 text-gray-400" />,
-  MEDIUM: <Minus className="h-4 w-4 text-yellow-500" />,
-  HIGH: <ArrowUp className="h-4 w-4 text-orange-500" />,
-  CRITICAL: <AlertTriangle className="h-4 w-4 text-red-500" />,
+  LOW: <ArrowDown className="h-4 w-4 text-white opacity-40" />,
+  MEDIUM: <Minus className="h-4 w-4 text-white opacity-60" />,
+  HIGH: <ArrowUp className="h-4 w-4 text-white opacity-80" />,
+  CRITICAL: <AlertTriangle className="h-4 w-4 text-white opacity-100" />,
 }
 
 const statusIcons: Record<IssueStatus, React.ReactNode> = {
-  TODO: <Circle className="h-4 w-4 text-gray-400" />,
-  IN_PROGRESS: <Clock className="h-4 w-4 text-blue-500" />,
-  IN_REVIEW: <Eye className="h-4 w-4 text-yellow-500" />,
-  DONE: <CheckCircle2 className="h-4 w-4 text-green-500" />,
+  TODO: <Circle className="h-4 w-4 text-white opacity-40" />,
+  IN_PROGRESS: <Clock className="h-4 w-4 text-white opacity-60" />,
+  IN_REVIEW: <Eye className="h-4 w-4 text-white opacity-80" />,
+  DONE: <CheckCircle2 className="h-4 w-4 text-white opacity-100" />,
 }
 
 type BacklogIssue = {

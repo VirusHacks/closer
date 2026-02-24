@@ -37,6 +37,7 @@ model User {
   assignedIssues        Issue[]                @relation("IssueAssignee")
   reportedIssues        Issue[]                @relation("IssueReporter")
   projectMemberships    ProjectMember[]
+  resourceAllocations   ResourceAllocation[]
 }
 
 model LocalGoogleCredential {
@@ -130,7 +131,7 @@ model Connections {
 }
 
 model Workflows {
-  id                String   @id @default(uuid())
+  id                String    @id @default(uuid())
   nodes             String?
   edges             String?
   name              String
@@ -143,9 +144,14 @@ model Workflows {
   notionDbId        String?
   flowPath          String?
   cronPath          String?
-  publish           Boolean? @default(false)
+  publish           Boolean?  @default(false)
   description       String
-  User              User     @relation(fields: [userId], references: [clerkId])
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+  lastRunAt         DateTime?
+  totalRuns         Int       @default(0)
+  successfulRuns    Int       @default(0)
+  User              User      @relation(fields: [userId], references: [clerkId])
   userId            String
 }
 
@@ -160,6 +166,14 @@ model Project {
 
   owner   User   @relation(fields: [ownerId], references: [clerkId])
   ownerId String
+
+  // Budget tracking (simple approach)
+  totalBudget    Float?   @default(0)
+  laborBudget    Float?   @default(0)
+  expenseBudget  Float?   @default(0)
+  fiscalPeriod   String?  // e.g., "Q1 2026"
+  budgetStartDate DateTime?
+  budgetEndDate   DateTime?
 
   issues       Issue[]
   sprints      Sprint[]
@@ -187,6 +201,12 @@ model Project {
   deliveryScenarios    DeliveryScenario[]
   dependencyChains     DependencyChain[]
   velocitySnapshots    VelocitySnapshot[]
+  
+  // Finance & Budget Management
+  budgets       Budget[]
+  expenses      Expense[]
+  costHistory   CostHistory[]
+  budgetAlerts  BudgetAlert[]
 }
 
 model ProjectSetup {
@@ -568,6 +588,7 @@ model ResourceAllocation {
   project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
 
   userId       String  // clerkId
+  user         User    @relation(fields: [userId], references: [clerkId])
   sprintId     String?
 
   // Capacity tracking
@@ -1051,4 +1072,174 @@ model VelocitySnapshot {
 
   @@index([projectId])
   @@index([weekStart])
+}
+
+// ===========================
+// Finance & Budget Management
+// ===========================
+
+model Budget {
+  id          String   @id @default(uuid())
+  projectId   String
+  project     Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  
+  // Budget breakdown
+  totalBudget     Float
+  laborBudget     Float    @default(0)
+  expenseBudget   Float    @default(0)
+  contingency     Float    @default(0)
+  
+  // Period tracking
+  fiscalPeriod    String   // e.g., "Q1 2026", "Jan 2026"
+  startDate       DateTime
+  endDate         DateTime
+  
+  // Status
+  status          BudgetStatus @default(ACTIVE)
+  notes           String?
+  
+  // Metadata
+  createdBy       String
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  
+  expenses        Expense[]
+  costHistory     CostHistory[]
+  alerts          BudgetAlert[]
+
+  @@index([projectId])
+  @@index([startDate])
+  @@index([status])
+}
+
+enum BudgetStatus {
+  DRAFT
+  ACTIVE
+  COMPLETED
+  ARCHIVED
+}
+
+model Expense {
+  id          String   @id @default(uuid())
+  projectId   String
+  project     Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  
+  budgetId    String?
+  budget      Budget?  @relation(fields: [budgetId], references: [id], onDelete: SetNull)
+  
+  // Expense details
+  category      ExpenseCategory
+  amount        Float
+  description   String
+  date          DateTime
+  
+  // Approval workflow
+  status        ExpenseStatus @default(PENDING)
+  approvedBy    String?
+  approvedAt    DateTime?
+  
+  // Metadata
+  createdBy     String
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([projectId])
+  @@index([budgetId])
+  @@index([date])
+  @@index([category])
+}
+
+enum ExpenseCategory {
+  LABOR
+  SOFTWARE
+  INFRASTRUCTURE
+  CONSULTING
+  TRAINING
+  HARDWARE
+  MARKETING
+  TRAVEL
+  OFFICE
+  MISC
+}
+
+enum ExpenseStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  REIMBURSED
+}
+
+model CostHistory {
+  id          String   @id @default(uuid())
+  projectId   String
+  project     Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  
+  budgetId    String?
+  budget      Budget?  @relation(fields: [budgetId], references: [id], onDelete: SetNull)
+  
+  // Time period
+  period      DateTime // Date snapshot was taken
+  weekNumber  Int?     // Week of year
+  monthNumber Int?     // Month of year
+  
+  // Cost breakdown
+  estimatedCost   Float @default(0)
+  actualCost      Float @default(0)
+  laborCost       Float @default(0)
+  expenseCost     Float @default(0)
+  variance        Float @default(0) // actual - estimated
+  
+  // Derived metrics
+  burnRate        Float @default(0) // $ per day
+  utilization     Float @default(0) // team utilization %
+  efficiency      Float @default(0) // output per $
+  
+  createdAt DateTime @default(now())
+
+  @@index([projectId])
+  @@index([budgetId])
+  @@index([period])
+}
+
+model BudgetAlert {
+  id          String   @id @default(uuid())
+  projectId   String
+  project     Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  
+  budgetId    String?
+  budget      Budget?  @relation(fields: [budgetId], references: [id], onDelete: SetNull)
+  
+  // Alert details
+  type        AlertType
+  severity    AlertSeverity
+  message     String
+  threshold   Float?
+  currentValue Float?
+  
+  // Status
+  resolved    Boolean @default(false)
+  resolvedBy  String?
+  resolvedAt  DateTime?
+  
+  triggeredAt DateTime @default(now())
+
+  @@index([projectId])
+  @@index([budgetId])
+  @@index([resolved])
+  @@index([severity])
+}
+
+enum AlertType {
+  BUDGET_OVERRUN
+  THRESHOLD_WARNING
+  HIGH_BURN_RATE
+  LOW_RUNWAY
+  COST_ANOMALY
+}
+
+enum AlertSeverity {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
 }

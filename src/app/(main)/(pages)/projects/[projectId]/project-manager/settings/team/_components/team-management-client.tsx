@@ -93,22 +93,22 @@ type Props = {
   projectOwnerId: string
 }
 
-// Role configuration
+// Role configuration - monochromatic with opacity hierarchy
 const ROLE_CONFIG: Record<ProjectRole | 'OWNER', { label: string; icon: React.ElementType; color: string }> = {
-  OWNER: { label: 'Owner', icon: Crown, color: 'bg-yellow-500/10 text-yellow-500 border-yellow-500/20' },
-  ADMIN: { label: 'Admin', icon: Shield, color: 'bg-blue-500/10 text-blue-500 border-blue-500/20' },
-  MEMBER: { label: 'Member', icon: User, color: 'bg-green-500/10 text-green-500 border-green-500/20' },
-  VIEWER: { label: 'Viewer', icon: Eye, color: 'bg-gray-500/10 text-gray-500 border-gray-500/20' },
+  OWNER: { label: 'Owner', icon: Crown, color: 'bg-white/20 text-white border-white/40 font-bold' },
+  ADMIN: { label: 'Admin', icon: Shield, color: 'bg-white/15 text-white border-white/30 font-semibold' },
+  MEMBER: { label: 'Member', icon: User, color: 'bg-white/10 text-white border-white/20 font-medium' },
+  VIEWER: { label: 'Viewer', icon: Eye, color: 'bg-white/5 text-white border-white/10 font-light' },
 }
 
-// Department role configuration
+// Department role configuration - monochromatic with opacity hierarchy
 const DEPT_ROLE_CONFIG: Record<DepartmentRole, { label: string; icon: React.ElementType; color: string }> = {
-  DEVELOPER: { label: 'Developer', icon: Code2, color: 'bg-purple-500/10 text-purple-500 border-purple-500/20' },
-  QA_TESTER: { label: 'QA Tester', icon: Bug, color: 'bg-orange-500/10 text-orange-500 border-orange-500/20' },
-  FINANCE: { label: 'Finance', icon: DollarSign, color: 'bg-emerald-500/10 text-emerald-500 border-emerald-500/20' },
-  SALES: { label: 'Sales', icon: TrendingUp, color: 'bg-cyan-500/10 text-cyan-500 border-cyan-500/20' },
-  EXECUTIVE: { label: 'Executive', icon: Briefcase, color: 'bg-amber-500/10 text-amber-500 border-amber-500/20' },
-  PROJECT_MANAGER: { label: 'Project Manager', icon: FolderKanban, color: 'bg-indigo-500/10 text-indigo-500 border-indigo-500/20' },
+  DEVELOPER: { label: 'Developer', icon: Code2, color: 'bg-white/15 text-white border-white/30 font-medium' },
+  QA_TESTER: { label: 'QA Tester', icon: Bug, color: 'bg-white/15 text-white border-white/30 font-medium' },
+  FINANCE: { label: 'Finance', icon: DollarSign, color: 'bg-white/15 text-white border-white/30 font-medium' },
+  SALES: { label: 'Sales', icon: TrendingUp, color: 'bg-white/15 text-white border-white/30 font-medium' },
+  EXECUTIVE: { label: 'Executive', icon: Briefcase, color: 'bg-white/20 text-white border-white/40 font-semibold' },
+  PROJECT_MANAGER: { label: 'Project Manager', icon: FolderKanban, color: 'bg-white/20 text-white border-white/40 font-semibold' },
 }
 
 const TeamManagementClient = ({
@@ -282,20 +282,20 @@ const TeamManagementClient = ({
                           {canChangeRoles && (
                             <SelectItem value="ADMIN">
                               <div className="flex items-center gap-2">
-                                <Shield className="h-4 w-4 text-blue-500" />
+                                <Shield className="h-4 w-4 text-white" style={{ opacity: 0.9 }} />
                                 Admin - Can manage members
                               </div>
                             </SelectItem>
                           )}
                           <SelectItem value="MEMBER">
                             <div className="flex items-center gap-2">
-                              <User className="h-4 w-4 text-green-500" />
+                              <User className="h-4 w-4 text-white" style={{ opacity: 0.7 }} />
                               Member - Can edit issues
                             </div>
                           </SelectItem>
                           <SelectItem value="VIEWER">
                             <div className="flex items-center gap-2">
-                              <Eye className="h-4 w-4 text-gray-500" />
+                              <Eye className="h-4 w-4 text-white" style={{ opacity: 0.5 }} />
                               Viewer - Read-only access
                             </div>
                           </SelectItem>
@@ -314,37 +314,37 @@ const TeamManagementClient = ({
                         <SelectContent>
                           <SelectItem value="DEVELOPER">
                             <div className="flex items-center gap-2">
-                              <Code2 className="h-4 w-4 text-purple-500" />
+                              <Code2 className="h-4 w-4 text-white" style={{ opacity: 0.8 }} />
                               Developer
                             </div>
                           </SelectItem>
                           <SelectItem value="QA_TESTER">
                             <div className="flex items-center gap-2">
-                              <Bug className="h-4 w-4 text-orange-500" />
+                              <Bug className="h-4 w-4 text-white" style={{ opacity: 0.8 }} />
                               QA Tester
                             </div>
                           </SelectItem>
                           <SelectItem value="FINANCE">
                             <div className="flex items-center gap-2">
-                              <DollarSign className="h-4 w-4 text-emerald-500" />
+                              <DollarSign className="h-4 w-4 text-white" style={{ opacity: 0.8 }} />
                               Finance
                             </div>
                           </SelectItem>
                           <SelectItem value="SALES">
                             <div className="flex items-center gap-2">
-                              <TrendingUp className="h-4 w-4 text-cyan-500" />
+                              <TrendingUp className="h-4 w-4 text-white" style={{ opacity: 0.8 }} />
                               Sales
                             </div>
                           </SelectItem>
                           <SelectItem value="EXECUTIVE">
                             <div className="flex items-center gap-2">
-                              <Briefcase className="h-4 w-4 text-amber-500" />
+                              <Briefcase className="h-4 w-4 text-white" style={{ opacity: 0.9 }} />
                               Executive
                             </div>
                           </SelectItem>
                           <SelectItem value="PROJECT_MANAGER">
                             <div className="flex items-center gap-2">
-                              <FolderKanban className="h-4 w-4 text-indigo-500" />
+                              <FolderKanban className="h-4 w-4 text-white" style={{ opacity: 0.9 }} />
                               Project Manager
                             </div>
                           </SelectItem>
@@ -436,19 +436,19 @@ const TeamManagementClient = ({
                           <SelectContent>
                             <SelectItem value="ADMIN">
                               <div className="flex items-center gap-2">
-                                <Shield className="h-3 w-3 text-blue-500" />
+                                <Shield className="h-3 w-3 text-white" style={{ opacity: 0.9 }} />
                                 Admin
                               </div>
                             </SelectItem>
                             <SelectItem value="MEMBER">
                               <div className="flex items-center gap-2">
-                                <User className="h-3 w-3 text-green-500" />
+                                <User className="h-3 w-3 text-white" style={{ opacity: 0.7 }} />
                                 Member
                               </div>
                             </SelectItem>
                             <SelectItem value="VIEWER">
                               <div className="flex items-center gap-2">
-                                <Eye className="h-3 w-3 text-gray-500" />
+                                <Eye className="h-3 w-3 text-white" style={{ opacity: 0.5 }} />
                                 Viewer
                               </div>
                             </SelectItem>
@@ -473,37 +473,37 @@ const TeamManagementClient = ({
                           <SelectContent>
                             <SelectItem value="DEVELOPER">
                               <div className="flex items-center gap-2">
-                                <Code2 className="h-3 w-3 text-purple-500" />
+                                <Code2 className="h-3 w-3 text-white" style={{ opacity: 0.8 }} />
                                 Developer
                               </div>
                             </SelectItem>
                             <SelectItem value="QA_TESTER">
                               <div className="flex items-center gap-2">
-                                <Bug className="h-3 w-3 text-orange-500" />
+                                <Bug className="h-3 w-3 text-white" style={{ opacity: 0.8 }} />
                                 QA Tester
                               </div>
                             </SelectItem>
                             <SelectItem value="FINANCE">
                               <div className="flex items-center gap-2">
-                                <DollarSign className="h-3 w-3 text-emerald-500" />
+                                <DollarSign className="h-3 w-3 text-white" style={{ opacity: 0.8 }} />
                                 Finance
                               </div>
                             </SelectItem>
                             <SelectItem value="SALES">
                               <div className="flex items-center gap-2">
-                                <TrendingUp className="h-3 w-3 text-cyan-500" />
+                                <TrendingUp className="h-3 w-3 text-white" style={{ opacity: 0.8 }} />
                                 Sales
                               </div>
                             </SelectItem>
                             <SelectItem value="EXECUTIVE">
                               <div className="flex items-center gap-2">
-                                <Briefcase className="h-3 w-3 text-amber-500" />
+                                <Briefcase className="h-3 w-3 text-white" style={{ opacity: 0.9 }} />
                                 Executive
                               </div>
                             </SelectItem>
                             <SelectItem value="PROJECT_MANAGER">
                               <div className="flex items-center gap-2">
-                                <FolderKanban className="h-3 w-3 text-indigo-500" />
+                                <FolderKanban className="h-3 w-3 text-white" style={{ opacity: 0.9 }} />
                                 Project Manager
                               </div>
                             </SelectItem>
@@ -576,7 +576,7 @@ const TeamManagementClient = ({
       </Card>
 
       {/* Permissions Reference Card */}
-      <Card>
+      {/* <Card>
         <CardHeader>
           <CardTitle className="text-base font-semibold">Role Permissions</CardTitle>
         </CardHeader>
@@ -607,10 +607,10 @@ const TeamManagementClient = ({
             })}
           </div>
         </CardContent>
-      </Card>
+      </Card> */}
 
       {/* Department Roles Reference Card */}
-      <Card>
+      {/* <Card>
         <CardHeader>
           <CardTitle className="text-base font-semibold">Department Roles</CardTitle>
           <CardDescription>
@@ -644,7 +644,7 @@ const TeamManagementClient = ({
             })}
           </div>
         </CardContent>
-      </Card>
+      </Card> */}
     </div>
   )
 }

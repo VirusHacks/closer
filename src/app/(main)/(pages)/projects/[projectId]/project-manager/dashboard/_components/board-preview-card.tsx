@@ -15,10 +15,10 @@ type Props = {
 }
 
 const STATUS_CONFIG: Record<IssueStatus, { label: string; color: string; bgColor: string }> = {
-  TODO: { label: 'To Do', color: 'text-gray-400', bgColor: 'bg-muted' },
-  IN_PROGRESS: { label: 'In Progress', color: 'text-blue-500', bgColor: 'bg-blue-500/10' },
-  IN_REVIEW: { label: 'Review', color: 'text-yellow-500', bgColor: 'bg-yellow-500/10' },
-  DONE: { label: 'Done', color: 'text-green-500', bgColor: 'bg-green-500/10' },
+  TODO: { label: 'To Do', color: 'text-white opacity-40', bgColor: 'bg-white/5' },
+  IN_PROGRESS: { label: 'In Progress', color: 'text-white opacity-80', bgColor: 'bg-white/15' },
+  IN_REVIEW: { label: 'Review', color: 'text-white opacity-60', bgColor: 'bg-white/10' },
+  DONE: { label: 'Done', color: 'text-white opacity-100 font-bold', bgColor: 'bg-white/20' },
 }
 
 const BoardPreviewCard = ({ projectId, snapshot }: Props) => {
@@ -68,10 +68,10 @@ const BoardPreviewCard = ({ projectId, snapshot }: Props) => {
               if (percentage === 0) return null
               
               const colors: Record<IssueStatus, string> = {
-                TODO: 'bg-gray-400',
-                IN_PROGRESS: 'bg-blue-500',
-                IN_REVIEW: 'bg-yellow-500',
-                DONE: 'bg-green-500',
+                TODO: 'bg-white opacity-40',
+                IN_PROGRESS: 'bg-white opacity-80',
+                IN_REVIEW: 'bg-white opacity-60',
+                DONE: 'bg-white opacity-100',
               }
               
               return (

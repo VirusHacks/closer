@@ -33,17 +33,17 @@ type Props = {
 }
 
 const STATUS_CONFIG: Record<IssueStatus, { label: string; color: string; bgColor: string }> = {
-  TODO: { label: 'To Do', color: 'text-gray-500', bgColor: 'bg-gray-500' },
-  IN_PROGRESS: { label: 'In Progress', color: 'text-blue-500', bgColor: 'bg-blue-500' },
-  IN_REVIEW: { label: 'In Review', color: 'text-yellow-500', bgColor: 'bg-yellow-500' },
-  DONE: { label: 'Done', color: 'text-green-500', bgColor: 'bg-green-500' },
+  TODO: { label: 'To Do', color: 'text-white opacity-40', bgColor: 'bg-white opacity-40' },
+  IN_PROGRESS: { label: 'In Progress', color: 'text-white opacity-80', bgColor: 'bg-white opacity-80' },
+  IN_REVIEW: { label: 'In Review', color: 'text-white opacity-60', bgColor: 'bg-white opacity-60' },
+  DONE: { label: 'Done', color: 'text-white opacity-100 font-bold', bgColor: 'bg-white opacity-100' },
 }
 
 const PRIORITY_CONFIG: Record<IssuePriority, { label: string; icon: React.ElementType; color: string }> = {
-  CRITICAL: { label: 'Critical', icon: AlertCircle, color: 'text-red-500' },
-  HIGH: { label: 'High', icon: ArrowUp, color: 'text-orange-500' },
-  MEDIUM: { label: 'Medium', icon: Minus, color: 'text-yellow-500' },
-  LOW: { label: 'Low', icon: ArrowDown, color: 'text-gray-500' },
+  CRITICAL: { label: 'Critical', icon: AlertCircle, color: 'text-white font-bold opacity-100' },
+  HIGH: { label: 'High', icon: ArrowUp, color: 'text-white font-semibold opacity-80' },
+  MEDIUM: { label: 'Medium', icon: Minus, color: 'text-white font-normal opacity-60' },
+  LOW: { label: 'Low', icon: ArrowDown, color: 'text-white font-light opacity-40' },
 }
 
 const IssueStatsCard = ({ projectId, stats }: Props) => {
@@ -74,7 +74,7 @@ const IssueStatsCard = ({ projectId, stats }: Props) => {
           </div>
           <div className="text-right space-y-1">
             <p className="text-sm text-muted-foreground">Completed</p>
-            <p className="text-2xl font-bold text-green-500">{completionRate}%</p>
+            <p className="text-2xl font-bold text-white opacity-100">{completionRate}%</p>
           </div>
         </div>
 

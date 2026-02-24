@@ -41,6 +41,8 @@ import {
   Globe,
   Lock,
   AlertCircle,
+  ChevronRight,
+  ChevronLeft,
 } from 'lucide-react'
 import { toast } from 'sonner'
 import { createProject, updateProject } from '@/app/(main)/(pages)/projects/_actions/project-actions'
@@ -65,6 +67,8 @@ type FormValues = z.infer<typeof ProjectFormSchema>
 const ProjectForm = ({ subTitle, title, defaultValues, mode = 'create', isGitHubConnected = false }: Props) => {
   const { setClose } = useModal()
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [currentStep, setCurrentStep] = useState(1)
+  const totalSteps = mode === 'create' ? 4 : 1
 
   const form = useForm<FormValues>({
     mode: 'onChange',
@@ -114,6 +118,41 @@ const ProjectForm = ({ subTitle, title, defaultValues, mode = 'create', isGitHub
     }
   }, [githubOption, projectName, form])
 
+  const validateCurrentStep = async (): Promise<boolean> => {
+    let fieldsToValidate: (keyof FormValues)[] = []
+
+    switch (currentStep) {
+      case 1:
+        fieldsToValidate = ['name', 'key', 'description']
+        break
+      case 2:
+        fieldsToValidate = ['startDate', 'endDate', 'teamSize']
+        break
+      case 3:
+        fieldsToValidate = ['techStack', 'vision', 'aiInstructions']
+        break
+      case 4:
+        fieldsToValidate = ['githubOption', 'githubRepoName', 'githubRepoVisibility', 'githubRepoUrl']
+        break
+    }
+
+    const isValid = await form.trigger(fieldsToValidate)
+    return isValid
+  }
+
+  const handleNext = async () => {
+    const isValid = await validateCurrentStep()
+    if (isValid && currentStep < totalSteps) {
+      setCurrentStep(currentStep + 1)
+    }
+  }
+
+  const handleBack = () => {
+    if (currentStep > 1) {
+      setCurrentStep(currentStep - 1)
+    }
+  }
+
   const handleSubmit = async (values: FormValues) => {
     if (isSubmitting) return
     setIsSubmitting(true)
@@ -143,6 +182,14 @@ const ProjectForm = ({ subTitle, title, defaultValues, mode = 'create', isGitHub
     }
   }
 
+  // Step configuration
+  const steps = [
+    { number: 1, title: 'Basic Information', icon: FolderGit2 },
+    { number: 2, title: 'Timeline & Team', icon: Calendar },
+    { number: 3, title: 'Technical Context', icon: Code2 },
+    { number: 4, title: 'GitHub Integration', icon: GitBranch },
+  ]
+
   return (
     <Card className="w-full max-w-[900px] border-none">
       {title && subTitle && (
@@ -152,19 +199,87 @@ const ProjectForm = ({ subTitle, title, defaultValues, mode = 'create', isGitHub
         </CardHeader>
       )}
       <CardContent>
+        {/* Progress Indicator */}
+        {mode === 'create' && (
+          <div className="mb-6">
+            <div className="flex items-center justify-between mb-4">
+              <div className="text-sm font-medium text-foreground">
+                Step {currentStep} of {totalSteps}
+              </div>
+              <div className="text-sm text-muted-foreground">
+                {steps[currentStep - 1]?.title}
+              </div>
+            </div>
+            
+            {/* Progress Bar - Following UI Style Guide */}
+            <div className="relative">
+              <div className="h-2 overflow-hidden rounded-full bg-[#111111]">
+                <div
+                  style={{ width: `${(currentStep / totalSteps) * 100}%` }}
+                  className="h-full bg-primary transition-all duration-300"
+                />
+              </div>
+            </div>
+
+            {/* Step Indicators */}
+            <div className="flex justify-between mt-6">
+              {steps.map((step) => {
+                const StepIcon = step.icon
+                const isCompleted = currentStep > step.number
+                const isCurrent = currentStep === step.number
+                
+                return (
+                  <div
+                    key={step.number}
+                    className="flex flex-col items-center gap-2 flex-1"
+                  >
+                    <div
+                      className={cn(
+                        'flex h-10 w-10 items-center justify-center rounded-full border-2 transition-all',
+                        isCompleted && 'border-primary bg-primary',
+                        isCurrent && 'border-primary bg-primary/10',
+                        !isCompleted && !isCurrent && 'border-[#222222] bg-[#111111]'
+                      )}
+                    >
+                      <StepIcon
+                        className={cn(
+                          'h-5 w-5',
+                          isCompleted && 'text-primary-foreground',
+                          isCurrent && 'text-primary',
+                          !isCompleted && !isCurrent && 'text-gray-400'
+                        )}
+                      />
+                    </div>
+                    <div
+                      className={cn(
+                        'text-xs text-center hidden sm:block',
+                        isCurrent && 'font-medium text-foreground',
+                        !isCurrent && 'text-muted-foreground'
+                      )}
+                    >
+                      {step.title}
+                    </div>
+                  </div>
+                )
+              })}
+            </div>
+          </div>
+        )}
+
         <Form {...form}>
           <form
             onSubmit={form.handleSubmit(handleSubmit)}
             className="flex flex-col gap-6 text-left"
           >
-            {/* ===== Section A: Basic Info ===== */}
-            <div className="space-y-4">
-              <div className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
-                <FolderGit2 className="h-4 w-4" />
-                Project Details
-              </div>
+            {/* Step 1: Basic Information */}
+            {(mode === 'edit' || currentStep === 1) && (
+              <div className="space-y-4">
+                <div className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
+                  <FolderGit2 className="h-4 w-4" />
+                  {mode === 'create' ? 'Basic Information' : 'Project Details'}
+                </div>
 
-              <FormField
+                <FormField
                 disabled={isLoading}
                 control={form.control}
                 name="name"
@@ -228,9 +343,18 @@ const ProjectForm = ({ subTitle, title, defaultValues, mode = 'create', isGitHub
                   </FormItem>
                 )}
               />
+              </div>
+            )}
 
-              {/* Timeline */}
-              {mode === 'create' && (
+            {/* Step 2: Timeline & Team */}
+            {mode === 'create' && currentStep === 2 && (
+              <div className="space-y-4">
+                <div className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
+                  <Calendar className="h-4 w-4" />
+                  Timeline & Team
+                </div>
+
+                {/* Timeline */}
                 <div className="grid grid-cols-2 gap-4">
                   <FormField
                     disabled={isLoading}
@@ -267,10 +391,8 @@ const ProjectForm = ({ subTitle, title, defaultValues, mode = 'create', isGitHub
                     )}
                   />
                 </div>
-              )}
 
-              {/* Team Size */}
-              {mode === 'create' && (
+                {/* Team Size */}
                 <FormField
                   disabled={isLoading}
                   control={form.control}
@@ -294,13 +416,12 @@ const ProjectForm = ({ subTitle, title, defaultValues, mode = 'create', isGitHub
                     </FormItem>
                   )}
                 />
-              )}
-            </div>
+              </div>
+            )}
 
-            {/* ===== Section B: Technical Context ===== */}
-            {mode === 'create' && (
+            {/* Step 3: Technical Context */}
+            {mode === 'create' && currentStep === 3 && (
               <>
-                <Separator />
                 <div className="space-y-4">
                   <div className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
                     <Code2 className="h-4 w-4" />
@@ -320,12 +441,12 @@ const ProjectForm = ({ subTitle, title, defaultValues, mode = 'create', isGitHub
                         <FormControl>
                           <Textarea
                             {...field}
-                            placeholder={`e.g.\nNext.js 15\nTypeScript\nPrisma + PostgreSQL\nTailwind CSS`}
+                            placeholder={`List the technologies, frameworks, and tools used`}
                             rows={4}
                           />
                         </FormControl>
                         <FormDescription>
-                          List the technologies, frameworks, and tools used
+                          
                         </FormDescription>
                         <FormMessage />
                       </FormItem>
@@ -371,9 +492,6 @@ const ProjectForm = ({ subTitle, title, defaultValues, mode = 'create', isGitHub
                             rows={3}
                           />
                         </FormControl>
-                        <FormDescription>
-                          These instructions help the AI better understand your project context
-                        </FormDescription>
                         <FormMessage />
                       </FormItem>
                     )}
@@ -382,10 +500,9 @@ const ProjectForm = ({ subTitle, title, defaultValues, mode = 'create', isGitHub
               </>
             )}
 
-            {/* ===== Section C: GitHub Integration ===== */}
-            {mode === 'create' && (
+            {/* Step 4: GitHub Integration */}
+            {mode === 'create' && currentStep === 4 && (
               <>
-                <Separator />
                 <div className="space-y-4">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
@@ -540,24 +657,54 @@ const ProjectForm = ({ subTitle, title, defaultValues, mode = 'create', isGitHub
               </>
             )}
 
-            {/* ===== Submit ===== */}
-            <Button
-              className="mt-2"
-              disabled={isLoading}
-              type="submit"
-              size="lg"
-            >
-              {isLoading ? (
-                <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  {mode === 'edit' ? 'Updating...' : 'Creating Project...'}
-                </>
-              ) : mode === 'edit' ? (
-                'Update Project'
-              ) : (
-                'Create Project'
+            {/* Navigation Buttons - Following UI Style Guide */}
+            <div className="flex items-center justify-between gap-4 mt-4">
+              {mode === 'create' && currentStep > 1 && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={handleBack}
+                  disabled={isLoading}
+                  className="flex items-center gap-2"
+                >
+                  <ChevronLeft className="h-4 w-4" />
+                  Back
+                </Button>
               )}
-            </Button>
+
+              <div className="flex-1" />
+
+              {mode === 'create' && currentStep < totalSteps ? (
+                <Button
+                  type="button"
+                  onClick={handleNext}
+                  disabled={isLoading}
+                  className="flex items-center gap-2"
+                  size="lg"
+                >
+                  Next
+                  <ChevronRight className="h-4 w-4" />
+                </Button>
+              ) : (
+                <Button
+                  className={cn(mode === 'create' && currentStep === 1 && 'ml-auto')}
+                  disabled={isLoading}
+                  type="submit"
+                  size="lg"
+                >
+                  {isLoading ? (
+                    <>
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                      {mode === 'edit' ? 'Updating...' : 'Creating Project...'}
+                    </>
+                  ) : mode === 'edit' ? (
+                    'Update Project'
+                  ) : (
+                    'Create Project'
+                  )}
+                </Button>
+              )}
+            </div>
           </form>
         </Form>
       </CardContent>

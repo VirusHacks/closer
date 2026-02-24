@@ -35,12 +35,24 @@ import {
   RefreshCw,
   X,
   ArrowRight,
+  ChevronDown,
+  ChevronUp,
 } from 'lucide-react'
 import DevKanbanBoard from './dev-kanban-board'
 import TaskDetailPanel from './task-detail-panel'
 import GitHubCommitsList from './github-commits-list'
 import { getProjectGitHubIssues } from '@/app/(main)/(pages)/projects/_actions/project-github-actions'
 import { getRecentlyUpdatedIssues } from '../_actions/developer-actions'
+
+// New dashboard components
+import DeveloperVelocityCard from './developer-velocity-card'
+import CodeQualityMetricsCard from './code-quality-metrics-card'
+import FocusTimeCard from './focus-time-card'
+import BlockersWaitingCard from './blockers-waiting-card'
+import AttentionFeedCard from './attention-feed-card'
+import PRReviewHealthCard from './pr-review-health-card'
+import TestBuildStatusCard from './test-build-status-card'
+import DeploymentPipelineCard from './deployment-pipeline-card'
 
 // ==========================================
 // TYPES
@@ -131,6 +143,14 @@ type Props = {
   allProjectIssues: DevIssue[]
   stats: DevStats
   allowedTransitions: Record<string, string[]>
+  velocityData: any
+  codeQualityData: any
+  focusTimeData: any
+  blockersData: any
+  attentionData: any
+  prsData: any
+  buildsData: any
+  deploymentData: any
 }
 
 // ==========================================
@@ -167,26 +187,26 @@ const StatCard = ({
 // ==========================================
 
 const priorityConfig: Record<string, { icon: React.ElementType; color: string; label: string }> = {
-  CRITICAL: { icon: AlertTriangle, color: 'text-red-500', label: 'Critical' },
-  HIGH: { icon: ArrowUp, color: 'text-orange-500', label: 'High' },
-  MEDIUM: { icon: Minus, color: 'text-yellow-500', label: 'Medium' },
-  LOW: { icon: ArrowDown, color: 'text-gray-400', label: 'Low' },
+  CRITICAL: { icon: AlertTriangle, color: 'text-white', label: 'Critical' },
+  HIGH: { icon: ArrowUp, color: 'text-white/80', label: 'High' },
+  MEDIUM: { icon: Minus, color: 'text-white/60', label: 'Medium' },
+  LOW: { icon: ArrowDown, color: 'text-white/40', label: 'Low' },
 }
 
 const typeConfig: Record<string, { icon: React.ElementType; color: string; label: string }> = {
-  EPIC: { icon: Zap, color: 'text-purple-500', label: 'Epic' },
-  STORY: { icon: BookOpen, color: 'text-green-500', label: 'Story' },
-  TASK: { icon: CheckSquare, color: 'text-blue-500', label: 'Task' },
-  BUG: { icon: Bug, color: 'text-red-500', label: 'Bug' },
-  SUBTASK: { icon: Layers, color: 'text-gray-500', label: 'Subtask' },
-  GITHUB_ISSUE: { icon: CircleDot, color: 'text-green-500', label: 'GitHub Issue' },
+  EPIC: { icon: Zap, color: 'text-white', label: 'Epic' },
+  STORY: { icon: BookOpen, color: 'text-white/80', label: 'Story' },
+  TASK: { icon: CheckSquare, color: 'text-white/70', label: 'Task' },
+  BUG: { icon: Bug, color: 'text-white/60', label: 'Bug' },
+  SUBTASK: { icon: Layers, color: 'text-white/50', label: 'Subtask' },
+  GITHUB_ISSUE: { icon: CircleDot, color: 'text-white/70', label: 'GitHub Issue' },
 }
 
 const statusColors: Record<string, string> = {
-  TODO: 'bg-gray-500',
-  IN_PROGRESS: 'bg-blue-500',
-  IN_REVIEW: 'bg-yellow-500',
-  DONE: 'bg-green-500',
+  TODO: 'bg-white/20',
+  IN_PROGRESS: 'bg-white/40',
+  IN_REVIEW: 'bg-white/60',
+  DONE: 'bg-white',
 }
 
 const statusLabels: Record<string, string> = {
@@ -263,6 +283,14 @@ export default function DeveloperDashboardClient({
   allProjectIssues,
   stats,
   allowedTransitions,
+  velocityData,
+  codeQualityData,
+  focusTimeData,
+  blockersData,
+  attentionData,
+  prsData,
+  buildsData,
+  deploymentData,
 }: Props) {
   const router = useRouter()
   const [view, setView] = useState<'board' | 'list'>('board')
@@ -270,6 +298,7 @@ export default function DeveloperDashboardClient({
   const [filter, setFilter] = useState<'all' | 'active' | 'todo' | 'review'>('all')
   const [sourceFilter, setSourceFilter] = useState<'all' | 'mine' | 'project' | 'github'>('all')
   const [mainTab, setMainTab] = useState<'tasks' | 'commits'>('tasks')
+  const [showDashboard, setShowDashboard] = useState(true)
 
   // GitHub issues
   const [githubIssues, setGithubIssues] = useState<DevIssue[]>([])
@@ -419,34 +448,76 @@ export default function DeveloperDashboardClient({
     <div className="flex flex-1 overflow-hidden">
       {/* Main Area */}
       <div className={cn('flex-1 flex flex-col overflow-hidden', selectedIssue && 'mr-0')}>
+        {/* Dashboard Section - Collapsible */}
+        <div className="border-b bg-[#0A0A0A]">
+          <div className="px-6 py-4">
+            <button
+              onClick={() => setShowDashboard(!showDashboard)}
+              className="flex items-center gap-2 text-lg font-semibold hover:text-primary transition-colors"
+            >
+              {showDashboard ? <ChevronUp className="h-5 w-5" /> : <ChevronDown className="h-5 w-5" />}
+              Developer Dashboard
+            </button>
+          </div>
+          
+          {showDashboard && (
+            <div className="px-6 pb-6 space-y-6">
+              {/* Hero Section: Velocity */}
+              <DeveloperVelocityCard
+                data={velocityData}
+                projectKey={projectKey}
+              />
+
+              {/* Tier 2: Key Metrics (2 columns) */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <CodeQualityMetricsCard data={codeQualityData} />
+                <FocusTimeCard data={focusTimeData} />
+              </div>
+
+              {/* Tier 3: Attention Management (2 columns) */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <BlockersWaitingCard data={blockersData} projectKey={projectKey} />
+                <AttentionFeedCard data={attentionData} projectKey={projectKey} />
+              </div>
+
+              {/* Tier 4: Insights (3 columns) */}
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <PRReviewHealthCard data={prsData} />
+                <TestBuildStatusCard data={buildsData} />
+                <DeploymentPipelineCard data={deploymentData} />
+              </div>
+            </div>
+          )}
+        </div>
+
         {/* AI Auto-Update Notification Banner */}
         {showAutoUpdateBanner && autoUpdateNotifications.length > 0 && (
-          <div className="mx-6 mt-4 rounded-xl border border-blue-500/30 bg-blue-500/5 p-4 animate-in slide-in-from-top-2 duration-300">
+          <div className="mx-6 mt-4 rounded-xl border border-white/30 bg-white/10 p-4 animate-in slide-in-from-top-2 duration-300">
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-start gap-3">
-                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-500/10">
-                  <Bot className="h-4 w-4 text-blue-500" />
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/20 border border-white/30">
+                  <Bot className="h-4 w-4" />
                 </div>
                 <div className="space-y-1">
                   <p className="text-sm font-medium flex items-center gap-2">
                     AI Auto-Update
-                    <Badge variant="secondary" className="text-[10px] bg-blue-500/10 text-blue-400 border-blue-500/20">
+                    <Badge variant="secondary" className="text-[10px] bg-white/10 border-white/20">
                       from commit
                     </Badge>
                   </p>
                   <div className="space-y-1">
                     {autoUpdateNotifications.map((n) => (
                       <div key={n.id} className="flex items-center gap-2 text-xs text-muted-foreground">
-                        <span className="font-mono text-blue-400">{projectKey}-{n.number}</span>
+                        <span className="font-mono text-white/80">{projectKey}-{n.number}</span>
                         <span className="truncate max-w-[300px]">{n.title}</span>
                         <ArrowRight className="h-3 w-3 shrink-0 text-muted-foreground/50" />
                         <Badge
                           variant="outline"
                           className={cn(
                             'text-[10px] px-1.5 py-0',
-                            n.status === 'IN_REVIEW' && 'border-yellow-500/50 text-yellow-400',
-                            n.status === 'DONE' && 'border-green-500/50 text-green-400',
-                            n.status === 'IN_PROGRESS' && 'border-blue-500/50 text-blue-400'
+                            n.status === 'IN_REVIEW' && 'border-white/40 bg-white/15 font-semibold',
+                            n.status === 'DONE' && 'border-white/50 bg-white/20 font-bold',
+                            n.status === 'IN_PROGRESS' && 'border-white/30 bg-white/10 font-medium'
                           )}
                         >
                           {statusLabels[n.status] || n.status}
@@ -475,16 +546,16 @@ export default function DeveloperDashboardClient({
         {stats && (
           <div className="p-6 pb-0">
             <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-3">
-              <StatCard icon={Target} label="My Tasks" value={stats.total} color="bg-primary/10 text-primary" />
-              <StatCard icon={Clock} label="To Do" value={stats.todo} color="bg-gray-500/10 text-gray-500" />
-              <StatCard icon={Activity} label="In Progress" value={stats.inProgress} color="bg-blue-500/10 text-blue-500" />
-              <StatCard icon={Timer} label="In Review" value={stats.inReview} color="bg-yellow-500/10 text-yellow-500" />
-              <StatCard icon={CheckCircle2} label="Done" value={stats.done} color="bg-green-500/10 text-green-500" />
+              <StatCard icon={Target} label="My Tasks" value={stats.total} color="bg-white/10" />
+              <StatCard icon={Clock} label="To Do" value={stats.todo} color="bg-white/10" />
+              <StatCard icon={Activity} label="In Progress" value={stats.inProgress} color="bg-white/10" />
+              <StatCard icon={Timer} label="In Review" value={stats.inReview} color="bg-white/10" />
+              <StatCard icon={CheckCircle2} label="Done" value={stats.done} color="bg-white/10" />
               <StatCard
                 icon={TrendingUp}
                 label="Completion"
                 value={`${stats.completionRate}%`}
-                color="bg-emerald-500/10 text-emerald-500"
+                color="bg-white/10"
                 subtext={stats.activeSprint ? `Sprint: ${stats.activeSprint.name}` : undefined}
               />
             </div>

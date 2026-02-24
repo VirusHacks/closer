@@ -21,13 +21,13 @@ export default function AnalysisDashboard() {
 
   if (loading) {
     return (
-      <div className="w-full space-y-6">
+      <div className="w-full flex flex-col gap-6">
         {/* Summary Cards Skeleton */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
           {[1, 2, 3, 4].map((i) => (
-            <Card key={i} className="bg-[#0a0a0a] border border-gray-800">
+            <Card key={i} className="bg-card border">
               <CardContent className="p-6">
-                <div className="h-24 animate-pulse bg-gray-900 rounded" />
+                <div className="h-24 animate-pulse bg-white/5 rounded" />
               </CardContent>
             </Card>
           ))}
@@ -37,10 +37,10 @@ export default function AnalysisDashboard() {
         {[1, 2, 3, 4].map((row) => (
           <div key={row} className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {[1, 2].map((col) => (
-              <Card key={col} className="bg-[#0a0a0a] border border-gray-800">
+              <Card key={col} className="bg-card border">
                 <CardContent className="p-6">
                   <div className="h-[400px] flex items-center justify-center">
-                    <Loader2 className="h-8 w-8 animate-spin text-purple-400" />
+                    <Loader2 className="h-8 w-8 animate-spin text-white" />
                   </div>
                 </CardContent>
               </Card>
@@ -52,7 +52,7 @@ export default function AnalysisDashboard() {
   }
 
   return (
-    <div className="w-full space-y-6">
+    <div className="w-full flex flex-col gap-6">
       {/* Summary Cards Row */}
       <RevenueSummaryCards />
 
@@ -90,11 +90,9 @@ export default function AnalysisDashboard() {
       {/* AI Generated Charts */}
       {generatedCharts && generatedCharts.length > 0 && (
         <>
-          <div className="mt-8 pt-8 border-t border-border/50">
-            <h2 className="text-2xl font-bold mb-6 flex items-center gap-2">
-              <span className="bg-gradient-to-r from-primary to-primary/60 bg-clip-text text-transparent">
-                AI Generated Charts
-              </span>
+          <div className="mt-8 pt-8 border-t border-white/10">
+            <h2 className="text-2xl font-semibold mb-6 flex items-center gap-2">
+              <span className="text-white">AI Generated Charts</span>
             </h2>
           </div>
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">

@@ -96,29 +96,26 @@ function DashboardContentInner() {
   };
 
   return (
-    <div className="w-full min-h-screen bg-black space-y-8 pb-12">
-      {/* Minimal Header */}
-      <div className="relative">
-        <h1 className="text-3xl font-bold text-white mb-2">
-          Retail Sales Analytics & Forecasting
-        </h1>
-        <p className="text-gray-400 text-sm">
-          Comprehensive insights and AI-powered predictions for your business
-        </p>
-      </div>
+    <div className="flex flex-col">
+      {/* Sticky Header with Backdrop Blur */}
+      <h1 className="sticky top-0 z-[10] flex items-center justify-between border-b bg-background/50 p-6 text-4xl backdrop-blur-lg">
+        Retail Sales Analytics & Forecasting
+      </h1>
+      
+      <div className="flex flex-col gap-6 p-6">
 
-      {/* Upload Section */}
-      <Card className="bg-[#0a0a0a] border border-gray-800">
-        <CardHeader className="border-b border-gray-800">
-          <CardTitle className="text-lg font-semibold text-white flex items-center gap-2">
-            <Upload className="h-4 w-4 text-purple-400" />
-            Upload Sales Data
-          </CardTitle>
-          <CardDescription className="text-gray-400 text-sm">
-            Upload a CSV file with sales transactions to begin analysis and
-            forecasting
-          </CardDescription>
-        </CardHeader>
+        {/* Upload Section */}
+        <Card className="bg-card border">
+          <CardHeader className="border-b">
+            <CardTitle className="text-lg font-semibold flex items-center gap-2">
+              <Upload className="h-5 w-5" />
+              Upload Sales Data
+            </CardTitle>
+            <CardDescription className="text-sm">
+              Upload a CSV file with sales transactions to begin analysis and
+              forecasting
+            </CardDescription>
+          </CardHeader>
         <CardContent className="p-6">
           <div className="flex items-center gap-4 flex-wrap">
             <label htmlFor="csv-upload">
@@ -163,7 +160,7 @@ function DashboardContentInner() {
                   {uploadStats.returns > 0 && (
                     <span className="ml-2">
                       •{' '}
-                      <span className="text-orange-400">
+                      <span className="font-semibold text-white">
                         {uploadStats.returns}
                       </span>{' '}
                       returns
@@ -172,7 +169,7 @@ function DashboardContentInner() {
                   {uploadStats.creditNotes > 0 && (
                     <span className="ml-2">
                       •{' '}
-                      <span className="text-red-400">
+                      <span className="font-semibold text-white">
                         {uploadStats.creditNotes}
                       </span>{' '}
                       credit notes
@@ -183,30 +180,30 @@ function DashboardContentInner() {
             )}
           </div>
         </CardContent>
-      </Card>
+        </Card>
 
-      {hasData ? (
-        <Tabs defaultValue="analysis" className="w-full">
-          <div className="flex justify-center mb-8">
-            <TabsList className="grid w-full max-w-3xl grid-cols-3 h-12 bg-[#0a0a0a] border border-gray-800 rounded-lg p-1">
-              <TabsTrigger
-                value="analysis"
-                className="flex items-center justify-center gap-2 text-sm font-medium data-[state=active]:bg-purple-500/20 data-[state=active]:text-purple-400 data-[state=active]:border data-[state=active]:border-purple-500/30 text-gray-400 transition-all rounded-md"
-              >
-                <BarChart3 className="h-4 w-4" />
-                <span>Analysis</span>
-              </TabsTrigger>
-              <TabsTrigger
-                value="prediction"
-                className="flex items-center justify-center gap-2 text-sm font-medium data-[state=active]:bg-purple-500/20 data-[state=active]:text-purple-400 data-[state=active]:border data-[state=active]:border-purple-500/30 text-gray-400 transition-all rounded-md"
-              >
-                <TrendingUp className="h-4 w-4" />
-                <span>Prediction</span>
-              </TabsTrigger>
-              <TabsTrigger
-                value="generator"
-                className="flex items-center justify-center gap-2 text-sm font-medium data-[state=active]:bg-purple-500/20 data-[state=active]:text-purple-400 data-[state=active]:border data-[state=active]:border-purple-500/30 text-gray-400 transition-all rounded-md"
-              >
+        {hasData ? (
+          <Tabs defaultValue="analysis" className="w-full">
+            <div className="flex justify-center mb-6">
+              <TabsList className="grid w-full max-w-3xl grid-cols-3 h-12 bg-background border rounded-lg p-1">
+                <TabsTrigger
+                  value="analysis"
+                  className="flex items-center justify-center gap-2 text-sm font-medium data-[state=active]:bg-white/10 data-[state=active]:text-white data-[state=active]:border data-[state=active]:border-white/30 text-white/60 transition-all rounded-md"
+                >
+                  <BarChart3 className="h-4 w-4" />
+                  <span>Analysis</span>
+                </TabsTrigger>
+                <TabsTrigger
+                  value="prediction"
+                  className="flex items-center justify-center gap-2 text-sm font-medium data-[state=active]:bg-white/10 data-[state=active]:text-white data-[state=active]:border data-[state=active]:border-white/30 text-white/60 transition-all rounded-md"
+                >
+                  <TrendingUp className="h-4 w-4" />
+                  <span>Prediction</span>
+                </TabsTrigger>
+                <TabsTrigger
+                  value="generator"
+                  className="flex items-center justify-center gap-2 text-sm font-medium data-[state=active]:bg-white/10 data-[state=active]:text-white data-[state=active]:border data-[state=active]:border-white/30 text-white/60 transition-all rounded-md"
+                >
                 <Sparkles className="h-4 w-4" />
                 <span>AI Generator</span>
               </TabsTrigger>
@@ -229,15 +226,16 @@ function DashboardContentInner() {
           </TabsContent>
         </Tabs>
       ) : (
-        <Card className="bg-[#0a0a0a] border border-gray-800">
+        <Card className="bg-card border">
           <CardContent className="flex flex-col items-center justify-center py-12">
-            <FileText className="h-12 w-12 text-gray-600 mb-4" />
-            <p className="text-gray-400 text-center">
+            <FileText className="h-12 w-12 text-white/40 mb-4" />
+            <p className="text-white/60 text-center">
               No data available. Please upload a CSV file to view analytics.
             </p>
           </CardContent>
         </Card>
       )}
+      </div>
     </div>
   );
 }
