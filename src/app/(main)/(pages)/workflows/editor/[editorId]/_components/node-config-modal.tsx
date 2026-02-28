@@ -945,13 +945,13 @@ return result;`,
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="gemini-2.0-flash">
+                <SelectItem value="gemini-2.5-flash">
                   <div className="flex items-center gap-2">
                     <span className="font-medium">Gemini 2.0 Flash</span>
                     <Badge className="bg-green-500/20 text-green-400 text-[10px]">Latest</Badge>
                   </div>
                 </SelectItem>
-                <SelectItem value="gemini-2.0-flash-lite">
+                <SelectItem value="gemini-2.5-flash-lite">
                   <div className="flex items-center gap-2">
                     <span>Gemini 2.0 Flash Lite</span>
                     <Badge className="bg-blue-500/20 text-blue-400 text-[10px]">Fast</Badge>
@@ -978,8 +978,8 @@ return result;`,
               </SelectContent>
             </Select>
             <p className="mt-1 text-[10px] text-neutral-500">
-              {aiConfig.model === 'gemini-2.0-flash' && 'Most capable model with multimodal understanding'}
-              {aiConfig.model === 'gemini-2.0-flash-lite' && 'Optimized for speed and cost efficiency'}
+              {aiConfig.model === 'gemini-2.5-flash' && 'Most capable model with multimodal understanding'}
+              {aiConfig.model === 'gemini-2.5-flash-lite' && 'Optimized for speed and cost efficiency'}
               {aiConfig.model === 'gemini-2.5-flash' && 'Best for complex reasoning and long context'}
               {aiConfig.model === 'gemini-2.5-flash' && 'Great balance of speed and capability'}
               {aiConfig.model === 'gemini-2.5-flash-8b' && 'Lightweight and fast for simple tasks'}

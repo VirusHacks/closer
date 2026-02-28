@@ -12,7 +12,7 @@ const Navbar = async (props: Props) => {
 	return (
 		<header className="fixed top-0 right-0 left-0 z-[100] flex items-center justify-between border-neutral-900 border-b-[1px] bg-black/40 px-4 py-4 backdrop-blur-lg">
 			<aside className="flex items-center gap-[2px]">
-				<p className="font-bold text-3xl">FuZora</p>
+				<p className="font-bold text-3xl">Commando AI</p>
 			</aside>
 			<nav className="absolute top-[50%] left-[50%] hidden translate-x-[-50%] translate-y-[-50%] transform md:block">
 				<ul className="flex list-none items-center gap-4">

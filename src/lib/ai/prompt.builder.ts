@@ -161,18 +161,21 @@ ${JSON_INSTRUCTION}
 
 Response Schema:
 {
-  "suggestedAssigneeId": "string (the recommended team member's id)",
-  "suggestedAssigneeName": "string (the recommended team member's name)",
-  "confidence": "high | medium | low",
-  "reasoning": "string (brief explanation of why this person is the best fit)",
+  "suggestedAssigneeId": "team member id",
+  "suggestedAssigneeName": "team member name",
+  "confidence": 0.85 (number between 0 and 1, where 1.0 is highest confidence),
+  "reasoning": "brief explanation of best fit",
   "alternativeAssignees": [
     {
-      "id": "string",
-      "name": "string",
-      "reason": "string (why they could also work)"
+      "id": "member id",
+      "name": "member name",
+      "confidence": 0.65,
+      "reason": "why they could also work"
     }
   ]
-}`
+}
+
+IMPORTANT: confidence must be a decimal number (0.0 to 1.0), NOT a string`
 
   const teamMembersList = context.teamMembers.map((m) => {
     const recentWork = m.recentAssignments && m.recentAssignments.length > 0
@@ -455,39 +458,57 @@ Be professional, data-driven, and constructive.
 
 ${JSON_INSTRUCTION}
 
-Response Schema:
+IMPORTANT: Return ONLY valid JSON. Follow exact schema below:
+
 {
-  "summary": "string (2-3 sentence executive summary)",
-  "progressNarrative": "string (detailed progress description)",
-  "keyMetrics": {
-    "completionRate": "string (e.g., '65% complete')",
-    "velocity": "string (optional)",
-    "burndownTrend": "string (optional)"
-  },
+  "summary": "2-3 sentence executive summary",
+  "progressNarrative": "detailed progress description (optional)",
+  "keyMetrics": [
+    {
+      "name": "metric name",
+      "value": "metric value",
+      "change": "+10% vs last week (optional)",
+      "trend": "UP" or "DOWN" or "STABLE" (optional, UPPERCASE required)
+    }
+  ],
   "risks": [
     {
-      "title": "string",
-      "description": "string",
-      "severity": "high | medium | low",
-      "recommendation": "string (optional)"
+      "title": "risk title",
+      "description": "risk description",
+      "severity": "CRITICAL" or "HIGH" or "MEDIUM" or "LOW" (UPPERCASE required),
+      "mitigation": "suggested mitigation (optional)"
     }
   ],
   "blockers": [
     {
-      "title": "string",
-      "description": "string",
-      "affectedIssues": ["string"] (optional)
+      "issueKey": "issue identifier",
+      "title": "blocker title",
+      "reason": "why it's blocked",
+      "suggestedAction": "how to resolve (optional)"
     }
   ],
   "recommendations": [
     {
-      "title": "string",
-      "description": "string",
-      "priority": "high | medium | low"
+      "title": "recommendation title",
+      "description": "recommendation details",
+      "priority": "HIGH" or "MEDIUM" or "LOW" (UPPERCASE required),
+      "category": "category name (optional)",
+      "expectedImpact": "expected outcome (optional)"
     }
   ],
-  "weeklyHighlights": ["string"] (optional, 2-3 key highlights)
-}`
+  "weeklyHighlights": [
+    {
+      "type": "ACHIEVEMENT" or "MILESTONE" or "CONCERN" or "UPDATE" (UPPERCASE required),
+      "description": "highlight description"
+    }
+  ]
+}
+
+Rules:
+- severity/priority/type: MUST be UPPERCASE
+- All optional fields can be omitted
+- Provide 0-3 items for each array
+- Keep descriptions concise (under 200 chars)`
 
   const statusBreakdown = Object.entries(context.stats.byStatus)
     .map(([status, count]) => `${status}: ${count}`)

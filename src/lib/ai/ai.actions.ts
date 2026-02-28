@@ -158,7 +158,8 @@ export async function generateTasksWithAI(
     const result = await geminiClient.generateJSON(
       system,
       user,
-      (data) => AITaskGenerationResponseSchema.parse(data)
+      (data) => AITaskGenerationResponseSchema.parse(data),
+      { temperature: 0.5, maxTokens: 4000 }
     )
 
     console.log('[AI_GENERATE_TASKS]', {
@@ -318,7 +319,8 @@ export async function suggestTaskAssignee(
     const result = await geminiClient.generateJSON(
       system,
       user,
-      (data) => AIAssigneeSuggestionSchema.parse(data)
+      (data) => AIAssigneeSuggestionSchema.parse(data),
+      { temperature: 0.3, maxTokens: 1500 }
     )
 
     console.log('[AI_SUGGEST_ASSIGNEE]', {
@@ -468,7 +470,8 @@ export async function planSprintWithAI(
     const result = await geminiClient.generateJSON(
       system,
       user,
-      (data) => AISprintPlanSchema.parse(data)
+      (data) => AISprintPlanSchema.parse(data),
+      { temperature: 0.4, maxTokens: 3000 }
     )
 
     console.log('[AI_PLAN_SPRINT]', {
@@ -581,7 +584,8 @@ export async function suggestTimelineWithAI(
     const result = await geminiClient.generateJSON(
       system,
       user,
-      (data) => AITimelineResponseSchema.parse(data)
+      (data) => AITimelineResponseSchema.parse(data),
+      { temperature: 0.3, maxTokens: 2500 }
     )
 
     console.log('[AI_SUGGEST_TIMELINE]', {
@@ -602,6 +606,67 @@ export async function suggestTimelineWithAI(
     
     return { data: null, error: 'Failed to suggest timeline' }
   }
+}
+
+// ============================================
+// Helper: Normalize Project Summary Data
+// ============================================
+
+/**
+ * Normalizes AI-generated project summary data to match schema requirements
+ * Handles case sensitivity and data structure mismatches
+ */
+function normalizeProjectSummary(data: any): any {
+  if (!data || typeof data !== 'object') return data
+
+  const normalized: any = { ...data }
+
+  // Normalize risks
+  if (Array.isArray(normalized.risks)) {
+    normalized.risks = normalized.risks.map((risk: any) => ({
+      ...risk,
+      severity: risk.severity?.toUpperCase() || 'MEDIUM',
+    }))
+  }
+
+  // Normalize recommendations
+  if (Array.isArray(normalized.recommendations)) {
+    normalized.recommendations = normalized.recommendations.map((rec: any) => ({
+      ...rec,
+      priority: rec.priority?.toUpperCase() || 'MEDIUM',
+    }))
+  }
+
+  // Normalize keyMetrics
+  if (Array.isArray(normalized.keyMetrics)) {
+    normalized.keyMetrics = normalized.keyMetrics.map((metric: any) => ({
+      ...metric,
+      trend: metric.trend?.toUpperCase() || undefined,
+    }))
+  }
+
+  // Normalize weeklyHighlights (handle both string array and object array)
+  if (Array.isArray(normalized.weeklyHighlights)) {
+    normalized.weeklyHighlights = normalized.weeklyHighlights.map((highlight: any) => {
+      // If it's already an object with type and description, just normalize type
+      if (typeof highlight === 'object' && highlight.type && highlight.description) {
+        return {
+          ...highlight,
+          type: highlight.type.toUpperCase(),
+        }
+      }
+      // If it's a string, convert to object format
+      if (typeof highlight === 'string') {
+        return {
+          type: 'UPDATE',
+          description: highlight,
+        }
+      }
+      return highlight
+    })
+  }
+
+  return normalized
 }
 
 // ============================================
@@ -734,7 +799,12 @@ export async function generateProjectSummary(
     const result = await geminiClient.generateJSON(
       system,
       user,
-      (data) => AIProjectSummarySchema.parse(data)
+      (data) => {
+        // Preprocess data to normalize enum values before validation
+        const normalized = normalizeProjectSummary(data)
+        return AIProjectSummarySchema.parse(normalized)
+      },
+      { temperature: 0.3, maxTokens: 3000 }
     )
 
     console.log('[AI_PROJECT_SUMMARY]', {

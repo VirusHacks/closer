@@ -162,17 +162,37 @@ class GeminiClient {
   }> {
     const maxRetries = options?.retries ?? 2
     let lastError: Error | null = null
+    let currentMaxTokens = options?.maxTokens
 
     for (let attempt = 0; attempt <= maxRetries; attempt++) {
       try {
+        // Increase token limit on retry if previous attempt was truncated
+        const adjustedOptions = {
+          ...options,
+          maxTokens: currentMaxTokens,
+        }
+        
         const result = await this.generate(
           systemPrompt,
           userPrompt,
-          options
+          adjustedOptions
         )
 
         // Extract JSON from the response
         const jsonText = this.extractJSON(result.text)
+        
+        // Validate JSON is complete (check for balanced braces/brackets)
+        if (!this.isCompleteJSON(jsonText)) {
+          console.error('[GEMINI] Incomplete JSON detected')
+          console.error('[GEMINI] Raw response:', result.text)
+          console.error('[GEMINI] Extracted JSON:', jsonText)
+          
+          throw new AIError(
+            'AI response was truncated. Try reducing prompt complexity or increasing maxTokens.',
+            'INVALID_RESPONSE',
+            { rawText: result.text, extractedJSON: jsonText, reason: 'incomplete' }
+          )
+        }
         
         // Parse the JSON
         let parsed: unknown
@@ -213,14 +233,32 @@ class GeminiClient {
       } catch (error) {
         lastError = error instanceof Error ? error : new Error(String(error))
         
+        // Check if error is due to truncation
+        const isTruncationError = error instanceof AIError && 
+          error.code === 'INVALID_RESPONSE' &&
+          (error.details as { reason?: string })?.reason === 'incomplete'
+        
         // Don't retry for certain errors
         if (error instanceof AIError) {
-          if (['UNAUTHORIZED', 'RATE_LIMIT', 'CONTEXT_TOO_LONG'].includes(error.code)) {
+          if (['UNAUTHORIZED', 'RATE_LIMIT'].includes(error.code)) {
             throw error
+          }
+          
+          // For truncation or context errors, increase token limit on retry
+          if (isTruncationError || error.code === 'CONTEXT_TOO_LONG') {
+            if (attempt < maxRetries) {
+              if (isTruncationError && currentMaxTokens) {
+                // Increase max tokens by 50% for next attempt
+                currentMaxTokens = Math.floor(currentMaxTokens * 1.5)
+                console.log(`[GEMINI] Retrying with increased token limit: ${currentMaxTokens}`)
+              }
+            } else {
+              throw error // Out of retries
+            }
           }
         }
 
-        // Wait before retrying
+        // Wait before retrying (exponential backoff)
         if (attempt < maxRetries) {
           await new Promise((resolve) => setTimeout(resolve, 1000 * (attempt + 1)))
         }
@@ -228,6 +266,61 @@ class GeminiClient {
     }
 
     throw lastError || new AIError('Failed after all retries', 'UNKNOWN')
+  }
+
+  /**
+   * Check if JSON string is complete (balanced braces and not truncated)
+   */
+  private isCompleteJSON(text: string): boolean {
+    text = text.trim()
+    
+    // Must start with { or [
+    if (!text.startsWith('{') && !text.startsWith('[')) {
+      return false
+    }
+    
+    // Must end with } or ]
+    if (!text.endsWith('}') && !text.endsWith(']')) {
+      return false
+    }
+    
+    // Check for balanced braces and brackets
+    let braceCount = 0
+    let bracketCount = 0
+    let inString = false
+    let escapeNext = false
+    
+    for (let i = 0; i < text.length; i++) {
+      const char = text[i]
+      
+      // Handle escape sequences
+      if (escapeNext) {
+        escapeNext = false
+        continue
+      }
+      
+      if (char === '\\') {
+        escapeNext = true
+        continue
+      }
+      
+      // Track string boundaries
+      if (char === '"') {
+        inString = !inString
+        continue
+      }
+      
+      // Only count braces/brackets outside of strings
+      if (!inString) {
+        if (char === '{') braceCount++
+        else if (char === '}') braceCount--
+        else if (char === '[') bracketCount++
+        else if (char === ']') bracketCount--
+      }
+    }
+    
+    // Both counts should be zero for balanced JSON
+    return braceCount === 0 && bracketCount === 0
   }
 
   /**

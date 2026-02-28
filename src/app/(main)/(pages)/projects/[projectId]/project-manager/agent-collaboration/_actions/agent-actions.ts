@@ -793,15 +793,15 @@ export async function getCostAndHealthData(projectId: string): Promise<{
 
 // Zod schema for cost optimization response validation
 const CostOptimizationSchema = z.object({
-  analysis: z.string().min(10, 'Analysis must be at least 10 characters'),
+  analysis: z.string().min(10).max(250, 'Keep analysis concise'),
   suggestions: z.array(
     z.object({
-      title: z.string(),
+      title: z.string().max(60, 'Title too long'),
       impact: z.enum(['High', 'Medium', 'Low']),
       effort: z.enum(['Low', 'Medium', 'High']),
       saving: z.string(),
     })
-  ).min(1, 'Must provide at least one suggestion')
+  ).min(2).max(4, 'Provide 2-4 suggestions')
 })
 
 type CostOptimizationResponse = z.infer<typeof CostOptimizationSchema>
@@ -814,52 +814,39 @@ export async function runCostOptimizationAnalysis(projectId: string): Promise<{
   const { userId } = await auth()
   if (!userId) throw new Error('Unauthorized')
 
+  let cost: any
+  let health: any
+
   try {
-    const { cost, health } = await getCostAndHealthData(projectId)
+    const data = await getCostAndHealthData(projectId)
+    cost = data.cost
+    health = data.health
 
-    const prompt = `You are a cost optimization AI agent for a software project.
+    const prompt = `Analyze project costs and provide optimization suggestions.
 
-## Current Sprint Cost Data:
-- Total team cost/sprint: $${cost.totalTeamCostPerSprint}
-- Spent so far: $${cost.spentSoFar}
-- Projected total: $${cost.projectedTotal}
-- Burn rate: $${cost.burnRate}/day
-- Cost efficiency: ${cost.costEfficiency} tasks per $1000
+Data:
+- Budget: $${cost.totalTeamCostPerSprint} | Spent: $${cost.spentSoFar} | Projected: $${cost.projectedTotal}
+- Burn rate: $${cost.burnRate}/day | Efficiency: ${cost.costEfficiency} tasks/$1000
+- Health: ${health.overallScore}/100
 
-## Team Costs:
-${cost.memberCosts.map((m) => `- ${m.userName}: $${m.hourlyRate}/hr, ${m.allocatedHours}h allocated, ${m.tasksCompleted} completed, $${m.cost} total`).join('\n')}
+Team:
+${cost.memberCosts.slice(0, 5).map((m: CostEstimationData['memberCosts'][0]) => `${m.userName}: $${m.hourlyRate}/h, ${m.tasksCompleted} done`).join(', ')}
 
-## Existing Savings Opportunities:
-${cost.costSavingOpportunities.map((o) => `- [${o.type}] ${o.title}: ~$${o.potentialSaving} saving`).join('\n') || 'None identified'}
-
-## Sprint Health Score: ${health.overallScore}/100
-${health.dimensions.map((d) => `- ${d.name}: ${d.score}/100 (${d.status})`).join('\n')}
-
-Analyze this data and provide:
-1. A brief 2-3 sentence analysis of the cost situation
-2. 3-5 specific actionable suggestions to optimize costs
-
-IMPORTANT: Return ONLY valid JSON with this exact structure, no markdown formatting:
+Return JSON:
 {
-  "analysis": "brief analysis text",
+  "analysis": "2 sentence summary",
   "suggestions": [
-    { "title": "short title", "impact": "High", "effort": "Low", "saving": "$500" }
+    {"title": "action", "impact": "High", "effort": "Low", "saving": "$500"}
   ]
 }
 
-Rules:
-- analysis: must be a string
-- suggestions: must be an array with at least 1 item
-- impact: must be exactly "High", "Medium", or "Low"
-- effort: must be exactly "Low", "Medium", or "High"
-- saving: must be a string like "$500"
-- Return raw JSON only, no code blocks or markdown`
+Rules: analysis max 200 chars, 2-4 suggestions, impact in [High,Medium,Low], effort in [Low,Medium,High]`
 
     const result = await geminiClient.generateJSON<CostOptimizationResponse>(
-      'You are a project cost optimization analyst. You must return ONLY valid JSON with no markdown formatting or code blocks. Follow the exact schema provided in the prompt.',
+      'You are a cost analyst. Return ONLY valid, complete JSON. Keep responses concise.',
       prompt,
       (data: unknown) => CostOptimizationSchema.parse(data),
-      { temperature: 0.2, maxTokens: 1500, retries: 3 }
+      { temperature: 0.3, maxTokens: 2500, retries: 3 }
     )
 
     return { 
@@ -873,14 +860,39 @@ Rules:
     if (error.details?.rawText) {
       console.error('[COST_OPTIMIZATION] Raw AI response:', error.details.rawText)
     }
+    if (error.details?.extractedJSON) {
+      console.error('[COST_OPTIMIZATION] Extracted JSON:', error.details.extractedJSON)
+    }
     if (error.details?.parsed) {
       console.error('[COST_OPTIMIZATION] Parsed but invalid data:', error.details.parsed)
     }
     
+    // Return fallback response based on available data
+    let fallbackAnalysis = 'Unable to generate cost analysis. Please try again.'
+    
+    if (cost && health) {
+      fallbackAnalysis = cost.projectedTotal > cost.totalTeamCostPerSprint * 1.2
+        ? `Project is ${Math.round((cost.projectedTotal / cost.totalTeamCostPerSprint - 1) * 100)}% over budget. Consider optimizing team allocation and reducing sprint scope.`
+        : `Project is on track. Health score: ${health.overallScore}/100. Continue monitoring velocity and team utilization.`
+    }
+    
     return {
-      analysis: 'Unable to run AI cost analysis at this time. Please try again.',
-      suggestions: [],
-      error: error.message || 'Unknown error',
+      analysis: fallbackAnalysis,
+      suggestions: [
+        {
+          title: 'Review team utilization',
+          impact: 'Medium',
+          effort: 'Low',
+          saving: '$500',
+        },
+        {
+          title: 'Optimize sprint planning',
+          impact: 'High',
+          effort: 'Medium',
+          saving: '$1000',
+        },
+      ],
+      error: error.message || 'AI service temporarily unavailable. Showing basic analysis.',
     }
   }
 }

@@ -1035,7 +1035,7 @@ export async function executeNode(
           systemPrompt, 
           context.credentials.openaiApiKey,
           {
-            model: aiConfig.model || 'gemini-2.0-flash',
+            model: aiConfig.model || 'gemini-2.5-flash',
             temperature: aiConfig.temperature ?? 0.7,
             maxTokens: aiConfig.maxTokens ?? 2048,
             outputFormat: aiConfig.outputFormat || 'text'
@@ -1247,7 +1247,7 @@ async function callAI(
   config: AIConfigOptions = {}
 ): Promise<string> {
   const { 
-    model = 'gemini-2.0-flash', 
+    model = 'gemini-2.5-flash', 
     temperature = 0.7, 
     maxTokens = 2048,
     outputFormat = 'text'
@@ -1266,7 +1266,7 @@ async function callAI(
   // Try Gemini first (preferred)
   if (process.env.GEMINI_API_KEY) {
     try {
-      const geminiModel = model.startsWith('gemini') ? model : 'gemini-2.0-flash'
+      const geminiModel = model.startsWith('gemini') ? model : 'gemini-2.5-flash'
       const response = await fetch(
         `https://generativelanguage.googleapis.com/v1beta/models/${geminiModel}:generateContent?key=${process.env.GEMINI_API_KEY}`,
         {

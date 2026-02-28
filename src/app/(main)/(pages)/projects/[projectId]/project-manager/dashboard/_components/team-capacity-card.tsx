@@ -36,27 +36,27 @@ const TeamCapacityCard = ({ projectId, members, totalCapacity }: Props) => {
   const availableMembers = members.filter(m => m.availability === 'available' && m.capacity < 80)
 
   const getCapacityColor = (capacity: number) => {
-    if (capacity > 100) return 'text-white font-bold border-2'
-    if (capacity > 80) return 'text-white font-semibold opacity-80'
-    if (capacity > 50) return 'text-white font-normal opacity-60'
-    return 'text-white font-light opacity-40'
+    if (capacity > 100) return 'text-red-500 font-bold'
+    if (capacity > 80) return 'text-yellow-500 font-semibold'
+    if (capacity > 50) return 'text-green-500 font-medium'
+    return 'text-blue-500 font-normal'
   }
 
   const getCapacityBgColor = (capacity: number) => {
-    if (capacity > 100) return 'bg-white opacity-100'
-    if (capacity > 80) return 'bg-white opacity-80'
-    if (capacity > 50) return 'bg-white opacity-60'
-    return 'bg-white opacity-40'
+    if (capacity > 100) return 'bg-red-500'
+    if (capacity > 80) return 'bg-yellow-500'
+    if (capacity > 50) return 'bg-green-500'
+    return 'bg-blue-500'
   }
 
   const getAvailabilityBadge = (availability: string) => {
     switch (availability) {
       case 'available':
-        return <Badge variant="outline" className="h-5 border-white/30 bg-white/10 text-white text-[10px]">✅ Available</Badge>
+        return <Badge variant="outline" className="h-5 border-green-500/30 bg-green-500/10 text-green-500 text-[10px]">Available</Badge>
       case 'limited':
-        return <Badge variant="outline" className="h-5 border-white/20 bg-white/5 text-white font-semibold text-[10px]">⚠ Limited</Badge>
+        return <Badge variant="outline" className="h-5 border-yellow-500/30 bg-yellow-500/10 text-yellow-500 text-[10px]">Limited</Badge>
       case 'unavailable':
-        return <Badge variant="outline" className="h-5 border-white/30 bg-white/10 text-white font-bold border-2 text-[10px]">Unavailable</Badge>
+        return <Badge variant="outline" className="h-5 border-red-500/30 bg-red-500/10 text-red-500 text-[10px]">Unavailable</Badge>
       default:
         return null
     }
@@ -80,11 +80,11 @@ const TeamCapacityCard = ({ projectId, members, totalCapacity }: Props) => {
         <div className="space-y-2">
           <div className="flex items-center justify-between text-sm">
             <span className="text-muted-foreground">Team Utilization</span>
-            <span className={cn('font-medium', getCapacityColor(totalCapacity))}>
+            <span className={cn('font-semibold', getCapacityColor(totalCapacity))}>
               {totalCapacity > 100 ? 'Overloaded' : totalCapacity > 80 ? 'High' : totalCapacity > 50 ? 'Optimal' : 'Available'}
             </span>
           </div>
-          <div className="relative h-2 w-full overflow-hidden rounded-full bg-[#111111]">
+          <div className="relative h-3 w-full overflow-hidden rounded-full bg-muted/20">
             <div
               className={cn('h-full transition-all duration-300', getCapacityBgColor(totalCapacity))}
               style={{ width: `${Math.min(totalCapacity, 100)}%` }}
@@ -94,11 +94,11 @@ const TeamCapacityCard = ({ projectId, members, totalCapacity }: Props) => {
 
         {/* Alerts */}
         {overloadedMembers.length > 0 && (
-          <div className="flex items-start gap-2 rounded-lg border border-white/30 bg-white/10 p-4">
-            <AlertCircle className="mt-0.5 h-4 w-4 flex-shrink-0 text-white opacity-80" />
+          <div className="flex items-start gap-2 rounded-lg border border-red-500/30 bg-red-500/10 p-4">
+            <AlertCircle className="mt-0.5 h-4 w-4 flex-shrink-0 text-red-500" />
             <div className="flex-1">
-              <p className="text-sm font-semibold text-white">
-                ⚠ {overloadedMembers.length} team member{overloadedMembers.length > 1 ? 's' : ''} overloaded
+              <p className="text-sm font-semibold text-red-500">
+                {overloadedMembers.length} team member{overloadedMembers.length > 1 ? 's' : ''} overloaded
               </p>
               <p className="text-xs text-muted-foreground">
                 Consider redistributing work or adjusting sprint scope
@@ -162,7 +162,7 @@ const TeamCapacityCard = ({ projectId, members, totalCapacity }: Props) => {
                     <span className={cn('text-sm font-semibold', getCapacityColor(member.capacity))}>
                       {member.capacity}%
                     </span>
-                    <div className="h-1 w-16 overflow-hidden rounded-full bg-[#0A0A0A]">
+                    <div className="h-1.5 w-16 overflow-hidden rounded-full bg-muted/20">
                       <div
                         className={cn('h-full transition-all duration-300', getCapacityBgColor(member.capacity))}
                         style={{ width: `${Math.min(member.capacity, 100)}%` }}
@@ -185,19 +185,19 @@ const TeamCapacityCard = ({ projectId, members, totalCapacity }: Props) => {
         {/* Summary Stats */}
         <div className="grid grid-cols-2 gap-4">
           <div className="flex flex-col gap-1 rounded-lg border border-[#222222] bg-[#111111] p-4">
-            <div className="flex items-center gap-1 text-xs text-gray-400">
-              <TrendingUp className="h-3.5 w-3.5 text-white opacity-80" />
+            <div className="flex items-center gap-1 text-xs text-muted-foreground">
+              <TrendingUp className="h-3.5 w-3.5 text-green-500" />
               Available
             </div>
             <span className="text-lg font-semibold">{availableMembers.length}</span>
             <span className="text-xs text-muted-foreground">members</span>
           </div>
           <div className="flex flex-col gap-1 rounded-lg border border-[#222222] bg-[#111111] p-4">
-            <div className="flex items-center gap-1 text-xs text-gray-400">
-              <AlertCircle className="h-3.5 w-3.5 text-white opacity-100" />
+            <div className="flex items-center gap-1 text-xs text-muted-foreground">
+              <AlertCircle className="h-3.5 w-3.5 text-red-500" />
               Overloaded
             </div>
-            <span className="text-lg font-semibold">{overloadedMembers.length}</span>
+            <span className="text-lg font-semibold text-red-500">{overloadedMembers.length}</span>
             <span className="text-xs text-muted-foreground">members</span>
           </div>
         </div>
