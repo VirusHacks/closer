@@ -8,8 +8,7 @@
 // - Parsing structured actions
 // - Persisting state updates
 
-import { generateText } from 'ai'
-import { openai } from '@ai-sdk/openai'
+import { generateTextSafe, NoLLMProviderError, NO_PROVIDER_MESSAGE } from '@/lib/llm'
 import type {
   AgentContext,
   AgentThinkResult,
@@ -58,13 +57,28 @@ export abstract class BaseAgent {
   async think(ctx: AgentContext): Promise<AgentThinkResult> {
     const prompt = this.buildPrompt(ctx)
 
-    const { text } = await generateText({
-      model: openai('gpt-4o-mini'),
-      system: this.systemPrompt,
-      prompt,
-      temperature: 0.3,
-      maxTokens: 4000,
-    })
+    let text: string
+    try {
+      const response = await generateTextSafe({
+        task: 'smart',
+        system: this.systemPrompt,
+        prompt,
+        temperature: 0.3,
+        maxTokens: 4000,
+        projectId: ctx.projectId,
+      })
+      text = response.text
+    } catch (error) {
+      if (error instanceof NoLLMProviderError) {
+        return {
+          actions: [{ kind: 'no_action', reason: NO_PROVIDER_MESSAGE }],
+          updatedState: ctx.currentState,
+          newMemory: [],
+          reasoning: NO_PROVIDER_MESSAGE,
+        }
+      }
+      throw error
+    }
 
     const result = this.parseResponse(text, ctx)
 

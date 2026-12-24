@@ -1,70 +1,70 @@
-export const runtime = "edge";
-export const dynamic = "force-dynamic";
+import { type NextRequest, NextResponse } from 'next/server'
 
-import { type NextRequest, NextResponse } from "next/server";
-import OpenAI from "openai";
+export const runtime = 'nodejs'
+export const dynamic = 'force-dynamic'
 
-// Increase payload size limit
-export const maxDuration = 300; // 5 minutes timeout
+export const maxDuration = 300
 
-// Initialize OpenAI client
-const openai = new OpenAI({
-  apiKey: process.env.OPENAI_API_KEY,
-});
-  
 export async function POST(req: NextRequest) {
-  if (!openai.apiKey) {
-    console.error("OpenAI API key is missing");
-    return NextResponse.json({ error: "OpenAI API key not configured" }, { status: 500 });
+  const groqKey = process.env.GROQ_API_KEY?.trim()
+  const openaiKey = process.env.OPENAI_API_KEY?.trim()
+
+  if (!groqKey && !openaiKey) {
+    return NextResponse.json(
+      {
+        error:
+          'Speech-to-text is disabled. Add GROQ_API_KEY (recommended, Whisper) or OPENAI_API_KEY in settings to enable transcription.',
+      },
+      { status: 503 }
+    )
   }
 
   try {
-    console.log("Receiving audio file...");
-    const formData = await req.formData();
-    const audioFile = formData.get("file") as Blob;
-    const meetingId = formData.get("meetingId") as string;
+    const formData = await req.formData()
+    const audioFile = formData.get('file') as Blob | null
+    const meetingId = formData.get('meetingId') as string | null
 
     if (!audioFile) {
-      console.error("No audio file provided");
-      return NextResponse.json({ error: "No audio file provided" }, { status: 400 });
+      return NextResponse.json({ error: 'No audio file provided' }, { status: 400 })
     }
-
     if (!meetingId) {
-      console.error("No meeting ID provided");
-      return NextResponse.json({ error: "No meeting ID provided" }, { status: 400 });
+      return NextResponse.json({ error: 'No meeting ID provided' }, { status: 400 })
     }
 
-    console.log("Sending audio file to OpenAI for transcription...");
-    const fileBuffer = await audioFile.arrayBuffer();
-    const file = new File([fileBuffer], "audio.webm", { type: "audio/webm" });
+    const fileBuffer = await audioFile.arrayBuffer()
+    const file = new File([fileBuffer], 'audio.webm', { type: 'audio/webm' })
 
-    const transcription = await openai.audio.transcriptions.create({
-      file,
-      model: "whisper-1",
-      response_format: "text",
-      language: "en",
-    });
+    const provider = groqKey ? 'groq' : 'openai'
+    const endpoint = groqKey
+      ? 'https://api.groq.com/openai/v1/audio/transcriptions'
+      : 'https://api.openai.com/v1/audio/transcriptions'
+    const apiKey = (groqKey || openaiKey)!
+    const model = groqKey ? 'whisper-large-v3-turbo' : 'whisper-1'
 
-    if (!transcription) {
-      throw new Error("No transcription received from OpenAI");
-    }
+    const upload = new FormData()
+    upload.append('file', file)
+    upload.append('model', model)
+    upload.append('response_format', 'text')
+    upload.append('language', 'en')
 
-    console.log("Transcription received:", transcription);
+    const response = await fetch(endpoint, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${apiKey}` },
+      body: upload,
+    })
 
-    return NextResponse.json({ transcription });
-  } catch (error: any) {
-    console.error("Error in transcription route:", error);
-
-    if (error.response) {
+    if (!response.ok) {
+      const detail = await response.text()
       return NextResponse.json(
-        { error: "OpenAI API error", details: error.response.data },
-        { status: error.response.status }
-      );
+        { error: `Transcription failed (${provider})`, details: detail.slice(0, 300) },
+        { status: response.status }
+      )
     }
 
-    return NextResponse.json(
-      { error: "Transcription failed", message: error.message },
-      { status: 500 }
-    );
+    const transcription = await response.text()
+    return NextResponse.json({ transcription, provider })
+  } catch (error: unknown) {
+    const message = error instanceof Error ? error.message : 'Unknown error'
+    return NextResponse.json({ error: 'Transcription failed', message }, { status: 500 })
   }
 }

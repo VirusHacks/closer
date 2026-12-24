@@ -1,9 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { currentUser } from '@clerk/nextjs/server'
-import { GoogleGenAI } from '@google/genai'
 import { getProjectContext } from '@/app/(main)/(pages)/projects/[projectId]/project-manager/_actions/context-actions'
-
-const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY! })
+import {
+  extractJsonFromText,
+  generateTextSafe,
+  hasConfiguredLLM,
+  NoLLMProviderError,
+  NO_PROVIDER_MESSAGE,
+} from '@/lib/llm'
 
 export async function POST(req: NextRequest) {
   try {
@@ -12,13 +16,15 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
 
-    const { projectId, issueId, issueTitle, issueDescription, issueType, parentTitle } = await req.json()
+    if (!hasConfiguredLLM()) {
+      return NextResponse.json({ error: NO_PROVIDER_MESSAGE }, { status: 503 })
+    }
 
+    const { projectId, issueTitle, issueDescription, issueType, parentTitle } = await req.json()
     if (!projectId || !issueTitle) {
       return NextResponse.json({ error: 'Missing required fields' }, { status: 400 })
     }
 
-    // Get project context for tech stack info
     const context = await getProjectContext(projectId)
 
     const systemPrompt = `You are a senior software engineer helping a developer break down a task into a step-by-step implementation plan.
@@ -33,7 +39,7 @@ You MUST respond with a valid JSON object (no markdown code fences) with this ex
 {
   "summary": "Brief 1-2 sentence summary of what needs to be done",
   "estimatedTime": "Estimated time (e.g., '2-4 hours', '1 day')",
-  "acceptanceCriteria": ["Criterion 1", "Criterion 2", ...],
+  "acceptanceCriteria": ["Criterion 1", "Criterion 2"],
   "steps": [
     {
       "step": 1,
@@ -49,12 +55,10 @@ You MUST respond with a valid JSON object (no markdown code fences) with this ex
 Rules:
 - Generate 4-8 concrete, actionable steps
 - Each step should be small enough to complete in 15-30 minutes
-- Include specific file paths based on the tech stack (use common conventions)
-- Include terminal commands where relevant (install, migrate, generate, etc.)
-- Categories: "architecture" for setup/design, "file_changes" for code, "database" for DB/models, "integration" for API/services, "testing" for tests
-- Acceptance criteria should be verifiable outcomes
-- Be specific to the tech stack when known
-- For bugs, include reproduction verification and regression test steps`
+- Include specific file paths based on the tech stack
+- Include terminal commands where relevant
+- Categories: "architecture", "file_changes", "database", "integration", "testing"
+- Acceptance criteria should be verifiable outcomes`
 
     const userPrompt = `Generate an implementation plan for this ${issueType}:
 
@@ -64,41 +68,20 @@ ${parentTitle ? `**Parent Story/Epic:** ${parentTitle}` : ''}
 
 Provide a detailed, actionable step-by-step plan.`
 
-    const response = await ai.models.generateContent({
-      model: 'gemini-2.5-flash',
-      contents: userPrompt,
-      config: {
-        systemInstruction: systemPrompt,
-        temperature: 0.7,
-      },
+    const response = await generateTextSafe({
+      task: 'json',
+      system: systemPrompt,
+      prompt: userPrompt,
+      temperature: 0.5,
+      projectId,
     })
 
-    const text = response.text || ''
-
-    // Parse JSON from response (handle potential markdown wrapping)
-    let plan
-    try {
-      // Try direct parse first
-      plan = JSON.parse(text)
-    } catch {
-      // Try extracting JSON from markdown code block
-      const jsonMatch = text.match(/```(?:json)?\s*([\s\S]*?)```/)
-      if (jsonMatch) {
-        plan = JSON.parse(jsonMatch[1].trim())
-      } else {
-        // Try finding JSON object in text
-        const braceStart = text.indexOf('{')
-        const braceEnd = text.lastIndexOf('}')
-        if (braceStart !== -1 && braceEnd !== -1) {
-          plan = JSON.parse(text.slice(braceStart, braceEnd + 1))
-        } else {
-          throw new Error('Could not parse AI response as JSON')
-        }
-      }
-    }
-
+    const plan = JSON.parse(extractJsonFromText(response.text))
     return NextResponse.json({ plan })
   } catch (error) {
+    if (error instanceof NoLLMProviderError) {
+      return NextResponse.json({ error: NO_PROVIDER_MESSAGE }, { status: 503 })
+    }
     console.error('[DEV_PLAN_API]', error)
     return NextResponse.json(
       { error: 'Failed to generate implementation plan' },

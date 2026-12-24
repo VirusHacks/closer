@@ -203,7 +203,7 @@ export default function NodeConfigModal({ isOpen, onClose, node }: NodeConfigMod
   const [conditionConfig, setConditionConfig] = useState({ field: '', operator: 'equals', value: '' })
   const [aiConfig, setAiConfig] = useState({ 
     prompt: '', 
-    model: 'gemini-2.5-flash', 
+    model: 'auto-fast',
     temperature: 0.7, 
     maxTokens: 2048,
     taskType: 'general',
@@ -380,7 +380,7 @@ return result;`,
         // Reset to defaults if no saved config
         setAiConfig({
           prompt: '',
-          model: 'gemini-2.5-flash',
+          model: 'auto-fast',
           temperature: 0.7,
           maxTokens: 2048,
           taskType: 'general',
@@ -928,7 +928,7 @@ return result;`,
             <div>
               <CardTitle className="text-base">AI Configuration</CardTitle>
               <CardDescription className="text-xs">
-                Powered by Google Gemini AI
+                Uses your configured AI provider chain (Groq, OpenRouter, Gemini)
               </CardDescription>
             </div>
           </div>
@@ -936,7 +936,7 @@ return result;`,
         <CardContent className="space-y-4">
           {/* Model Selection */}
           <div>
-            <Label className="text-xs text-neutral-400">AI Model</Label>
+            <Label className="text-xs text-neutral-400">AI Model Tier</Label>
             <Select
               value={aiConfig.model}
               onValueChange={(value) => setAiConfig(prev => ({ ...prev, model: value }))}
@@ -945,44 +945,24 @@ return result;`,
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="gemini-2.5-flash">
+                <SelectItem value="auto-fast">
                   <div className="flex items-center gap-2">
-                    <span className="font-medium">Gemini 2.0 Flash</span>
-                    <Badge className="bg-green-500/20 text-green-400 text-[10px]">Latest</Badge>
+                    <span className="font-medium">Auto — Fast</span>
+                    <Badge className="bg-blue-500/20 text-blue-400 text-[10px]">Default</Badge>
                   </div>
                 </SelectItem>
-                <SelectItem value="gemini-2.5-flash-lite">
+                <SelectItem value="auto-smart">
                   <div className="flex items-center gap-2">
-                    <span>Gemini 2.0 Flash Lite</span>
-                    <Badge className="bg-blue-500/20 text-blue-400 text-[10px]">Fast</Badge>
-                  </div>
-                </SelectItem>
-                <SelectItem value="gemini-2.5-flash">
-                  <div className="flex items-center gap-2">
-                    <span>Gemini 1.5 Pro</span>
-                    <Badge className="bg-purple-500/20 text-purple-400 text-[10px]">Powerful</Badge>
-                  </div>
-                </SelectItem>
-                <SelectItem value="gemini-2.5-flash">
-                  <div className="flex items-center gap-2">
-                    <span>Gemini 2.5 Flash</span>
-                    <Badge className="bg-amber-500/20 text-amber-400 text-[10px]">Balanced</Badge>
-                  </div>
-                </SelectItem>
-                <SelectItem value="gemini-2.5-flash-8b">
-                  <div className="flex items-center gap-2">
-                    <span>Gemini 2.5 Flash 8B</span>
-                    <Badge className="bg-cyan-500/20 text-cyan-400 text-[10px]">Efficient</Badge>
+                    <span className="font-medium">Auto — Smart</span>
+                    <Badge className="bg-purple-500/20 text-purple-400 text-[10px]">Reasoning</Badge>
                   </div>
                 </SelectItem>
               </SelectContent>
             </Select>
             <p className="mt-1 text-[10px] text-neutral-500">
-              {aiConfig.model === 'gemini-2.5-flash' && 'Most capable model with multimodal understanding'}
-              {aiConfig.model === 'gemini-2.5-flash-lite' && 'Optimized for speed and cost efficiency'}
-              {aiConfig.model === 'gemini-2.5-flash' && 'Best for complex reasoning and long context'}
-              {aiConfig.model === 'gemini-2.5-flash' && 'Great balance of speed and capability'}
-              {aiConfig.model === 'gemini-2.5-flash-8b' && 'Lightweight and fast for simple tasks'}
+              {aiConfig.model === 'auto-smart'
+                ? 'Routes to the strongest model in your configured LLM_PROVIDER_ORDER with automatic fallback'
+                : 'Routes to the fastest model in your configured LLM_PROVIDER_ORDER with automatic fallback'}
             </p>
           </div>
 

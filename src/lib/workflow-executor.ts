@@ -6,6 +6,7 @@
 import { postContentToWebHook } from '@/app/(main)/(pages)/connections/_actions/discord-connection'
 import { onCreateNewPageInDatabase } from '@/app/(main)/(pages)/connections/_actions/notion-connection'
 import { postMessageToSlack } from '@/app/(main)/(pages)/connections/_actions/slack-connection'
+import { generateTextSafe, NoLLMProviderError, NO_PROVIDER_MESSAGE } from '@/lib/llm'
 
 export interface WorkflowNode {
   id: string
@@ -1249,22 +1250,21 @@ interface AIConfigOptions {
 }
 
 /**
- * Call AI (Gemini preferred, OpenAI fallback) for processing
+ * Call AI via the unified provider fallback chain (Groq, OpenRouter, Gemini, OpenAI)
  */
 async function callAI(
-  prompt: string, 
-  systemPrompt: string, 
-  apiKey?: string,
+  prompt: string,
+  systemPrompt: string,
+  _apiKey?: string,
   config: AIConfigOptions = {}
 ): Promise<string> {
-  const { 
-    model = 'gemini-2.5-flash', 
-    temperature = 0.7, 
+  const {
+    model = 'auto-fast',
+    temperature = 0.7,
     maxTokens = 2048,
-    outputFormat = 'text'
+    outputFormat = 'text',
   } = config
 
-  // Add output format instruction to system prompt if specified
   let enhancedSystemPrompt = systemPrompt
   if (outputFormat === 'json') {
     enhancedSystemPrompt += '\n\nIMPORTANT: Return your response as valid JSON only.'
@@ -1274,67 +1274,29 @@ async function callAI(
     enhancedSystemPrompt += '\n\nFormat your response as bullet points.'
   }
 
-  // Try Gemini first (preferred)
-  if (process.env.GEMINI_API_KEY) {
-    try {
-      const geminiModel = model.startsWith('gemini') ? model : 'gemini-2.5-flash'
-      const response = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/${geminiModel}:generateContent?key=${process.env.GEMINI_API_KEY}`,
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            contents: [{
-              parts: [{ text: `${enhancedSystemPrompt}\n\n${prompt}` }]
-            }],
-            generationConfig: {
-              temperature,
-              maxOutputTokens: maxTokens,
-            }
-          })
-        }
-      )
-      
-      const data = await response.json()
-      if (data.candidates?.[0]?.content?.parts?.[0]?.text) {
-        return data.candidates[0].content.parts[0].text
-      }
-      console.error('Gemini response error:', data)
-    } catch (e) {
-      console.error('Gemini error:', e)
-    }
-  }
+  const task =
+    outputFormat === 'json'
+      ? 'json'
+      : model === 'auto-smart'
+        ? 'smart'
+        : 'fast'
 
-  // Fallback to OpenAI
-  if (apiKey || process.env.OPENAI_API_KEY) {
-    try {
-      const response = await fetch('https://api.openai.com/v1/chat/completions', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${apiKey || process.env.OPENAI_API_KEY}`
-        },
-        body: JSON.stringify({
-          model: 'gpt-3.5-turbo',
-          messages: [
-            { role: 'system', content: enhancedSystemPrompt },
-            { role: 'user', content: prompt }
-          ],
-          max_tokens: maxTokens,
-          temperature
-        })
-      })
-      
-      const data = await response.json()
-      if (data.choices?.[0]?.message?.content) {
-        return data.choices[0].message.content
-      }
-    } catch (e) {
-      console.error('OpenAI error:', e)
+  try {
+    const res = await generateTextSafe({
+      task,
+      system: enhancedSystemPrompt,
+      prompt,
+      temperature,
+      maxTokens,
+    })
+    return res.text
+  } catch (err) {
+    if (err instanceof NoLLMProviderError) {
+      return `[AI processing unavailable - ${NO_PROVIDER_MESSAGE}]`
     }
+    console.error('Workflow AI execution error:', err)
+    return '[AI processing failed - check provider health in settings]'
   }
-
-  return '[AI processing unavailable - API key not configured]'
 }
 
 /**
