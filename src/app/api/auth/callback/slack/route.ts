@@ -1,4 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { auth } from '@clerk/nextjs/server'
+import { onSlackConnect } from '@/app/(main)/(pages)/connections/_actions/slack-connection'
 
 export async function GET(req: NextRequest) {
   const code = req.nextUrl.searchParams.get('code')
@@ -41,9 +43,11 @@ export async function GET(req: NextRequest) {
     const teamId = data?.team?.id
     const teamName = data?.team?.name
 
-    return NextResponse.redirect(
-      `${baseUrl}/connections?app_id=${appId}&authed_user_id=${userId}&authed_user_token=${userToken}&slack_access_token=${accessToken}&bot_user_id=${botUserId}&team_id=${teamId}&team_name=${encodeURIComponent(teamName)}`
-    )
+    // Save on the server: tokens never travel in a URL.
+    const { userId: clerkUserId } = auth()
+    if (!clerkUserId) return NextResponse.redirect(`${baseUrl}/sign-in`)
+    await onSlackConnect(appId || '', userId || '', userToken || '', accessToken, botUserId || '', teamId, teamName || '', clerkUserId)
+    return NextResponse.redirect(`${baseUrl}/connections?connected=slack`)
   } catch (error) {
     console.error('Slack OAuth error:', error)
     return NextResponse.redirect(`${baseUrl}/connections?error=slack_auth_failed`)

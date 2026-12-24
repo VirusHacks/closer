@@ -26,7 +26,10 @@ export function summarizeStep(type: string, output: any, error?: string): string
     case 'Gmail Read':
       return output.emailCount != null ? `Read ${plural(output.emailCount, 'email')}` : 'Read mail'
     case 'Google Calendar':
-      if (output.eventCount != null) return `Found ${plural(output.eventCount, 'event')} ${output.range === 'today' ? 'today' : ''}`.trim()
+      if (output.eventCount != null) {
+        const when = { today: 'today', tomorrow: 'tomorrow', past_week: 'this past week', upcoming: 'in the next 7 days' }[output.range as string] ?? ''
+        return `Found ${plural(output.eventCount, 'event')} ${when}`.trim()
+      }
       return output.created ? `Created “${output.summary}”` : 'Done'
     case 'GitHub': {
       const c = output.counts ?? {}
@@ -39,13 +42,13 @@ export function summarizeStep(type: string, output: any, error?: string): string
     case 'Slack':
       return output.directMessage ? 'Sent to you on Slack' : 'Posted to Slack'
     case 'Gmail Send':
-      return output.drafted ? `Draft saved for ${output.to}` : `Emailed ${output.to}`
+      return output.drafted ? 'Saved a draft in Gmail' : output.toSelf ? 'Emailed it to you' : 'Email sent'
     case 'Email':
       return `Emailed ${output.to ?? ''}`.trim()
     case 'Discord':
       return 'Posted to Discord'
     case 'Notion':
-      return 'Added a page to Notion'
+      return output.database ? `Added “${output.title}” to ${output.database}` : 'Added a page to Notion'
     case 'Schedule Trigger':
       return 'Started on schedule'
     case 'Trigger':
@@ -119,9 +122,14 @@ export async function runWorkflow(opts: {
     false
   )
   const durationMs = Date.now() - startedAt.getTime()
-  const steps = stepsFromLogs(result.logs, nodes)
-  const output =
-    result.finalOutput === undefined ? null : JSON.parse(JSON.stringify(result.finalOutput ?? null))
+  const startedBy = { manual: 'Started by Run now', schedule: 'Started on schedule', drive: 'Started by a Drive change' }[opts.trigger]
+  const steps = stepsFromLogs(result.logs, nodes).map((st) =>
+    ['Schedule Trigger', 'Trigger', 'Google Drive'].includes(st.type) && st.status === 'completed' ? { ...st, summary: startedBy } : st
+  )
+  // What the run produced: the AI's text if there is one (that is what people read), else the last step's output
+  const aiLog = [...result.logs].reverse().find((l) => l.nodeType === 'AI' && l.status === 'completed')
+  const produced = aiLog?.output ?? result.finalOutput
+  const output = produced === undefined ? null : JSON.parse(JSON.stringify(produced ?? null))
 
   const [run] = await db.$transaction([
     db.workflowRun.create({

@@ -1,5 +1,7 @@
 import axios from 'axios'
 import { NextResponse, NextRequest } from 'next/server'
+import { auth } from '@clerk/nextjs/server'
+import { onDiscordConnect } from '@/app/(main)/(pages)/connections/_actions/discord-connection'
 import url from 'url'
 
 export async function GET(req: NextRequest) {
@@ -54,9 +56,12 @@ export async function GET(req: NextRequest) {
 
         const guildName = UserGuild[0]?.name || 'Unknown Server'
 
-        return NextResponse.redirect(
-          `${baseUrl}/connections?webhook_id=${output.data.webhook.id}&webhook_url=${encodeURIComponent(output.data.webhook.url)}&webhook_name=${encodeURIComponent(output.data.webhook.name)}&guild_id=${output.data.webhook.guild_id}&guild_name=${encodeURIComponent(guildName)}&channel_id=${output.data.webhook.channel_id}`
-        )
+        // Save on the server: the webhook URL is a secret and never travels in a URL.
+        const { userId: clerkUserId } = auth()
+        if (!clerkUserId) return NextResponse.redirect(`${baseUrl}/sign-in`)
+        const hook = output.data.webhook
+        await onDiscordConnect(hook.channel_id, hook.id, hook.name || '', hook.url, clerkUserId, guildName, hook.guild_id)
+        return NextResponse.redirect(`${baseUrl}/connections?connected=discord`)
       }
     } catch (error) {
       console.error('Discord OAuth error:', error)

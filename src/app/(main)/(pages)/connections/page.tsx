@@ -3,10 +3,6 @@ import React from 'react'
 import ConnectionCard from './_components/connection-card'
 import { currentUser } from '@clerk/nextjs/server'
 import { clerkClient } from '@clerk/nextjs/server'
-import { onDiscordConnect } from './_actions/discord-connection'
-import { onNotionConnect } from './_actions/notion-connection'
-import { onSlackConnect } from './_actions/slack-connection'
-import { onGitHubConnect } from './_actions/github-connection'
 import { getUserData } from './_actions/get-user'
 
 type Props = {
@@ -14,33 +10,6 @@ type Props = {
 }
 
 const Connections = async (props: Props) => {
-  const {
-    webhook_id,
-    webhook_name,
-    webhook_url,
-    guild_id,
-    guild_name,
-    channel_id,
-    access_token,
-    workspace_name,
-    workspace_icon,
-    workspace_id,
-    database_id,
-    app_id,
-    authed_user_id,
-    authed_user_token,
-    slack_access_token,
-    bot_user_id,
-    team_id,
-    team_name,
-    github_access_token,
-    github_username,
-    github_installation_id,
-    github_app_slug,
-    github_setup_action,
-    github_refresh_token,
-    github_token_expires_in,
-  } = props.searchParams ?? {}
 
   const user = await currentUser()
   if (!user) return null
@@ -48,61 +17,7 @@ const Connections = async (props: Props) => {
   const onUserConnections = async () => {
     const connections: Record<string, boolean> = {}
     
-    try {
-      // Only call Discord connect if we have the required params
-      if (webhook_id && channel_id) {
-        await onDiscordConnect(
-          channel_id,
-          webhook_id,
-          webhook_name || '',
-          webhook_url || '',
-          user.id,
-          guild_name || '',
-          guild_id || ''
-        )
-      }
-
-      // Only call Notion connect if we have the required params
-      if (access_token && workspace_id) {
-        await onNotionConnect(
-          access_token,
-          workspace_id,
-          workspace_icon || '',
-          workspace_name || '',
-          database_id || '',
-          user.id
-        )
-      }
-
-      // Only call Slack connect if we have the required params
-      if (slack_access_token && team_id) {
-        await onSlackConnect(
-          app_id || '',
-          authed_user_id || '',
-          authed_user_token || '',
-          slack_access_token,
-          bot_user_id || '',
-          team_id,
-          team_name || '',
-          user.id
-        )
-      }
-
-      // Only call GitHub connect if we have the required params
-      if (github_access_token && github_username) {
-        await onGitHubConnect(
-          github_access_token,
-          github_username,
-          user.id,
-          github_installation_id ? parseInt(github_installation_id) : undefined,
-          github_app_slug,
-          github_refresh_token,
-          github_token_expires_in ? parseInt(github_token_expires_in) : undefined
-        )
-      }
-    } catch (error) {
-      console.error('Error connecting services:', error)
-    }
+    // Connections are saved by each provider's callback on the server; nothing is read from the URL.
 
     try {
       const user_info = await getUserData(user.id)

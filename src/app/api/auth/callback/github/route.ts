@@ -1,4 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { auth } from '@clerk/nextjs/server'
+import { onGitHubConnect } from '@/app/(main)/(pages)/connections/_actions/github-connection'
 import { exchangeCodeForToken, getUserProfile, getUserInstallations } from '@/lib/github-app'
 
 export async function GET(req: NextRequest) {
@@ -52,26 +54,19 @@ export async function GET(req: NextRequest) {
       console.warn('[GITHUB_CALLBACK] Could not fetch installations:', err)
     }
 
-    const params = new URLSearchParams({
-      github_access_token: accessToken,
-      github_username: username,
-    })
-
-    if (detectedInstallationId) {
-      params.set('github_installation_id', detectedInstallationId)
-    }
-    if (appSlug) {
-      params.set('github_app_slug', appSlug)
-    }
-    // Pass refresh token and expiry if present (GitHub App OAuth tokens expire)
-    if (tokenResult.refreshToken) {
-      params.set('github_refresh_token', tokenResult.refreshToken)
-    }
-    if (tokenResult.expiresIn) {
-      params.set('github_token_expires_in', String(tokenResult.expiresIn))
-    }
-
-    return NextResponse.redirect(`${baseUrl}/connections?${params.toString()}`)
+    // Save on the server: tokens never travel in a URL.
+    const { userId: clerkUserId } = auth()
+    if (!clerkUserId) return NextResponse.redirect(`${baseUrl}/sign-in`)
+    await onGitHubConnect(
+      accessToken,
+      username,
+      clerkUserId,
+      detectedInstallationId ? parseInt(detectedInstallationId) : undefined,
+      appSlug || undefined,
+      tokenResult.refreshToken || undefined,
+      tokenResult.expiresIn || undefined
+    )
+    return NextResponse.redirect(`${baseUrl}/connections?connected=github`)
   } catch (error) {
     console.error('GitHub OAuth error:', error)
     return NextResponse.redirect(`${baseUrl}/connections?error=github_auth_failed`)

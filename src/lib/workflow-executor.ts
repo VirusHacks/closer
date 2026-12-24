@@ -13,6 +13,7 @@ import {
   githubMyWork,
   gmailRead,
   gmailSend,
+  notionCreatePage,
   slackSend,
 } from '@/lib/workflow/live-steps'
 
@@ -1225,6 +1226,16 @@ export async function executeNode(
         // In test mode, don't actually create
         if (context.isTest) {
           return { success: true, output: { created: false, content, testMode: true } }
+        }
+
+        if (context.credentials.userId) {
+          try {
+            const title = resolveTemplate(notionConfig.title || '{{date}} notes', context, node.id, edges)
+            const out = await notionCreatePage(context.credentials.userId, { title, body: content, databaseId: notionConfig.databaseId })
+            return { success: true, output: out }
+          } catch (error: any) {
+            return { success: false, output: null, error: error.message }
+          }
         }
 
         if (context.credentials.notionAccessToken && context.credentials.notionDbId) {

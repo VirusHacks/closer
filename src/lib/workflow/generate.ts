@@ -49,7 +49,7 @@ export const STEP_TYPES: Record<string, StepSpec> = {
     kind: 'Action',
     description: 'Send an email or save a draft from your Gmail',
     metadataKey: 'gmailSendConfig',
-    configHelp: '{"action":"send"|"draft","to":"email","subject":"","bodyText":"{{previousOutput}}"}',
+    configHelp: '{"action":"send"|"draft","to":"me" (the person themself) or an email address,"subject":"","bodyText":"{{previousOutput}}"}',
   },
   Discord: { kind: 'Action', description: 'Post to your Discord channel', metadataKey: 'discordConfig', configHelp: '{"message":"{{previousOutput}}"}' },
   Notion: { kind: 'Action', description: 'Add a page to your Notion database', metadataKey: 'notionConfig', configHelp: '{"content":"{{previousOutput}}"}' },
@@ -132,7 +132,7 @@ export function generatorSystemPrompt() {
     ...lines,
     'Rules: read data first (Gmail Read, Google Calendar, GitHub), then AI to summarise or decide, then deliver (Slack, Gmail Send, Notion, Discord).',
     'In AI prompts write {{gathered}} where every earlier step\'s data should go. In delivery steps use {{previousOutput}} for the AI text.',
-    'For "every morning" use Schedule Trigger with type "daily". Keep it to 6 steps or fewer.',
+    'For "every morning" use Schedule Trigger with type "daily". "Email me" means Gmail Send with to "me". Keep it to 6 steps or fewer.',
     'Return JSON only: {"name": string, "description": string, "nodes": [{"type","title","description","config"}], "suggestions": [string]}',
   ].join('\n')
 }

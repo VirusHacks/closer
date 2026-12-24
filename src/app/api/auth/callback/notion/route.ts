@@ -1,6 +1,8 @@
 import axios from 'axios'
 import { NextRequest, NextResponse } from 'next/server'
 import { Client } from '@notionhq/client'
+import { auth } from '@clerk/nextjs/server'
+import { onNotionConnect } from '@/app/(main)/(pages)/connections/_actions/notion-connection'
 
 export async function GET(req: NextRequest) {
   const code = req.nextUrl.searchParams.get('code')
@@ -50,9 +52,18 @@ export async function GET(req: NextRequest) {
           ? databasesPages.results[0].id
           : ''
 
-        return NextResponse.redirect(
-          `${baseUrl}/connections?access_token=${response.data.access_token}&workspace_name=${encodeURIComponent(response.data.workspace_name)}&workspace_icon=${encodeURIComponent(response.data.workspace_icon || '')}&workspace_id=${response.data.workspace_id}&database_id=${databaseId}`
+        // Save on the server: tokens never travel in a URL (they would land in logs and browser history).
+        const { userId: clerkUserId } = auth()
+        if (!clerkUserId) return NextResponse.redirect(`${baseUrl}/sign-in`)
+        await onNotionConnect(
+          response.data.access_token,
+          response.data.workspace_id,
+          response.data.workspace_icon || '',
+          response.data.workspace_name || '',
+          databaseId,
+          clerkUserId
         )
+        return NextResponse.redirect(`${baseUrl}/connections?connected=notion`)
       }
     } catch (error) {
       console.error('Notion OAuth error:', error)

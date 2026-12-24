@@ -98,6 +98,13 @@ export async function gmailSend(
   msg: { to: string; subject: string; body: string; cc?: string; bcc?: string; html?: boolean; draft?: boolean }
 ) {
   const gmail = google.gmail({ version: 'v1', auth: await googleAuthFor(userId) })
+  // "me" = the connected Google account's own address
+  const toSelf = msg.to.trim().toLowerCase() === 'me'
+  if (toSelf) {
+    const profile = await gmail.users.getProfile({ userId: 'me' })
+    msg = { ...msg, to: profile.data.emailAddress ?? '' }
+    if (!msg.to) throw new Error('Could not find your Gmail address')
+  }
   const lines = [
     `To: ${msg.to}`,
     msg.cc ? `Cc: ${msg.cc}` : '',
@@ -114,7 +121,7 @@ export async function gmailSend(
     return { drafted: true, id: d.data.id, to: msg.to, subject: msg.subject }
   }
   const sent = await gmail.users.messages.send({ userId: 'me', requestBody: { raw } })
-  return { sent: true, id: sent.data.id, to: msg.to, subject: msg.subject }
+  return { sent: true, id: sent.data.id, to: msg.to, subject: msg.subject, toSelf }
 }
 
 function dayBounds(offsetDays = 0, timeZone?: string) {
@@ -137,7 +144,10 @@ export async function calendarRead(
     const b = dayBounds(1)
     timeMin = b.start
     timeMax = b.end
-  } else if (action === 'upcoming' || action === 'week') {
+  } else if (action === 'past_week') {
+    timeMin = new Date(Date.now() - 7 * 24 * 3600 * 1000)
+    timeMax = new Date()
+  } else if (action === 'upcoming' || action === 'week' || action === 'list') {
     timeMin = new Date()
     timeMax = new Date(Date.now() + 7 * 24 * 3600 * 1000)
   } else {
@@ -259,4 +269,42 @@ export async function slackSend(userId: string, text: string, channel?: string) 
   const data = (await res.json()) as { ok: boolean; error?: string; ts?: string; channel?: string }
   if (!data.ok) throw new Error(`Slack: ${data.error ?? 'message not sent'}`)
   return { sent: true, channel: data.channel, ts: data.ts, directMessage: !channel, team: slack.teamName }
+}
+
+// ---------- Notion ----------
+
+type NotionBlock = Record<string, unknown>
+
+/** Plain text (with "- " bullets and "# " headings) → Notion blocks. */
+export function textToNotionBlocks(text: string): NotionBlock[] {
+  const rich = (t: string) => [{ type: 'text', text: { content: t.slice(0, 1900) } }]
+  return text
+    .split(/\r?\n/)
+    .map((l) => l.trimEnd())
+    .filter((l) => l.trim().length > 0)
+    .slice(0, 90)
+    .map((line) => {
+      const t = line.trim()
+      if (/^[-*•]\s+/.test(t)) return { object: 'block', type: 'bulleted_list_item', bulleted_list_item: { rich_text: rich(t.replace(/^[-*•]\s+/, '')) } }
+      if (/^#{1,3}\s+/.test(t)) return { object: 'block', type: 'heading_3', heading_3: { rich_text: rich(t.replace(/^#{1,3}\s+/, '')) } }
+      return { object: 'block', type: 'paragraph', paragraph: { rich_text: rich(t.replace(/\*\*/g, '')) } }
+    })
+}
+
+export async function notionCreatePage(userId: string, opts: { title: string; body: string; databaseId?: string }) {
+  const { Client } = await import('@notionhq/client')
+  const conn = await db.notion.findFirst({ where: { userId } })
+  if (!conn) throw new Error('Notion is not connected. Connect it on the Connections page.')
+  const databaseId = opts.databaseId || conn.databaseId
+  if (!databaseId) throw new Error('No Notion database is shared with Commando. Share one with the integration in Notion.')
+  const notion = new Client({ auth: conn.accessToken })
+  const database: any = await notion.databases.retrieve({ database_id: databaseId })
+  const titleProp = Object.entries(database.properties ?? {}).find(([, p]: [string, any]) => p.type === 'title')?.[0] ?? 'Name'
+  const page: any = await notion.pages.create({
+    parent: { database_id: databaseId },
+    properties: { [titleProp]: { title: [{ type: 'text', text: { content: opts.title.slice(0, 200) } }] } } as any,
+    children: textToNotionBlocks(opts.body) as any,
+  })
+  const dbName = (database.title ?? []).map((t: any) => t.plain_text).join('') || 'your Notion database'
+  return { created: true, url: page.url as string, database: dbName, title: opts.title }
 }

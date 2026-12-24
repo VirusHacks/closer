@@ -226,7 +226,7 @@ export default function NodeConfigModal({ isOpen, onClose, node }: NodeConfigMod
     reminder: 15,
     timeZone: 'UTC',
     // Read/List/Search fields
-    readAction: 'list', // 'list', 'today', 'upcoming', 'search', 'get', 'freebusy'
+    readAction: 'today', // 'today' | 'tomorrow' | 'upcoming' (next 7 days) | 'past_week'
     maxResults: 10,
     searchQuery: '',
     eventId: '',
@@ -1485,13 +1485,10 @@ return result;`,
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="list">List Upcoming Events</SelectItem>
-                  <SelectItem value="today">Today's Events</SelectItem>
-                  <SelectItem value="upcoming">Next 24 Hours</SelectItem>
-                  <SelectItem value="search">Search Events</SelectItem>
-                  <SelectItem value="get">Get Specific Event</SelectItem>
-                  <SelectItem value="freebusy">Check Free/Busy</SelectItem>
-                  <SelectItem value="calendars">List All Calendars</SelectItem>
+                  <SelectItem value="today">Today&apos;s events</SelectItem>
+                  <SelectItem value="tomorrow">Tomorrow&apos;s events</SelectItem>
+                  <SelectItem value="upcoming">Next 7 days</SelectItem>
+                  <SelectItem value="past_week">Past 7 days</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -1523,7 +1520,7 @@ return result;`,
             )}
 
             {/* Max Results */}
-            {['list', 'search', 'today', 'upcoming'].includes(calendarConfig.readAction) && (
+            {['today', 'tomorrow', 'upcoming', 'past_week'].includes(calendarConfig.readAction) && (
               <div>
                 <Label className="text-xs text-neutral-400">Max Results</Label>
                 <Select
