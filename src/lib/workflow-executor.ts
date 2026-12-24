@@ -182,7 +182,7 @@ export function resolveTemplate(template: string, context: ExecutionContext, cur
   result = result.replace(/\{\{timestamp\}\}/g, new Date().toISOString())
 
   // Replace {{date}}
-  result = result.replace(/\{\{date\}\}/g, new Date().toLocaleDateString())
+  result = result.replace(/\{\{date\}\}/g, new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }))
 
   return result
 }

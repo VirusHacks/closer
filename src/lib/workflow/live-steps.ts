@@ -300,9 +300,15 @@ export async function notionCreatePage(userId: string, opts: { title: string; bo
   const notion = new Client({ auth: conn.accessToken })
   const database: any = await notion.databases.retrieve({ database_id: databaseId })
   const titleProp = Object.entries(database.properties ?? {}).find(([, p]: [string, any]) => p.type === 'title')?.[0] ?? 'Name'
+  // Fill the first date column (if any) with today, so pages sort by when they were written
+  const dateProp = Object.entries(database.properties ?? {}).find(([, p]: [string, any]) => p.type === 'date')?.[0]
+  const properties: Record<string, unknown> = {
+    [titleProp]: { title: [{ type: 'text', text: { content: opts.title.slice(0, 200) } }] },
+    ...(dateProp ? { [dateProp]: { date: { start: new Date().toISOString().slice(0, 10) } } } : {}),
+  }
   const page: any = await notion.pages.create({
     parent: { database_id: databaseId },
-    properties: { [titleProp]: { title: [{ type: 'text', text: { content: opts.title.slice(0, 200) } }] } } as any,
+    properties: properties as any,
     children: textToNotionBlocks(opts.body) as any,
   })
   const dbName = (database.title ?? []).map((t: any) => t.plain_text).join('') || 'your Notion database'
