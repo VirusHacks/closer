@@ -225,8 +225,15 @@ export function describeSchedule(config: ScheduleConfig): string {
   if (type === 'interval') return `Every ${config.interval || 1} ${config.intervalUnit || 'hours'}`
   if (type === 'daily') return `Every day at ${config.timeOfDay || '09:00'}`
   if (type === 'weekly') {
-    const days = (config.dayOfWeek ?? ['mon']).map((d) => d[0].toUpperCase() + d.slice(1, 3)).join(', ')
-    return `${days} at ${config.timeOfDay || '09:00'}`
+    const days = (config.dayOfWeek ?? ['mon']).map((d) => d.slice(0, 3).toLowerCase())
+    const weekdays = ['mon', 'tue', 'wed', 'thu', 'fri']
+    const label =
+      days.length === 5 && weekdays.every((d) => days.includes(d))
+        ? 'Every weekday'
+        : days.length === 1
+          ? `Every ${{ mon: 'Monday', tue: 'Tuesday', wed: 'Wednesday', thu: 'Thursday', fri: 'Friday', sat: 'Saturday', sun: 'Sunday' }[days[0]] ?? days[0]}`
+          : days.map((d) => d[0].toUpperCase() + d.slice(1)).join(', ')
+    return `${label} at ${config.timeOfDay || '09:00'}`
   }
   return `Cron ${config.cronExpression ?? ''}`.trim()
 }

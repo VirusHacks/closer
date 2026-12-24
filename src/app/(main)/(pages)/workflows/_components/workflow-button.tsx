@@ -17,7 +17,7 @@ const WorkflowButton = (props: Props) => {
     setOpen(
       <CustomModal
         title="Create a Workflow Automation"
-        subheading="Workflows are a powerfull that help you automate tasks."
+        subheading="A workflow does a routine job for you: on a schedule, or when something happens."
       >
         <Workflowform />
       </CustomModal>

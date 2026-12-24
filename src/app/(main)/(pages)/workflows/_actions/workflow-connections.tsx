@@ -183,6 +183,7 @@ export const onGetWorkflows = async () => {
       where: {
         userId: user.id,
       },
+      orderBy: { createdAt: 'asc' },
     })
 
     if (workflow) return workflow
