@@ -100,6 +100,8 @@ type AlertType =
   | 'HIGH_BURN_RATE'
   | 'LOW_RUNWAY'
   | 'COST_ANOMALY'
+  | 'DELIVERY_SLIP'
+  | 'MARGIN_RISK'
 
 type AlertAlert = {
   id: string

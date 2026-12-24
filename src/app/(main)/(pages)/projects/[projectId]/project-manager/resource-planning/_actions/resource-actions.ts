@@ -8,6 +8,7 @@ import {
   calculateTeamUtilization,
   generateRecommendations,
 } from '@/lib/resource-allocation/engine'
+import { loadRecommendationHistory } from '@/lib/resource-allocation/learning'
 import type {
   CapacityInfo,
   TaskInfo,
@@ -188,7 +189,7 @@ export async function getResourcePlanningData(projectId: string): Promise<{ data
       maxChangesPerCycle: config.maxChangesPerCycle,
       burnoutThreshold: config.burnoutThreshold,
       overworkHoursWeekly: config.overworkHoursWeekly,
-    })
+    }, await loadRecommendationHistory(projectId))
 
     // Fetch existing pending recommendations
     const existingRecs = await db.recommendation.findMany({
@@ -358,7 +359,7 @@ export async function runPlanningCycle(projectId: string): Promise<{ success: bo
       maxChangesPerCycle: config.maxChangesPerCycle,
       burnoutThreshold: config.burnoutThreshold,
       overworkHoursWeekly: config.overworkHoursWeekly,
-    })
+    }, await loadRecommendationHistory(projectId))
 
     // Store recommendations
     if (recs.length > 0) {

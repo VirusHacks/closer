@@ -940,9 +940,20 @@ async function executeCode(
   context: ExecutionContext,
   edges: WorkflowEdge[]
 ): Promise<{ success: boolean; output: any; error?: string }> {
+  // SECURITY: user-written code used to run in the server process via
+  // Function(), with access to process.env (API keys, database URL). It stays
+  // disabled unless explicitly enabled for local experiments; a sandboxed
+  // runner (e.g. an isolated VM) is required before re-enabling in production.
+  if (process.env.ENABLE_UNSAFE_CODE_NODE !== 'true') {
+    return {
+      success: false,
+      output: null,
+      error: 'The Code node is disabled for security. Use the Text Formatter or Data Filter nodes instead.',
+    }
+  }
   const config = node.data.metadata?.codeConfig || {}
   const sourceNodes = getSourceNodes(node.id, edges)
-  
+
   // Get input from previous node
   let input: any = context.trigger.data
   if (sourceNodes.length > 0) {

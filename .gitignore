@@ -39,3 +39,5 @@ next-env.d.ts
 certificates
 
 /mcp-server/node_modules
+# forecast backtest API cache
+/.cache

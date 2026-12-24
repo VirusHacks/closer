@@ -13,6 +13,8 @@ type AlertType =
   | 'HIGH_BURN_RATE'
   | 'LOW_RUNWAY'
   | 'COST_ANOMALY'
+  | 'DELIVERY_SLIP'
+  | 'MARGIN_RISK'
 
 type Alert = {
   id: string
@@ -103,7 +105,10 @@ export default function BudgetAlertsCard({ data, isLoading }: Props) {
         return '⚠'
       case 'HIGH_BURN_RATE':
       case 'LOW_RUNWAY':
+      case 'DELIVERY_SLIP':
         return '⏰'
+      case 'MARGIN_RISK':
+        return '⚠'
       case 'COST_ANOMALY':
         return 'ℹ'
       default:

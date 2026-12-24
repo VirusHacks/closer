@@ -1,165 +1,163 @@
 /**
- * Server Actions for Predictive Delivery Engine
- * 
- * Exposes delivery prediction, what-if analysis, and commitment tracking
- * to the Next.js frontend via server actions.
+ * Server actions for the Predictive Delivery Engine.
+ *
+ * Forecasts come from the calibrated throughput engine in `@/lib/forecast`,
+ * fed by real issue completion history. Every action verifies that the
+ * signed-in user can access the project before reading or writing anything.
  */
 
-'use server';
+'use server'
 
-import { PrismaClient } from '@prisma/client';
-import { runMonteCarloSimulation, getPrediction, savePrediction } from '@/lib/delivery-engine/monte-carlo';
-import { analyzeDependencyImpact, findCriticalPaths, saveDependencyChain } from '@/lib/delivery-engine/dependency-analyzer';
-import { runWhatIfScenario, saveScenario, scenarioTemplates, getScenarios, activateScenario } from '@/lib/delivery-engine/what-if';
-import { currentUser } from '@clerk/nextjs/server';
+import { db } from '@/lib/db'
+import { AccessError, requireProjectAccess } from '@/lib/auth/project-access'
+import {
+  compareDeliveryOptions,
+  getForecast,
+  saveForecast,
+  type ForecastDTO,
+  type OptionsComparisonDTO,
+} from '@/lib/forecast/service'
+import type { ForecastScope } from '@/lib/forecast/project-data'
+import type { Intervention, ScenarioDefinition } from '@/lib/forecast'
+import { analyzeDependencyImpact, findCriticalPaths, saveDependencyChain } from '@/lib/delivery-engine/dependency-analyzer'
+import { activateScenario, getScenarios, scenarioTemplates } from '@/lib/delivery-engine/what-if'
+import { onTimeProbability, refreshCommitmentsForProject, riskFor } from '@/lib/forecast/commitments'
 
-const prisma = new PrismaClient();
+type Result<T> = ({ success: true } & T) | { success: false; error: string }
+
+function fail(error: unknown, where: string): { success: false; error: string } {
+  if (error instanceof AccessError) return { success: false, error: error.message }
+  console.error(`[${where}]`, error)
+  return { success: false, error: error instanceof Error ? error.message : 'Unknown error' }
+}
+
+/** Shape the existing delivery-engine screens already render. */
+function toLegacyPrediction(f: ForecastDTO) {
+  return {
+    p50Date: new Date(f.dates.p50),
+    p70Date: new Date(f.dates.p70),
+    p85Date: new Date(f.dates.p85),
+    p90Date: new Date(f.dates.p90),
+    bestCase: new Date(f.dates.p10),
+    worstCase: new Date(f.dates.p95),
+    mostLikely: new Date(f.dates.p50),
+    confidence: f.confidence,
+    historicalVelocity: f.history.meanPerWeek,
+    currentTeamCapacity: f.money.weeklyRunRate,
+    simulationRuns: f.assumptions.runs,
+    assumptions: { ...f.assumptions, warnings: f.warnings, status: f.status },
+  }
+}
 
 // ==========================================
-// DELIVERY PREDICTIONS
+// FORECASTS (new, full detail)
 // ==========================================
 
-/**
- * Get or generate delivery prediction for an issue
- */
-export async function predictIssueDelivery(
+/** Full forecast: dates, probability curve, target-date odds, cost and margin. */
+export async function getDeliveryForecast(
   projectId: string,
-  issueId: string,
-  forceRefresh = false
-) {
+  scope: ForecastScope = { type: 'PROJECT' },
+  options: { includeScopeGrowth?: boolean; save?: boolean } = {},
+): Promise<Result<{ forecast: ForecastDTO }>> {
   try {
-    // Check for cached prediction first
-    if (!forceRefresh) {
-      const cached = await getPrediction(projectId, issueId, 'ISSUE');
-      if (cached) {
-        return { success: true, prediction: cached };
-      }
-    }
-
-    // Get issue details
-    const issue = await prisma.issue.findUnique({
-      where: { id: issueId },
-      include: {
-        children: true, // Dependencies
-      },
-    });
-
-    if (!issue) {
-      return { success: false, error: 'Issue not found' };
-    }
-
-    // Calculate remaining complexity (default 8 hours = 1 day per task)
-    const remainingComplexity = 8;
-    const dependencyCount = issue.children?.length || 0;
-
-    // Run Monte Carlo simulation
-    const result = await runMonteCarloSimulation({
-      projectId,
-      targetId: issueId,
-      targetType: 'ISSUE',
-      remainingComplexity,
-      dependencyCount,
-      startDate: new Date(),
-    });
-
-    // Save prediction
-    await savePrediction(
-      {
-        projectId,
-        targetId: issueId,
-        targetType: 'ISSUE',
-        remainingComplexity,
-        dependencyCount,
-      },
-      result
-    );
-
-    // Update prediction with actual title
-    await prisma.deliveryPrediction.updateMany({
-      where: { targetId: issueId, projectId },
-      data: { targetTitle: issue.title },
-    });
-
-    return { success: true, prediction: result };
+    await requireProjectAccess(projectId)
+    const forecast = await getForecast(projectId, scope, { includeScopeGrowth: options.includeScopeGrowth })
+    if (options.save) await saveForecast(forecast)
+    return { success: true, forecast }
   } catch (error) {
-    console.error('[predictIssueDelivery] Error:', error);
-    return { success: false, error: error instanceof Error ? error.message : 'Unknown error' };
+    return fail(error, 'getDeliveryForecast')
+  }
+}
+
+/** Compare what the team could do next (suggested options, or custom ones). */
+export async function getDeliveryOptions(
+  projectId: string,
+  scope: ForecastScope = { type: 'PROJECT' },
+  custom?: ScenarioDefinition[],
+): Promise<Result<{ comparison: OptionsComparisonDTO }>> {
+  try {
+    await requireProjectAccess(projectId)
+    const comparison = await compareDeliveryOptions(projectId, scope, custom)
+    return { success: true, comparison }
+  } catch (error) {
+    return fail(error, 'getDeliveryOptions')
+  }
+}
+
+// ==========================================
+// DELIVERY PREDICTIONS (existing API, now on the new engine)
+// ==========================================
+
+export async function predictIssueDelivery(projectId: string, issueId: string, _forceRefresh = false) {
+  try {
+    await requireProjectAccess(projectId)
+    const forecast = await getForecast(projectId, { type: 'ISSUE', issueId })
+    await saveForecast(forecast)
+    return { success: true as const, prediction: toLegacyPrediction(forecast), forecast }
+  } catch (error) {
+    return fail(error, 'predictIssueDelivery')
+  }
+}
+
+export async function predictSprintDelivery(projectId: string, sprintId: string, _forceRefresh = false) {
+  try {
+    await requireProjectAccess(projectId)
+    const forecast = await getForecast(projectId, { type: 'SPRINT', sprintId })
+    await saveForecast(forecast)
+    return { success: true as const, prediction: toLegacyPrediction(forecast), forecast }
+  } catch (error) {
+    return fail(error, 'predictSprintDelivery')
   }
 }
 
 /**
- * Get or generate delivery prediction for a sprint
+ * Generate forecasts for the whole project, the active sprint, and each open
+ * high-priority issue (position-in-queue forecasts).
  */
-export async function predictSprintDelivery(
-  projectId: string,
-  sprintId: string,
-  forceRefresh = false
-) {
+export async function generateAllPredictions(projectId: string) {
   try {
-    // Check for cached prediction
-    if (!forceRefresh) {
-      const cached = await getPrediction(projectId, sprintId, 'SPRINT');
-      if (cached) {
-        return { success: true, prediction: cached };
-      }
+    await requireProjectAccess(projectId)
+    const predictions: Record<string, unknown>[] = []
+
+    const project = await getForecast(projectId, { type: 'PROJECT' })
+    await saveForecast(project)
+    predictions.push({ type: 'PROJECT', title: project.scope.label, ...toLegacyPrediction(project), forecast: project })
+
+    const activeSprint = await db.sprint.findFirst({ where: { projectId, status: 'ACTIVE' }, select: { id: true } })
+    if (activeSprint) {
+      const sprint = await getForecast(projectId, { type: 'SPRINT', sprintId: activeSprint.id })
+      await saveForecast(sprint)
+      predictions.push({ type: 'SPRINT', sprintId: activeSprint.id, title: sprint.scope.label, ...toLegacyPrediction(sprint), forecast: sprint })
     }
 
-    // Get sprint details
-    const sprint = await prisma.sprint.findUnique({
-      where: { id: sprintId },
-      include: {
-        issues: true,
-      },
-    });
-
-    if (!sprint) {
-      return { success: false, error: 'Sprint not found' };
+    const important = await db.issue.findMany({
+      where: { projectId, status: { not: 'DONE' }, isArchived: false, priority: { in: ['CRITICAL', 'HIGH'] } },
+      select: { id: true, title: true, status: true, priority: true },
+      take: 25,
+    })
+    for (const issue of important) {
+      const f = await getForecast(projectId, { type: 'ISSUE', issueId: issue.id })
+      await saveForecast(f)
+      predictions.push({ issueId: issue.id, title: issue.title, status: issue.status, priority: issue.priority, ...toLegacyPrediction(f) })
     }
 
-    // Calculate remaining complexity
-    const remainingIssues = sprint.issues.filter(
-      (i) => i.status !== 'DONE'
-    );
-    const remainingComplexity = remainingIssues.reduce(
-      (sum, issue) => sum + 8, // Default 8 hours per task
-      0
-    );
-
-    // Count dependencies
-    const dependencyCount = remainingIssues.filter((i) => i.parentId !== null).length;
-
-    // Run simulation
-    const result = await runMonteCarloSimulation({
-      projectId,
-      targetId: sprintId,
-      targetType: 'SPRINT',
-      remainingComplexity,
-      dependencyCount,
-      startDate: sprint.startDate || new Date(),
-    });
-
-    // Save prediction
-    await savePrediction(
-      {
-        projectId,
-        targetId: sprintId,
-        targetType: 'SPRINT',
-        remainingComplexity,
-        dependencyCount,
-      },
-      result
-    );
-
-    // Update with title
-    await prisma.deliveryPrediction.updateMany({
-      where: { targetId: sprintId, projectId },
-      data: { targetTitle: sprint.name },
-    });
-
-    return { success: true, prediction: result };
+    return { success: true as const, predictions, count: predictions.length }
   } catch (error) {
-    console.error('[predictSprintDelivery] Error:', error);
-    return { success: false, error: error instanceof Error ? error.message : 'Unknown error' };
+    return fail(error, 'generateAllPredictions')
+  }
+}
+
+export async function getProjectPredictions(projectId: string) {
+  try {
+    await requireProjectAccess(projectId)
+    const predictions = await db.deliveryPrediction.findMany({
+      where: { projectId },
+      orderBy: { createdAt: 'desc' },
+      take: 100,
+    })
+    return { success: true as const, predictions }
+  } catch (error) {
+    return fail(error, 'getProjectPredictions')
   }
 }
 
@@ -167,55 +165,34 @@ export async function predictSprintDelivery(
 // DEPENDENCY IMPACT ANALYSIS
 // ==========================================
 
-/**
- * Analyze the impact of a delay in an issue
- */
-export async function analyzeDelayImpact(
-  projectId: string,
-  issueId: string,
-  delayDays: number
-) {
+export async function analyzeDelayImpact(projectId: string, issueId: string, delayDays: number) {
   try {
-    const impact = await analyzeDependencyImpact(projectId, issueId, delayDays);
-    
-    // Save to database
-    await saveDependencyChain(projectId, impact);
-
-    return { success: true, impact };
+    await requireProjectAccess(projectId)
+    const impact = await analyzeDependencyImpact(projectId, issueId, delayDays)
+    await saveDependencyChain(projectId, impact)
+    return { success: true as const, impact }
   } catch (error) {
-    console.error('[analyzeDelayImpact] Error:', error);
-    return { success: false, error: error instanceof Error ? error.message : 'Unknown error' };
+    return fail(error, 'analyzeDelayImpact')
   }
 }
 
-/**
- * Get all critical paths in a project
- */
 export async function getProjectCriticalPaths(projectId: string) {
   try {
-    const paths = await findCriticalPaths(projectId);
-    return { success: true, paths };
+    await requireProjectAccess(projectId)
+    const paths = await findCriticalPaths(projectId)
+    return { success: true as const, paths }
   } catch (error) {
-    console.error('[getProjectCriticalPaths] Error:', error);
-    return { success: false, error: error instanceof Error ? error.message : 'Unknown error' };
+    return fail(error, 'getProjectCriticalPaths')
   }
 }
 
-/**
- * Get all dependency chains for a project
- */
 export async function getProjectDependencyChains(projectId: string) {
   try {
-    const chains = await prisma.dependencyChain.findMany({
-      where: { projectId },
-      orderBy: { riskScore: 'desc' },
-      take: 20, // Top 20 riskiest chains
-    });
-
-    return { success: true, chains };
+    await requireProjectAccess(projectId)
+    const chains = await db.dependencyChain.findMany({ where: { projectId }, orderBy: { riskScore: 'desc' }, take: 20 })
+    return { success: true as const, chains }
   } catch (error) {
-    console.error('[getProjectDependencyChains] Error:', error);
-    return { success: false, error: error instanceof Error ? error.message : 'Unknown error' };
+    return fail(error, 'getProjectDependencyChains')
   }
 }
 
@@ -223,80 +200,78 @@ export async function getProjectDependencyChains(projectId: string) {
 // WHAT-IF SCENARIOS
 // ==========================================
 
-/**
- * Run a what-if scenario
- */
+type LegacyChange = { type: string; value: number; description?: string }
+
+/** Translate the older what-if change format into engine interventions. */
+function toInterventions(changes: LegacyChange[], remainingItems: number, weeklyCostPerPerson: number): Intervention[] {
+  const out: Intervention[] = []
+  for (const c of changes) {
+    switch (c.type) {
+      case 'ADD_DEVELOPERS':
+        out.push({ type: 'ADD_PEOPLE', count: c.value, weeklyCostPerPerson })
+        break
+      case 'REDUCE_SCOPE':
+        out.push({ type: 'REDUCE_SCOPE', items: Math.round((remainingItems * c.value) / 100) })
+        break
+      case 'EXTEND_HOURS':
+        out.push({ type: 'OVERTIME', extraCapacity: c.value / 100, weeks: 4 })
+        break
+      case 'INCREASE_VELOCITY':
+        out.push({ type: 'CAPACITY_CHANGE', factor: 1 + c.value / 100 })
+        break
+      case 'REMOVE_BLOCKERS':
+        // Assumption: each removed blocker restores ~5% of flow, capped at +30%.
+        out.push({ type: 'CAPACITY_CHANGE', factor: 1 + Math.min(0.3, c.value * 0.05) })
+        break
+      default:
+        break
+    }
+  }
+  return out
+}
+
 export async function runWhatIfAnalysis(
   projectId: string,
   targetId: string,
   targetType: 'ISSUE' | 'SPRINT' | 'MILESTONE' | 'FEATURE_GROUP',
   scenarioName: string,
   scenarioDescription: string,
-  changes: any[]
+  changes: LegacyChange[],
 ) {
   try {
-    const user = await currentUser();
-    if (!user) {
-      return { success: false, error: 'User not authenticated' };
-    }
+    const access = await requireProjectAccess(projectId)
+    const scope: ForecastScope =
+      targetType === 'SPRINT' ? { type: 'SPRINT', sprintId: targetId } : targetType === 'ISSUE' ? { type: 'ISSUE', issueId: targetId } : { type: 'PROJECT' }
+    const base = await getForecast(projectId, scope)
+    const allocations = await db.resourceAllocation.findMany({ where: { projectId }, select: { hourlyRate: true, allocatedHours: true } })
+    const weeklyCostPerPerson = allocations.length
+      ? allocations.reduce((s, a) => s + a.hourlyRate * a.allocatedHours, 0) / allocations.length
+      : 0
+    const interventions = toInterventions(changes, base.remainingItems, weeklyCostPerPerson)
+    const comparison = await compareDeliveryOptions(projectId, scope, [{ id: 'custom', name: scenarioName, interventions }])
+    const option = comparison.options[0]
 
-    // Get target complexity
-    let baseComplexity = 0;
-    let baseDependencies = 0;
-
-    if (targetType === 'ISSUE') {
-      const issue = await prisma.issue.findUnique({
-        where: { id: targetId },
-        include: { children: true },
-      });
-      baseComplexity = 8; // Default 8 hours per task
-      baseDependencies = issue?.children?.length || 0;
-    } else if (targetType === 'SPRINT') {
-      const sprint = await prisma.sprint.findUnique({
-        where: { id: targetId },
-        include: { issues: true },
-      });
-      const remaining = sprint?.issues.filter((i) => i.status !== 'DONE') || [];
-      baseComplexity = remaining.reduce((sum, i) => sum + 8, 0); // Default 8 hours per task
-      baseDependencies = remaining.filter((i) => i.parentId).length;
-    }
-
-    // Run scenario
-    const comparison = await runWhatIfScenario(
-      projectId,
-      targetId,
-      targetType,
-      baseComplexity,
-      baseDependencies,
-      {
+    const scenario = await db.deliveryScenario.create({
+      data: {
+        projectId,
         name: scenarioName,
         description: scenarioDescription,
-        changes,
-      }
-    );
-
-    // Save scenario
-    const scenarioId = await saveScenario(
-      projectId,
-      comparison,
-      {
-        name: scenarioName,
-        description: scenarioDescription,
-        changes,
+        changes: JSON.parse(JSON.stringify(changes)),
+        originalP70Date: new Date(base.dates.p70),
+        scenarioP70Date: new Date(option.dates.p85),
+        daysSaved: Math.round(-(option.vsBaseline?.p85DaysLater ?? 0)),
+        confidenceChange: Math.round((option.vsBaseline?.onTimeProbabilityDelta ?? 0) * 100),
+        costImpact: Math.round(-(option.vsBaseline?.p85CostDelta ?? 0)),
+        riskImpact: option.assumptions.join(' '),
+        createdBy: access.userId,
       },
-      user.id
-    );
-
-    return { success: true, comparison, scenarioId };
+    })
+    return { success: true as const, comparison, scenarioId: scenario.id }
   } catch (error) {
-    console.error('[runWhatIfAnalysis] Error:', error);
-    return { success: false, error: error instanceof Error ? error.message : 'Unknown error' };
+    return fail(error, 'runWhatIfAnalysis')
   }
 }
 
-/**
- * Get pre-built scenario templates
- */
 export async function getScenarioTemplates() {
   return {
     success: true,
@@ -307,32 +282,28 @@ export async function getScenarioTemplates() {
       extendHours: (percent: number) => scenarioTemplates.extendHours(percent),
       combined: (devs: number, scope: number) => scenarioTemplates.combined(devs, scope),
     },
-  };
-}
-
-/**
- * Get saved scenarios for a project
- */
-export async function getProjectScenarios(projectId: string) {
-  try {
-    const scenarios = await getScenarios(projectId);
-    return { success: true, scenarios };
-  } catch (error) {
-    console.error('[getProjectScenarios] Error:', error);
-    return { success: false, error: error instanceof Error ? error.message : 'Unknown error' };
   }
 }
 
-/**
- * Activate a scenario
- */
+export async function getProjectScenarios(projectId: string) {
+  try {
+    await requireProjectAccess(projectId)
+    const scenarios = await getScenarios(projectId)
+    return { success: true as const, scenarios }
+  } catch (error) {
+    return fail(error, 'getProjectScenarios')
+  }
+}
+
 export async function activateProjectScenario(scenarioId: string) {
   try {
-    await activateScenario(scenarioId);
-    return { success: true };
+    const scenario = await db.deliveryScenario.findUnique({ where: { id: scenarioId }, select: { projectId: true } })
+    if (!scenario) return { success: false as const, error: 'Scenario not found' }
+    await requireProjectAccess(scenario.projectId, { minimumRole: 'MEMBER' })
+    await activateScenario(scenarioId)
+    return { success: true as const }
   } catch (error) {
-    console.error('[activateProjectScenario] Error:', error);
-    return { success: false, error: error instanceof Error ? error.message : 'Unknown error' };
+    return fail(error, 'activateProjectScenario')
   }
 }
 
@@ -340,9 +311,6 @@ export async function activateProjectScenario(scenarioId: string) {
 // COMMITMENT TRACKING
 // ==========================================
 
-/**
- * Create a delivery commitment
- */
 export async function createDeliveryCommitment(
   projectId: string,
   targetId: string,
@@ -351,24 +319,12 @@ export async function createDeliveryCommitment(
   committedDate: Date,
   committedTo: string,
   revenueImpact?: number,
-  penaltyClause?: number
+  penaltyClause?: number,
 ) {
   try {
-    const user = await currentUser();
-    if (!user) {
-      return { success: false, error: 'User not authenticated' };
-    }
-
-    // Get prediction for initial confidence
-    let initialConfidence = 0.5;
-    const prediction = await getPrediction(projectId, targetId, targetType as any);
-    if (prediction) {
-      const confidenceMap = { LOW: 0.25, MEDIUM: 0.5, HIGH: 0.75, VERY_HIGH: 0.9 };
-      initialConfidence = confidenceMap[prediction.confidence] || 0.5;
-    }
-
-    // Create commitment
-    const commitment = await prisma.deliveryCommitment.create({
+    const access = await requireProjectAccess(projectId, { minimumRole: 'MEMBER' })
+    const probability = await onTimeProbability(projectId, targetType, targetId, new Date(committedDate))
+    const commitment = await db.deliveryCommitment.create({
       data: {
         projectId,
         commitmentType: targetType,
@@ -376,105 +332,83 @@ export async function createDeliveryCommitment(
         targetTitle,
         committedDate,
         committedTo,
-        committedBy: user.id,
-        initialConfidence,
-        currentConfidence: initialConfidence,
+        committedBy: access.userId,
+        initialConfidence: probability,
+        currentConfidence: probability,
         revenueImpact,
         penaltyClause,
         status: 'PENDING',
-        riskLevel: initialConfidence > 0.7 ? 'LOW' : initialConfidence > 0.5 ? 'MEDIUM' : 'HIGH',
+        riskLevel: riskFor(probability).riskLevel,
       },
-    });
-
-    return { success: true, commitment };
+    })
+    return { success: true as const, commitment, onTimeProbability: probability }
   } catch (error) {
-    console.error('[createDeliveryCommitment] Error:', error);
-    return { success: false, error: error instanceof Error ? error.message : 'Unknown error' };
+    return fail(error, 'createDeliveryCommitment')
   }
 }
 
-/**
- * Get all commitments for a project
- */
+/** Re-score open commitments against the latest forecast (used by the scheduled job and on demand). */
+export async function refreshCommitmentConfidence(projectId: string) {
+  try {
+    await requireProjectAccess(projectId)
+    const updated = await refreshCommitmentsForProject(projectId)
+    return { success: true as const, updated }
+  } catch (error) {
+    return fail(error, 'refreshCommitmentConfidence')
+  }
+}
+
 export async function getProjectCommitments(projectId: string) {
   try {
-    const commitments = await prisma.deliveryCommitment.findMany({
-      where: { projectId },
-      orderBy: { committedDate: 'asc' },
-    });
-
-    return { success: true, commitments };
+    await requireProjectAccess(projectId)
+    const commitments = await db.deliveryCommitment.findMany({ where: { projectId }, orderBy: { committedDate: 'asc' } })
+    return { success: true as const, commitments }
   } catch (error) {
-    console.error('[getProjectCommitments] Error:', error);
-    return { success: false, error: error instanceof Error ? error.message : 'Unknown error' };
+    return fail(error, 'getProjectCommitments')
   }
 }
 
-/**
- * Update commitment status
- */
 export async function updateCommitmentStatus(
   commitmentId: string,
   status: 'PENDING' | 'ON_TRACK' | 'AT_RISK' | 'DELAYED' | 'DELIVERED' | 'MISSED',
-  actualDelivery?: Date
+  actualDelivery?: Date,
 ) {
   try {
-    const commitment = await prisma.deliveryCommitment.findUnique({
-      where: { id: commitmentId },
-    });
+    const commitment = await db.deliveryCommitment.findUnique({ where: { id: commitmentId } })
+    if (!commitment) return { success: false as const, error: 'Commitment not found' }
+    await requireProjectAccess(commitment.projectId, { minimumRole: 'MEMBER' })
 
-    if (!commitment) {
-      return { success: false, error: 'Commitment not found' };
-    }
-
-    let daysEarly: number | undefined;
-    if (actualDelivery) {
-      const diffMs = actualDelivery.getTime() - commitment.committedDate.getTime();
-      daysEarly = Math.round(diffMs / (1000 * 60 * 60 * 24));
-    }
-
-    await prisma.deliveryCommitment.update({
-      where: { id: commitmentId },
-      data: {
-        status,
-        actualDelivery,
-        daysEarly,
-      },
-    });
-
-    return { success: true };
+    const daysEarly = actualDelivery
+      ? Math.round((commitment.committedDate.getTime() - new Date(actualDelivery).getTime()) / (24 * 60 * 60 * 1000))
+      : undefined
+    await db.deliveryCommitment.update({ where: { id: commitmentId }, data: { status, actualDelivery, daysEarly } })
+    return { success: true as const }
   } catch (error) {
-    console.error('[updateCommitmentStatus] Error:', error);
-    return { success: false, error: error instanceof Error ? error.message : 'Unknown error' };
+    return fail(error, 'updateCommitmentStatus')
   }
 }
 
-/**
- * Get commitment health dashboard data
- */
 export async function getCommitmentHealthDashboard(projectId: string) {
   try {
-    const commitments = await prisma.deliveryCommitment.findMany({
-      where: { projectId },
-    });
+    await requireProjectAccess(projectId)
+    const commitments = await db.deliveryCommitment.findMany({ where: { projectId } })
 
-    const total = commitments.length;
-    const delivered = commitments.filter((c) => c.status === 'DELIVERED').length;
-    const missed = commitments.filter((c) => c.status === 'MISSED').length;
-    const atRisk = commitments.filter((c) => c.status === 'AT_RISK' || c.status === 'DELAYED').length;
-    const pending = commitments.filter((c) => c.status === 'PENDING' || c.status === 'ON_TRACK').length;
-
-    const totalRevenue = commitments.reduce((sum, c) => sum + (c.revenueImpact || 0), 0);
+    const total = commitments.length
+    const delivered = commitments.filter((c) => c.status === 'DELIVERED').length
+    const missed = commitments.filter((c) => c.status === 'MISSED').length
+    const atRisk = commitments.filter((c) => c.status === 'AT_RISK' || c.status === 'DELAYED').length
+    const pending = commitments.filter((c) => c.status === 'PENDING' || c.status === 'ON_TRACK').length
+    const totalRevenue = commitments.reduce((sum, c) => sum + (c.revenueImpact || 0), 0)
     const atRiskRevenue = commitments
       .filter((c) => c.status === 'AT_RISK' || c.status === 'DELAYED')
-      .reduce((sum, c) => sum + (c.revenueImpact || 0), 0);
-
-    const avgDaysEarly = commitments
-      .filter((c) => c.daysEarly !== null)
-      .reduce((sum, c) => sum + (c.daysEarly || 0), 0) / delivered || 0;
+      .reduce((sum, c) => sum + (c.revenueImpact || 0), 0)
+    const withOutcome = commitments.filter((c) => c.daysEarly !== null)
+    const avgDaysEarly = withOutcome.length
+      ? withOutcome.reduce((sum, c) => sum + (c.daysEarly || 0), 0) / withOutcome.length
+      : 0
 
     return {
-      success: true,
+      success: true as const,
       dashboard: {
         total,
         delivered,
@@ -487,115 +421,8 @@ export async function getCommitmentHealthDashboard(projectId: string) {
         atRiskRevenue,
         avgDaysEarly: Math.round(avgDaysEarly),
       },
-    };
-  } catch (error) {
-    console.error('[getCommitmentHealthDashboard] Error:', error);
-    return { success: false, error: error instanceof Error ? error.message : 'Unknown error' };
-  }
-}
-
-/**
- * Get all predictions for a project
- */
-export async function getProjectPredictions(projectId: string) {
-  try {
-    const predictions = await prisma.deliveryPrediction.findMany({
-      where: { projectId },
-      orderBy: { createdAt: 'desc' },
-    });
-
-    return { success: true, predictions };
-  } catch (error) {
-    console.error('[getProjectPredictions] Error:', error);
-    return { success: false, error: error instanceof Error ? error.message : 'Unknown error' };
-  }
-}
-
-/**
- * Generate predictions for all active issues in a project
- */
-export async function generateAllPredictions(projectId: string) {
-  try {
-    // Get all active issues
-    const issues = await prisma.issue.findMany({
-      where: {
-        projectId,
-        status: { notIn: ['DONE'] },
-      },
-    });
-
-    if (issues.length === 0) {
-      return { success: false, error: 'No active issues found in project' };
     }
-
-    const predictions = [];
-
-    // Generate predictions for each issue
-    for (const issue of issues) {
-      const remainingComplexity = 8; // Default 1 day per task
-      // Count dependencies (issues that have this issue as parent)
-      const childrenCount = await prisma.issue.count({
-        where: { parentId: issue.id },
-      });
-      const dependencyCount = childrenCount;
-
-      const result = await runMonteCarloSimulation({
-        projectId,
-        targetId: issue.id,
-        targetType: 'ISSUE',
-        remainingComplexity,
-        dependencyCount,
-        startDate: new Date(),
-      });
-
-      // Save prediction
-      await savePrediction(
-        {
-          projectId,
-          targetId: issue.id,
-          targetType: 'ISSUE',
-          remainingComplexity,
-          dependencyCount,
-        },
-        result
-      );
-
-      // Update with title
-      await prisma.deliveryPrediction.updateMany({
-        where: { targetId: issue.id, projectId },
-        data: { targetTitle: issue.title },
-      });
-
-      predictions.push({
-        issueId: issue.id,
-        title: issue.title,
-        status: issue.status,
-        priority: issue.priority,
-        ...result,
-      });
-    }
-
-    // Also generate sprint prediction if there's an active sprint
-    const activeSprint = await prisma.sprint.findFirst({
-      where: { projectId, status: 'ACTIVE' },
-      include: { issues: true },
-    });
-
-    if (activeSprint) {
-      const sprintResult = await predictSprintDelivery(projectId, activeSprint.id, true);
-      if (sprintResult.success) {
-        predictions.push({
-          sprintId: activeSprint.id,
-          title: activeSprint.name,
-          type: 'SPRINT',
-          ...sprintResult.prediction,
-        });
-      }
-    }
-
-    return { success: true, predictions, count: predictions.length };
   } catch (error) {
-    console.error('[generateAllPredictions] Error:', error);
-    return { success: false, error: error instanceof Error ? error.message : 'Unknown error' };
+    return fail(error, 'getCommitmentHealthDashboard')
   }
 }

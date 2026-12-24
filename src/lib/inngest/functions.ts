@@ -10,6 +10,7 @@ import { db } from '@/lib/db'
 import { getAgent } from '@/lib/agents/factory'
 import { buildAgentContext } from '@/lib/agents/context-builder'
 import { processThinkResult, getProjectAgents, expireOldMessages } from '@/lib/agents/message-bus'
+import { listActiveProjectIds, runDailyForecast } from '@/lib/forecast/jobs'
 
 // ==========================================
 // 1. Agent Think Cycle
@@ -230,5 +231,42 @@ export const agentHeartbeat = inngest.createFunction(
   }
 )
 
+// ==========================================
+// 4. Daily Forecast Refresh
+// ==========================================
+// Every morning: re-forecast each active project from real history, re-score
+// delivery commitments, measure recommendation outcomes, record last week's
+// real velocity, and raise slip / budget-risk alerts.
+
+export const dailyForecastFanOut = inngest.createFunction(
+  { id: 'forecast-daily-fan-out', name: 'Daily Forecast: schedule projects', retries: 1 },
+  { cron: 'TZ=UTC 0 5 * * *' },
+  async ({ step }) => {
+    const projectIds = await step.run('list-active-projects', () => listActiveProjectIds())
+    if (projectIds.length === 0) return { status: 'no-active-projects' }
+    await step.sendEvent(
+      'refresh-projects',
+      projectIds.map((projectId) => ({ name: 'forecast/project.refresh' as const, data: { projectId } })),
+    )
+    return { status: 'scheduled', count: projectIds.length }
+  },
+)
+
+export const refreshProjectForecast = inngest.createFunction(
+  {
+    id: 'forecast-project-refresh',
+    name: 'Daily Forecast: refresh one project',
+    retries: 2,
+    concurrency: { limit: 5 },
+    // Collapse bursts (e.g. many status changes) into one run per project.
+    debounce: { key: 'event.data.projectId', period: '2m' },
+  },
+  { event: 'forecast/project.refresh' },
+  async ({ event, step }) => {
+    const { projectId } = event.data as { projectId: string }
+    return step.run('run-daily-forecast', () => runDailyForecast(projectId))
+  },
+)
+
 // Export all functions for the serve handler
-export const inngestFunctions = [agentThink, planningCycle, agentHeartbeat]
+export const inngestFunctions = [agentThink, planningCycle, agentHeartbeat, dailyForecastFanOut, refreshProjectForecast]

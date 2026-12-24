@@ -8,6 +8,7 @@
 // - Exponential burnout modeling
 // - Multi-objective Pareto scoring
 
+import { createRng, posterior, sampleBeta, type ArmEvidence, type Rng } from '@/lib/forecast';
 import {
   CapacityInfo,
   TaskInfo,
@@ -303,26 +304,30 @@ export function calculateTeamUtilization(
 // ==========================================
 // Thompson Sampling (Contextual Bandit)
 // ==========================================
+// Real Thompson Sampling: each recommendation type keeps a Beta posterior built
+// from manager decisions and measured outcomes (see lib/forecast/bandit.ts).
+// Every planning cycle draws one plausible success rate per type, so types
+// with little evidence still get explored and types that keep being rejected
+// or that don't help fade out.
 
-type BanditParams = {
-  alpha: number;
-  beta: number;
-};
+type OutcomeRecord = { type: string; accepted: boolean; helped?: boolean | null }
 
-function thompsonSample(params: BanditParams): number {
-  const mean = params.alpha / (params.alpha + params.beta);
-  const noise = (Math.random() - 0.5) * 0.15;
-  return Math.max(0, Math.min(1, mean + noise));
+function evidenceFromOutcomes(outcomes: OutcomeRecord[]): Record<string, ArmEvidence> {
+  const byType: Record<string, ArmEvidence> = {}
+  for (const o of outcomes) {
+    const e = (byType[o.type] ??= { accepted: 0, rejected: 0, helped: 0, didNotHelp: 0 })
+    if (o.accepted) e.accepted++
+    else e.rejected++
+    if (o.helped === true) e.helped = (e.helped ?? 0) + 1
+    if (o.helped === false) e.didNotHelp = (e.didNotHelp ?? 0) + 1
+  }
+  return byType
 }
 
-function getTypeAcceptanceProbability(
-  type: string,
-  outcomes: { type: string; accepted: boolean }[],
-): BanditParams {
-  const typeOutcomes = outcomes.filter((o) => o.type === type);
-  const accepts = typeOutcomes.filter((o) => o.accepted).length;
-  const rejects = typeOutcomes.filter((o) => !o.accepted).length;
-  return { alpha: 2 + accepts, beta: 2 + rejects };
+function sampleTypeSuccessRate(type: string, evidence: Record<string, ArmEvidence>, rng: Rng): number {
+  // Weakly informative prior Beta(2, 2): starts neutral (0.5) and is quickly overridden by evidence.
+  const { alpha, beta } = posterior(evidence[type])
+  return sampleBeta(alpha + 1, beta + 1, rng)
 }
 
 // ==========================================
@@ -390,7 +395,8 @@ export function generateRecommendations(
     burnoutThreshold: number;
     overworkHoursWeekly: number;
   },
-  historicalOutcomes?: { type: string; accepted: boolean }[],
+  historicalOutcomes?: OutcomeRecord[],
+  options: { seed?: number } = {},
 ): GeneratedRecommendation[] {
   const recommendations: GeneratedRecommendation[] = [];
   const outcomes = historicalOutcomes || [];
@@ -409,13 +415,14 @@ export function generateRecommendations(
     ...generateUnassignedRecommendations(state, config, outcomes),
   );
 
-  // Thompson Sampling exploration bonus
+  // Thompson Sampling: scale each recommendation's impact by a sampled success
+  // rate for its type (multiplier 0.5x-1.5x), so learning re-orders advice
+  // without letting randomness bury a high-impact recommendation.
+  const evidence = evidenceFromOutcomes(outcomes)
+  const rng = createRng(options.seed ?? Date.now())
   for (const rec of recommendations) {
-    const banditParams = getTypeAcceptanceProbability(rec.type, outcomes);
-    const explorationBonus = thompsonSample(banditParams);
-    rec.impact.overallScore =
-      rec.impact.overallScore * 0.8 +
-      explorationBonus * rec.impact.overallScore * 0.2;
+    const sampled = sampleTypeSuccessRate(rec.type, evidence, rng)
+    rec.impact.overallScore = rec.impact.overallScore * (0.5 + sampled)
   }
 
   recommendations.sort((a, b) => b.impact.overallScore - a.impact.overallScore);
@@ -431,7 +438,7 @@ function generateReassignmentRecommendations(
     overworkWeight: number;
     onTimeBonusWeight: number;
   },
-  outcomes: { type: string; accepted: boolean }[],
+  outcomes: OutcomeRecord[],
 ): GeneratedRecommendation[] {
   const recs: GeneratedRecommendation[] = [];
   const overloaded = state.team.filter(
@@ -518,7 +525,7 @@ function generateDelayRecommendations(
     overworkWeight: number;
     onTimeBonusWeight: number;
   },
-  outcomes: { type: string; accepted: boolean }[],
+  outcomes: OutcomeRecord[],
 ): GeneratedRecommendation[] {
   const recs: GeneratedRecommendation[] = [];
   const now = new Date();
@@ -595,7 +602,7 @@ function generateRebalanceRecommendations(
     overworkWeight: number;
     onTimeBonusWeight: number;
   },
-  outcomes: { type: string; accepted: boolean }[],
+  outcomes: OutcomeRecord[],
 ): GeneratedRecommendation[] {
   const recs: GeneratedRecommendation[] = [];
 
@@ -647,7 +654,7 @@ function generateRebalanceRecommendations(
 
 function generateReviewerRecommendations(
   state: PlanningState,
-  outcomes: { type: string; accepted: boolean }[],
+  outcomes: OutcomeRecord[],
 ): GeneratedRecommendation[] {
   const recs: GeneratedRecommendation[] = [];
 
@@ -707,7 +714,7 @@ function generateUnassignedRecommendations(
     overworkWeight: number;
     onTimeBonusWeight: number;
   },
-  outcomes: { type: string; accepted: boolean }[],
+  outcomes: OutcomeRecord[],
 ): GeneratedRecommendation[] {
   const recs: GeneratedRecommendation[] = [];
 
