@@ -11,6 +11,7 @@ import { getAgent } from '@/lib/agents/factory'
 import { buildAgentContext } from '@/lib/agents/context-builder'
 import { processThinkResult, getProjectAgents, expireOldMessages } from '@/lib/agents/message-bus'
 import { listActiveProjectIds, runDailyForecast } from '@/lib/forecast/jobs'
+import { runChain } from '@/lib/network/runner'
 
 // ==========================================
 // 1. Agent Think Cycle
@@ -264,9 +265,49 @@ export const refreshProjectForecast = inngest.createFunction(
   { event: 'forecast/project.refresh' },
   async ({ event, step }) => {
     const { projectId } = event.data as { projectId: string }
-    return step.run('run-daily-forecast', () => runDailyForecast(projectId))
+    const forecastSummary = await step.run('run-daily-forecast', () => runDailyForecast(projectId))
+    const networkSummary = await step.run('run-network-chain', () =>
+      runChain(projectId, { trigger: 'daily_schedule' })
+    )
+    return { forecastSummary, networkChainId: networkSummary.chainId, skipped: networkSummary.skipped }
+  },
+)
+
+// ==========================================
+// 5. Agent Network Check (Manual / Status Change)
+// ==========================================
+export const networkCheck = inngest.createFunction(
+  {
+    id: 'network-check',
+    name: 'Agent Network: run deterministic chain',
+    retries: 2,
+    concurrency: { limit: 5 },
+    debounce: { key: 'event.data.projectId', period: '10m' },
+  },
+  { event: 'network/check.requested' },
+  async ({ event, step }) => {
+    const { projectId, trigger, actorId, bypassDebounce } = event.data as {
+      projectId: string
+      trigger?: 'manual' | 'daily_schedule' | 'status_change' | 'sprint_change'
+      actorId?: string
+      bypassDebounce?: boolean
+    }
+    return step.run('run-network-chain', () =>
+      runChain(projectId, {
+        trigger: trigger ?? 'status_change',
+        actorId,
+        bypassDebounce: Boolean(bypassDebounce),
+      })
+    )
   },
 )
 
 // Export all functions for the serve handler
-export const inngestFunctions = [agentThink, planningCycle, agentHeartbeat, dailyForecastFanOut, refreshProjectForecast]
+export const inngestFunctions = [
+  agentThink,
+  planningCycle,
+  agentHeartbeat,
+  dailyForecastFanOut,
+  refreshProjectForecast,
+  networkCheck,
+]

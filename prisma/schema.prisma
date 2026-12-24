@@ -201,6 +201,7 @@ model Project {
   agentProfiles  AgentProfile[]
   agentMessages  AgentMessage[]
   agentDecisions AgentDecision[]
+  networkEvents  NetworkEvent[]
 
   // Predictive Delivery Engine
   deliveryPredictions  DeliveryPrediction[]
@@ -1294,4 +1295,52 @@ enum AlertSeverity {
   MEDIUM
   HIGH
   CRITICAL
+}
+
+// ==========================================
+// DETERMINISTIC AGENT NETWORK EVENTS
+// ==========================================
+
+enum NetworkEventType {
+  FORECAST_UPDATED
+  RISK_RAISED
+  OPTION_PROPOSED
+  COST_ASSESSED
+  COMMITMENT_ASSESSED
+  STATUS_PUBLISHED
+  DECISION_APPROVED
+  DECISION_REJECTED
+  DECISION_APPLIED
+  DECISION_UNDONE
+  WORK_CHANGED
+}
+
+enum NetworkRole {
+  DELIVERY
+  OPTIONS
+  COST
+  COMMITMENT
+  STATUS
+  DEVELOPER
+  HUMAN
+}
+
+model NetworkEvent {
+  id         String           @id @default(uuid())
+  projectId  String
+  project    Project          @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  chainId    String           // one chain = one trigger and everything it caused
+  causedById String?          // parent event
+  type       NetworkEventType
+  source     NetworkRole
+  audience   DepartmentRole[] // which roles see it in their feed
+  title      String           // short, plain language, numbers included
+  payload    Json             // typed per event type (zod schemas in src/lib/network/events.ts)
+  inputsHash String           // hash of the engine inputs, for traceability and idempotency
+  decisionId String?          // links to AgentDecision when relevant
+  actorId    String?          // clerkId for human events
+  createdAt  DateTime         @default(now())
+
+  @@index([projectId, createdAt])
+  @@index([chainId])
 }

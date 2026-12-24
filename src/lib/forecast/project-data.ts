@@ -158,8 +158,23 @@ async function remainingForScope(
     return { remainingItems: sprint._count.issues, scopeLabel: sprint.name }
   }
 
+  // Open items in the current scope. Items explicitly deferred to the PLANNED
+  // "Next release" sprint are excluded from the current release's remaining scope
+  // so scope-reduction decisions update both the network and Delivery forecast identically.
   const open = await db.issue.findMany({
-    where: { projectId, status: { not: 'DONE' }, isArchived: false },
+    where: {
+      projectId,
+      status: { not: 'DONE' },
+      isArchived: false,
+      NOT: {
+        sprint: {
+          is: {
+            status: 'PLANNED',
+            name: 'Next release',
+          },
+        },
+      },
+    },
     select: { id: true, title: true, priority: true, status: true, createdAt: true, sprint: { select: { status: true } } },
   })
 
