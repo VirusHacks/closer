@@ -7,21 +7,40 @@ import { Crown, ArrowLeft, Loader2 } from 'lucide-react'
 import Link from 'next/link'
 import { getResourcePlanningData } from '../project-manager/resource-planning/_actions/resource-actions'
 import ExecutiveDashboardClient from './_components/executive-dashboard-client'
+import { getLatestEventByType, getRoleFeedEvents } from '@/lib/network'
+import { ExecutiveStatusCard } from '@/components/network/role-cards'
+import { NetworkFeed } from '@/components/network/network-feed'
 
 type Props = {
   params: { projectId: string }
 }
 
 const ExecutiveDashboardContent = async ({ projectId }: { projectId: string }) => {
-  const result = await getResourcePlanningData(projectId)
-  if (result.error || !result.data) {
-    return (
-      <div className="p-6 text-center text-muted-foreground">
-        No resource planning data available yet.
+  const [result, latestStatus, execFeedEvents] = await Promise.all([
+    getResourcePlanningData(projectId),
+    getLatestEventByType(projectId, 'STATUS_PUBLISHED').catch(() => null),
+    getRoleFeedEvents(projectId, 'EXECUTIVE', 6).catch(() => []),
+  ])
+
+  return (
+    <>
+      <div className="grid grid-cols-1 gap-4 px-6 pt-6 xl:grid-cols-[minmax(0,1.6fr)_minmax(300px,1fr)]">
+        <ExecutiveStatusCard projectId={projectId} event={latestStatus} />
+        <NetworkFeed
+          projectId={projectId}
+          events={execFeedEvents}
+          title="Executive network feed"
+        />
       </div>
-    )
-  }
-  return <ExecutiveDashboardClient data={result.data} />
+      {result.error || !result.data ? (
+        <div className="p-6 text-center text-muted-foreground">
+          No resource planning data available yet.
+        </div>
+      ) : (
+        <ExecutiveDashboardClient data={result.data} />
+      )}
+    </>
+  )
 }
 
 const ExecutiveDashboard = async ({ params }: Props) => {

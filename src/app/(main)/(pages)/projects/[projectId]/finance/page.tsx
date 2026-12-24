@@ -17,6 +17,9 @@ import {
 } from './_actions/finance-actions'
 import FinanceDashboardClient from './_components/finance-dashboard-client'
 import BudgetConfigButton from './_components/budget-config-button'
+import { getLatestEventByType, getRoleFeedEvents } from '@/lib/network'
+import { FinanceCostCard } from '@/components/network/role-cards'
+import { NetworkFeed } from '@/components/network/network-feed'
 
 type Props = {
   params: { projectId: string }
@@ -33,6 +36,8 @@ const FinanceDashboardContent = async ({ projectId }: { projectId: string }) => 
     alertsResult,
     optimizationResult,
     burnRateResult,
+    latestCost,
+    financeFeedEvents,
   ] = await Promise.all([
     getBudgetOverview(projectId),
     getCostTrendAnalysis(projectId),
@@ -42,20 +47,32 @@ const FinanceDashboardContent = async ({ projectId }: { projectId: string }) => 
     getBudgetAlerts(projectId),
     getCostOptimizationSuggestions(projectId),
     getBurnRateData(projectId),
+    getLatestEventByType(projectId, 'COST_ASSESSED').catch(() => null),
+    getRoleFeedEvents(projectId, 'FINANCE', 6).catch(() => []),
   ])
 
   return (
-    <FinanceDashboardClient
-      projectId={projectId}
-      budgetData={budgetResult.data}
-      costTrendData={costTrendResult.data}
-      resourceCostData={resourceCostResult.data}
-      expensesData={expensesResult.data}
-      roiData={roiResult.data}
-      alertsData={alertsResult.data}
-      optimizationData={optimizationResult.data}
-      burnRateData={burnRateResult.data}
-    />
+    <>
+      <div className="grid grid-cols-1 gap-4 px-6 pt-6 xl:grid-cols-[minmax(0,1.6fr)_minmax(300px,1fr)]">
+        <FinanceCostCard projectId={projectId} event={latestCost} />
+        <NetworkFeed
+          projectId={projectId}
+          events={financeFeedEvents}
+          title="Finance network feed"
+        />
+      </div>
+      <FinanceDashboardClient
+        projectId={projectId}
+        budgetData={budgetResult.data}
+        costTrendData={costTrendResult.data}
+        resourceCostData={resourceCostResult.data}
+        expensesData={expensesResult.data}
+        roiData={roiResult.data}
+        alertsData={alertsResult.data}
+        optimizationData={optimizationResult.data}
+        burnRateData={burnRateResult.data}
+      />
+    </>
   )
 }
 

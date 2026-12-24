@@ -20,6 +20,8 @@ import DashboardClient from './dashboard/_components/dashboard-client';
 import PMAssistantChat from '@/components/pm-assistant-chat';
 import { Badge } from '@/components/ui/badge';
 import AdditionalToolsSection from './_components/additional-tools-section';
+import { getNetworkSnapshot } from '@/lib/network';
+import { ProjectNetworkWidget } from '@/components/network/role-cards';
 
 type Props = {
   params: { projectId: string };
@@ -52,7 +54,10 @@ const DashboardContent = async ({ projectId }: { projectId: string }) => {
 
 const ProjectDetailPage = async ({ params }: Props) => {
   // Get basic project info for the header
-  const result = await getProjectDashboardData(params.projectId);
+  const [result, networkSnap] = await Promise.all([
+    getProjectDashboardData(params.projectId),
+    getNetworkSnapshot(params.projectId).catch(() => null),
+  ]);
   const project = result.data?.project;
 
   return (
@@ -197,6 +202,17 @@ const ProjectDetailPage = async ({ params }: Props) => {
           </Link>
         </div>
       </div>
+
+      {/* Compact Agent Network status widget */}
+      {networkSnap && (
+        <div className="px-6 pt-3">
+          <ProjectNetworkWidget
+            projectId={params.projectId}
+            latestStatus={networkSnap.latestStatus}
+            pendingCount={networkSnap.pendingDecisions.length}
+          />
+        </div>
+      )}
 
       {/* Additional Tools - Collapsible */}
       <AdditionalToolsSection projectId={params.projectId} />

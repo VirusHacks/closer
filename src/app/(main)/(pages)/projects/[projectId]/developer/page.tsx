@@ -21,12 +21,17 @@ import {
 import { getProjectWorkflow } from '@/app/(main)/(pages)/projects/[projectId]/project-manager/settings/workflow/_actions/workflow-actions'
 import DeveloperDashboardClient from './_components/developer-dashboard-client'
 import DevAssistantChat from '@/components/dev-assistant-chat'
+import { auth } from '@clerk/nextjs/server'
+import { getLatestEventByType, getRoleFeedEvents } from '@/lib/network'
+import { DeveloperWorkChangedCard } from '@/components/network/role-cards'
+import { NetworkFeed } from '@/components/network/network-feed'
 
 type Props = {
   params: { projectId: string }
 }
 
 const DeveloperPage = async ({ params }: Props) => {
+  const { userId } = auth()
   const [
     projectResult,
     issuesResult,
@@ -41,6 +46,8 @@ const DeveloperPage = async ({ params }: Props) => {
     prsResult,
     buildsResult,
     deploymentResult,
+    devFeedEvents,
+    latestWorkChanged,
   ] = await Promise.all([
     getProjectById(params.projectId),
     getMyAssignedIssues(params.projectId),
@@ -55,6 +62,8 @@ const DeveloperPage = async ({ params }: Props) => {
     getMyPullRequests(params.projectId),
     getBuildStatuses(params.projectId),
     getDeploymentStatus(params.projectId),
+    getRoleFeedEvents(params.projectId, 'DEVELOPER', 6).catch(() => []),
+    getLatestEventByType(params.projectId, 'WORK_CHANGED').catch(() => null),
   ])
 
   const { data: project, error: projectError } = projectResult
@@ -106,6 +115,20 @@ const DeveloperPage = async ({ params }: Props) => {
             </div>
           </div>
         </div>
+      </div>
+
+      {/* Agent Network: Changes to your work & feed */}
+      <div className="grid grid-cols-1 gap-4 px-6 pt-6 xl:grid-cols-[minmax(0,1.6fr)_minmax(300px,1fr)]">
+        <DeveloperWorkChangedCard
+          projectId={params.projectId}
+          event={latestWorkChanged}
+          currentUserId={userId ?? ''}
+        />
+        <NetworkFeed
+          projectId={params.projectId}
+          events={devFeedEvents}
+          title="Developer network feed"
+        />
       </div>
 
       {/* Main Content */}
