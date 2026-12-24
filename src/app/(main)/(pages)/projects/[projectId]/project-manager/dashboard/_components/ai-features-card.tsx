@@ -86,20 +86,19 @@ export default function AIFeaturesCard({ projectId }: AIFeaturesCardProps) {
                 </div>
                 <div className="flex-1 space-y-2">
                   <div>
-                    <h3 className="text-base font-medium">Delivery Predictions</h3>
+                    <h3 className="text-base font-medium">Delivery forecast</h3>
                     <p className="text-sm text-muted-foreground mt-1">
-                      Predicts project completion dates based on your team's progress and velocity
+                      When the work will really be done, what it will cost, and what to change
                     </p>
                   </div>
                   <div className="flex flex-wrap gap-1.5 mt-2">
                     <Badge variant="secondary" className="text-xs">
-                      High Confidence
+                      Calibrated to your team
                     </Badge>
                   </div>
                   <Link href={`/projects/${projectId}/project-manager/delivery-engine`}>
                     <Button variant="outline" size="sm" className="w-full mt-3">
-                      View Predictions
-                      <ArrowRight className="ml-2 h-3 w-3" />
+                      Open forecast
                     </Button>
                   </Link>
                 </div>

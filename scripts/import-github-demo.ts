@@ -2,7 +2,8 @@
  * Import a real public GitHub project's delivery history as a replayable demo project.
  *
  *   GITHUB_TOKEN=$(gh auth token) DATABASE_URL=... npx tsx scripts/import-github-demo.ts \
- *     [--repo mattermost/mattermost-webapp] [--from v7.3.0] [--current v7.7.0] [--owner <clerkId>]
+ *     [--repo mattermost/mattermost-webapp] [--from v7.3.0] [--current v7.7.0] [--at 0.5]
+ *     [--owner <clerkId> --owner-email <email> --owner-name <name>]
  *
  * What is real: every work item, when it was created and when it was finished
  * (merged PRs and completed issues), and which release it shipped in. Each release
@@ -40,6 +41,8 @@ const REPO = args.repo || 'mattermost/mattermost-webapp'
 const FROM = args.from || 'v7.3.0'
 const CURRENT = args.current || 'v7.7.0'
 const OWNER = args.owner || 'demo-owner'
+const OWNER_EMAIL = args['owner-email'] || `${OWNER}@example.test`
+const OWNER_NAME = args['owner-name'] || 'Demo owner'
 const REPLAY_FRACTION = Number(args.at || 0.5)
 const TOKEN = process.env.GITHUB_TOKEN
 const CACHE_DIR = path.join(process.cwd(), '.cache', 'backtest')
@@ -142,10 +145,15 @@ async function main() {
     `promised date (work left divided by average pace) are illustrative.`
 
   for (const m of team) {
+    const isOwner = m.id === OWNER
     await db.user.upsert({
       where: { clerkId: m.id },
       update: {},
-      create: { clerkId: m.id, email: `${m.id}@example.test`, name: m.name ?? 'Demo owner' },
+      create: {
+        clerkId: m.id,
+        email: isOwner ? OWNER_EMAIL : `${m.id}@example.test`,
+        name: isOwner ? OWNER_NAME : m.name ?? m.id,
+      },
     })
   }
   const project = await db.project.create({

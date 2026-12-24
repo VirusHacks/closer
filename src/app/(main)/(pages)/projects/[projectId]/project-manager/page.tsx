@@ -7,6 +7,7 @@ import {
   LayoutGrid,
   Users,
   CalendarDays,
+  TrendingUp,
   Settings,
   Plus,
 } from 'lucide-react';
@@ -95,9 +96,24 @@ const ProjectDetailPage = async ({ params }: Props) => {
         </div>
       </div>
 
-      {/* Quick Actions - Simplified to 4 main cards */}
+      {/* Quick actions: the delivery forecast first, then day-to-day tools */}
       <div className="p-6 pb-2">
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-4 md:grid-cols-3 lg:grid-cols-5">
+          <Link
+            href={`/projects/${params.projectId}/project-manager/delivery-engine`}
+            className="rounded-lg border p-4 hover:border-primary/50 transition-colors group"
+          >
+            <div className="flex items-center gap-3">
+              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-white/10 group-hover:bg-white/15 transition-colors">
+                <TrendingUp className="h-5 w-5 text-white" />
+              </div>
+              <div>
+                <p className="text-base font-semibold">Delivery forecast</p>
+                <p className="text-sm text-muted-foreground">Dates, odds and cost</p>
+              </div>
+            </div>
+          </Link>
+
           <Link
             href={`/projects/${params.projectId}/project-manager/issues`}
             className="rounded-lg border p-4 hover:border-primary/50 transition-colors group"
