@@ -111,6 +111,60 @@ export default function DashboardPage() {
           }}
         />
 
+        {/* Row 6: Gmail (8 cols) + Calendar (4 cols) */}
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
+          <div className="md:col-span-8">
+            {data?.gmail.data && (
+              <GmailWidget
+                data={data.gmail.data}
+                error={data.gmail.error}
+                onRefresh={refetch}
+              />
+            )}
+          </div>
+          <div className="md:col-span-4">
+            {data?.calendar.data && (
+              <CalendarWidget
+                data={data.calendar.data}
+                error={data.calendar.error}
+                onRefresh={refetch}
+              />
+            )}
+          </div>
+        </div>
+
+        {/* Row 5: Integration Health - Full Width */}
+        <IntegrationHealthWidget
+          integrations={data?.integrations.data || {
+            google: false,
+            gmail: false,
+            calendar: false,
+            drive: false,
+            notion: false,
+            slack: false,
+            discord: false,
+          }}
+          isLoading={!data?.integrations.data && isLoading}
+        />
+
+        {/* Row 3: Drive Intelligence (6 cols) + Workflow Analytics (6 cols) */}
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
+          <div className="md:col-span-6">
+            <DriveIntelligenceWidget
+              files={data?.drive.data?.files || []}
+              isLoading={!data?.drive.data && isLoading}
+            />
+          </div>
+          <div className="md:col-span-6">
+            <WorkflowAnalyticsWidget
+              workflows={data?.workflows.data?.workflows || []}
+              totalCount={data?.stats.totalWorkflows || 0}
+              activeCount={data?.stats.activeWorkflows || 0}
+              isLoading={!data?.workflows.data && isLoading}
+            />
+          </div>
+        </div>
+
         {/* Row 1: Meetings (8 cols) + My Tasks (4 cols) */}
         <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
           <div className="md:col-span-8">
@@ -141,66 +195,12 @@ export default function DashboardPage() {
           </div>
         </div>
 
-        {/* Row 3: Drive Intelligence (6 cols) + Workflow Analytics (6 cols) */}
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
-          <div className="md:col-span-6">
-            <DriveIntelligenceWidget
-              files={data?.drive.data?.files || []}
-              isLoading={!data?.drive.data && isLoading}
-            />
-          </div>
-          <div className="md:col-span-6">
-            <WorkflowAnalyticsWidget
-              workflows={data?.workflows.data?.workflows || []}
-              totalCount={data?.stats.totalWorkflows || 0}
-              activeCount={data?.stats.activeWorkflows || 0}
-              isLoading={!data?.workflows.data && isLoading}
-            />
-          </div>
-        </div>
-
         {/* Row 4: Quick Actions - Full Width */}
         <QuickActions
           nextMeeting={nextMeeting}
           overdueTasks={data?.stats.overdueTasks || 0}
           hasProjects={(data?.stats.activeProjects || 0) > 0}
         />
-
-        {/* Row 5: Integration Health - Full Width */}
-        <IntegrationHealthWidget
-          integrations={data?.integrations.data || {
-            google: false,
-            gmail: false,
-            calendar: false,
-            drive: false,
-            notion: false,
-            slack: false,
-            discord: false,
-          }}
-          isLoading={!data?.integrations.data && isLoading}
-        />
-
-        {/* Row 6: Gmail (8 cols) + Calendar (4 cols) */}
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
-          <div className="md:col-span-8">
-            {data?.gmail.data && (
-              <GmailWidget
-                data={data.gmail.data}
-                error={data.gmail.error}
-                onRefresh={refetch}
-              />
-            )}
-          </div>
-          <div className="md:col-span-4">
-            {data?.calendar.data && (
-              <CalendarWidget
-                data={data.calendar.data}
-                error={data.calendar.error}
-                onRefresh={refetch}
-              />
-            )}
-          </div>
-        </div>
 
         {/* Row 7: Activity Feed - Full Width */}
         <ActivityFeed

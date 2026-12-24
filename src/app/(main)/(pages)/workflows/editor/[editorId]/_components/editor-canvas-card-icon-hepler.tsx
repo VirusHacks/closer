@@ -5,6 +5,7 @@ import {
   CircuitBoard,
   Database,
   GitBranch,
+  Github,
   HardDrive,
   Mail,
   MailOpen,
@@ -149,6 +150,13 @@ const EditorCanvasIconHelper = ({ type }: Props) => {
     case 'Code':
       return (
         <Code
+          className="flex-shrink-0"
+          size={30}
+        />
+      )
+    case 'GitHub':
+      return (
+        <Github
           className="flex-shrink-0"
           size={30}
         />

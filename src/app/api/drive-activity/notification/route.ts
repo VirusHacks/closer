@@ -1,5 +1,6 @@
 import { db } from '@/lib/db'
-import { executeWorkflow, WorkflowNode, WorkflowEdge } from '@/lib/workflow-executor'
+import { googleAuthFor } from '@/lib/workflow/live-steps'
+import { runWorkflow } from '@/lib/workflow/run'
 import { google } from 'googleapis'
 import { headers } from 'next/headers'
 import { NextRequest } from 'next/server'
@@ -104,26 +105,17 @@ export async function POST(req: NextRequest) {
     return Response.json({ message: 'No credits' }, { status: 200 })
   }
 
-  // Get user's Google credentials for fetching file details
-  const localGoogleCredential = await db.localGoogleCredential.findFirst({
-    where: { userId: user.clerkId ? await db.user.findUnique({ where: { clerkId: user.clerkId } }).then(u => u?.id) : undefined },
-  })
-
-  // Get changed file details
+  // Details of the changed file, read with the person's own Google sign-in
   let triggerData: any = {
     event: 'file_changed',
     timestamp: new Date().toISOString(),
   }
-  
-  if (localGoogleCredential?.accessToken) {
-    const fileDetails = await getChangedFileDetails(localGoogleCredential.accessToken)
-    if (fileDetails) {
-      triggerData = {
-        ...triggerData,
-        ...fileDetails,
-      }
-      console.log('📄 File changed:', fileDetails.fileName)
-    }
+  try {
+    const { token } = await (await googleAuthFor(user.clerkId)).getAccessToken()
+    const fileDetails = token ? await getChangedFileDetails(token) : null
+    if (fileDetails) triggerData = { ...triggerData, ...fileDetails }
+  } catch (error) {
+    console.error('Could not read the changed Drive file:', error)
   }
 
   // Only get PUBLISHED workflows with Google Drive trigger
@@ -141,80 +133,15 @@ export async function POST(req: NextRequest) {
     return Response.json({ message: 'No workflows' }, { status: 200 })
   }
 
-  // Get credentials for workflow execution
-  const discordWebhook = await db.discordWebhook.findFirst({
-    where: { userId: user.clerkId },
-    select: { url: true },
-  })
-
-  const slackCredential = await db.slack.findFirst({
-    where: { userId: user.clerkId },
-    select: { slackAccessToken: true },
-  })
-
-  const notionCredential = await db.notion.findFirst({
-    where: { userId: user.clerkId },
-    select: { accessToken: true },
-  })
-
-  const credentials = {
-    googleAccessToken: localGoogleCredential?.accessToken || undefined,
-    discordWebhookUrl: discordWebhook?.url || undefined,
-    slackAccessToken: slackCredential?.slackAccessToken || undefined,
-    notionAccessToken: notionCredential?.accessToken || undefined,
-    openaiApiKey: process.env.OPENAI_API_KEY,
-  }
-
-  // Process each workflow using the new executor
+  // Run each published workflow that starts from a Drive change, with the person's own accounts.
   for (const flow of workflows) {
-    console.log('🔄 Processing workflow:', flow.id, '-', flow.name)
-    
-    // Parse nodes and edges
-    let nodes: WorkflowNode[] = []
-    let edges: WorkflowEdge[] = []
-    
+    const hasDriveTrigger = (flow.nodes ?? '').includes('"Google Drive"') || (flow.nodes ?? '').includes('"Trigger"')
+    if (!hasDriveTrigger) continue
     try {
-      if (flow.nodes) {
-        nodes = JSON.parse(flow.nodes)
-      }
-      if (flow.edges) {
-        edges = JSON.parse(flow.edges)
-      }
-    } catch (e) {
-      console.error('❌ Failed to parse workflow nodes/edges:', e)
-      continue
-    }
-
-    // Check if workflow starts with Google Drive trigger
-    const hasDriveTrigger = nodes.some(node => 
-      node.type === 'Trigger' || node.type === 'Google Drive'
-    )
-    
-    if (!hasDriveTrigger) {
-      console.log('⏭️ Workflow does not have Drive trigger, skipping')
-      continue
-    }
-
-    // Execute workflow with the new executor
-    try {
-      const result = await executeWorkflow(
-        nodes,
-        edges,
-        triggerData,
-        credentials,
-        { workflowId: flow.id, userId: user.clerkId },
-        false  // isTest = false
-      )
-      
-      console.log('✅ Workflow completed:', flow.name, 'Success:', result.success)
-      
-      // Log any errors
-      result.logs
-        .filter(log => log.status === 'error')
-        .forEach(log => console.error('  ❌', log.message, log.error))
-        
+      const result = await runWorkflow({ workflowId: flow.id, userId: user.clerkId, trigger: 'drive', triggerData })
+      console.log('Workflow run:', flow.name, result.success ? 'ok' : result.error)
     } catch (error) {
-      console.error('❌ Workflow execution failed:', flow.name, error)
+      console.error('Workflow run failed:', flow.name, error)
     }
   }
 

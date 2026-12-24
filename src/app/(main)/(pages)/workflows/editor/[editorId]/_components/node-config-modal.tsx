@@ -65,7 +65,7 @@ import Link from 'next/link'
 const OAUTH_NODE_TYPES = ['Discord', 'Slack', 'Notion', 'Google Drive', 'Google Calendar', 'Gmail Read', 'Gmail Send']
 
 // Node types that don't require connections
-const NO_CONNECTION_NODE_TYPES = ['Email', 'Wait', 'Condition', 'AI', 'Trigger', 'Custom Webhook', 'Action', 'HTTP Request', 'Schedule Trigger', 'Text Formatter', 'Data Filter', 'Code']
+const NO_CONNECTION_NODE_TYPES = ['GitHub', 'Email', 'Wait', 'Condition', 'AI', 'Trigger', 'Custom Webhook', 'Action', 'HTTP Request', 'Schedule Trigger', 'Text Formatter', 'Data Filter', 'Code']
 
 // Define variables available for each node type
 const NODE_TYPE_VARIABLES: Record<string, { name: string; description: string }[]> = {
@@ -301,6 +301,10 @@ export default function NodeConfigModal({ isOpen, onClose, node }: NodeConfigMod
     timeout: 30,
     retries: 0
   })
+  const [githubConfig, setGithubConfig] = useState<{ include: string[]; maxResults: number }>({
+    include: ['review_requests', 'my_prs', 'assigned_issues'],
+    maxResults: 8,
+  })
   const [scheduleConfig, setScheduleConfig] = useState({ 
     type: 'interval', 
     interval: 1, 
@@ -360,6 +364,25 @@ return result;`,
   // Check if this node type requires OAuth connection
   const requiresOAuth = OAUTH_NODE_TYPES.includes(serviceType)
 
+  // Settings of every other step type: step type → [metadata key, current value, setter]
+  const configBindings: Record<string, [string, any, (v: any) => void]> = {
+    Wait: ['waitConfig', waitDuration, setWaitDuration],
+    Condition: ['conditionConfig', conditionConfig, setConditionConfig],
+    Email: ['emailConfig', emailConfig, setEmailConfig],
+    'Custom Webhook': ['webhookConfig', webhookConfig, setWebhookConfig],
+    'Google Calendar': ['calendarConfig', calendarConfig, setCalendarConfig],
+    'Gmail Read': ['gmailReadConfig', gmailReadConfig, setGmailReadConfig],
+    'Gmail Send': ['gmailSendConfig', gmailSendConfig, setGmailSendConfig],
+    'HTTP Request': ['httpRequestConfig', httpRequestConfig, setHttpRequestConfig],
+    'Schedule Trigger': ['scheduleConfig', scheduleConfig, setScheduleConfig],
+    'Text Formatter': ['textFormatterConfig', textFormatterConfig, setTextFormatterConfig],
+    'Data Filter': ['dataFilterConfig', dataFilterConfig, setDataFilterConfig],
+    Code: ['codeConfig', codeConfig, setCodeConfig],
+    GitHub: ['githubConfig', githubConfig, setGithubConfig],
+  }
+  // Steps that need a connected account but also have settings of their own
+  const hasOwnSettings = ['Gmail Read', 'Gmail Send', 'Google Calendar'].includes(serviceType)
+
   // Load configuration from node metadata when modal opens
   // IMPORTANT: Read from state.editor.elements to get latest saved data, not from node prop
   useEffect(() => {
@@ -416,6 +439,13 @@ return result;`,
         setNotionConfig({ content: '', useVariables: true })
         setIsConfigSaved(false)
       }
+
+      const binding = configBindings[nodeType]
+      if (binding) {
+        const saved = (metadata as Record<string, any>)[binding[0]]
+        if (saved) binding[2]((prev: any) => ({ ...prev, ...saved }))
+        setIsConfigSaved(Boolean(saved))
+      }
       
       setShowPreview(false)
     }
@@ -444,6 +474,9 @@ return result;`,
             configToSave = { slackConfig }
           } else if (node.type === 'Notion') {
             configToSave = { notionConfig }
+          } else if (configBindings[node.type]) {
+            const [key, value] = configBindings[node.type]
+            configToSave = { [key]: value }
           }
           
           return {
@@ -474,7 +507,7 @@ return result;`,
     } finally {
       setIsSavingConfig(false)
     }
-  }, [node, aiConfig, discordConfig, slackConfig, notionConfig, state.editor.elements, dispatch])
+  }, [node, aiConfig, discordConfig, slackConfig, notionConfig, configBindings, state.editor.elements, dispatch])
 
   // Set default tab based on node type
   useEffect(() => {
@@ -3090,8 +3123,52 @@ return { total, average, count: input.data.length };`
   )
 
   // Render the appropriate config based on node type
+  const renderGitHubConfig = () => {
+    const options: [string, string][] = [
+      ['review_requests', 'Pull requests waiting for my review'],
+      ['my_prs', 'My open pull requests'],
+      ['assigned_issues', 'Issues assigned to me'],
+    ]
+    return (
+      <Card className="border-neutral-800 bg-neutral-900/50">
+        <CardHeader className="pb-3">
+          <CardTitle className="text-base">What to fetch from GitHub</CardTitle>
+          <CardDescription className="text-xs">
+            Uses the GitHub account you connected on the Connections page.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-2">
+          {options.map(([key, label]) => {
+            const on = githubConfig.include.includes(key)
+            return (
+              <button
+                key={key}
+                type="button"
+                onClick={() => {
+                  setGithubConfig((prev) => ({
+                    ...prev,
+                    include: on ? prev.include.filter((k) => k !== key) : [...prev.include, key],
+                  }))
+                  setIsConfigSaved(false)
+                }}
+                className={`flex w-full items-center justify-between rounded-md border px-3 py-2 text-left text-sm ${
+                  on ? 'border-green-500/40 bg-green-500/10 text-neutral-100' : 'border-neutral-800 text-neutral-400'
+                }`}
+              >
+                {label}
+                <span className="text-xs">{on ? 'Included' : 'Off'}</span>
+              </button>
+            )
+          })}
+        </CardContent>
+      </Card>
+    )
+  }
+
   const renderNodeConfig = () => {
     switch (serviceType) {
+      case 'GitHub':
+        return renderGitHubConfig()
       case 'Wait':
         return renderWaitNodeConfig()
       case 'Condition':
@@ -3639,6 +3716,15 @@ return { total, average, count: input.data.length };`
                   <Zap className="h-4 w-4" />
                   Action
                 </TabsTrigger>
+                {hasOwnSettings && (
+                  <TabsTrigger
+                    value="config"
+                    className="gap-2 data-[state=active]:bg-neutral-800"
+                  >
+                    <Settings2 className="h-4 w-4" />
+                    Configuration
+                  </TabsTrigger>
+                )}
               </>
             ) : (
               <TabsTrigger 
@@ -3668,10 +3754,25 @@ return { total, average, count: input.data.length };`
                   <TabsContent value="action" className="mt-0">
                     {renderActionTab()}
                   </TabsContent>
+                  {hasOwnSettings && (
+                    <TabsContent value="config" className="mt-0">
+                      {renderNodeConfig()}
+                  {serviceType !== 'AI' && configBindings[serviceType] && (
+                    <Button onClick={saveNodeConfig} disabled={isSavingConfig} className="mt-4 w-full">
+                      {isConfigSaved ? 'Settings saved' : 'Save settings'}
+                    </Button>
+                  )}
+                    </TabsContent>
+                  )}
                 </>
               ) : (
                 <TabsContent value="config" className="mt-0">
                   {renderNodeConfig()}
+                {serviceType !== 'AI' && configBindings[serviceType] && (
+                  <Button onClick={saveNodeConfig} disabled={isSavingConfig} className="mt-4 w-full">
+                    {isConfigSaved ? 'Settings saved' : 'Save settings'}
+                  </Button>
+                )}
                 </TabsContent>
               )}
               <TabsContent value="settings" className="mt-0">

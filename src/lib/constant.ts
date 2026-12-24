@@ -143,6 +143,10 @@ export const EditorCanvasDefaultCardTypes = {
     description: 'Send emails, create drafts, or reply to email threads.',
     type: 'Action',
   },
+  GitHub: {
+    description: 'Get pull requests waiting for your review, your open PRs and issues assigned to you.',
+    type: 'Action',
+  },
   Trigger: {
     description: 'An event that starts the workflow.',
     type: 'Trigger',

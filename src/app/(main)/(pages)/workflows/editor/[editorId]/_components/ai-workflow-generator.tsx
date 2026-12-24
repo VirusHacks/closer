@@ -30,6 +30,7 @@ interface GeneratedNode {
   title: string
   description: string
   position: { x: number; y: number }
+  metadata?: Record<string, unknown>
 }
 
 interface GeneratedWorkflow {
@@ -41,10 +42,9 @@ interface GeneratedWorkflow {
 }
 
 const EXAMPLE_PROMPTS = [
-  "When a new file is added to Google Drive, summarize it with AI and post to Slack",
-  "Send a Discord notification when a Google Calendar event starts",
-  "When triggered, send an email and create a Notion page with the details",
-  "Monitor Google Drive for changes, use AI to analyze, then notify via Discord and Slack",
+  "Every weekday at 8am, read my unread email, today's meetings and PRs waiting on me, and DM me a short briefing on Slack",
+  "Every Friday at 5pm, summarise the PRs I opened this week and email me the summary",
+  "When a file changes in Google Drive, summarise it with AI and post to Discord",
 ]
 
 export default function AIWorkflowGenerator({ onApplyWorkflow, existingNodes = [] }: AIWorkflowGeneratorProps) {
@@ -68,7 +68,7 @@ export default function AIWorkflowGenerator({ onApplyWorkflow, existingNodes = [
       const response = await fetch('/api/generate-workflow', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ prompt: prompt.trim() }),
+        body: JSON.stringify({ prompt: prompt.trim(), timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone }),
       })
 
       const data = await response.json()
@@ -118,7 +118,7 @@ export default function AIWorkflowGenerator({ onApplyWorkflow, existingNodes = [
           description: node.description,
           completed: false,
           current: false,
-          metadata: {},
+          metadata: node.metadata ?? {},
           type: node.type as EditorCanvasTypes,
         },
       }
@@ -181,7 +181,7 @@ export default function AIWorkflowGenerator({ onApplyWorkflow, existingNodes = [
             <>
               <div className="space-y-2">
                 <Textarea
-                  placeholder="e.g., When a new file is added to Google Drive, summarize it with AI and post the summary to Slack..."
+                  placeholder="e.g., Every morning at 8, read my unread email and today&apos;s meetings, and DM me a short briefing on Slack"
                   value={prompt}
                   onChange={(e) => setPrompt(e.target.value)}
                   className="min-h-[100px] resize-none border-neutral-800 bg-neutral-900 placeholder:text-neutral-500"

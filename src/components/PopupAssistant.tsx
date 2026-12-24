@@ -8,14 +8,17 @@ import { Input } from "@/components/ui/input"
 import { Mic, MicOff, Send, Copy, Minimize2, MessageCircle, Volume2, VolumeX } from "lucide-react"
 
 export function PopupAssistant() {
-  const [messages, setMessages] = useState<Array<{ id: string; role: "user" | "assistant"; content: string }>>([])
+  const [messages, setMessages] = useState<
+    Array<{ id: string; role: "user" | "assistant"; content: string; sources?: { name: string; ok: boolean; count: number; note?: string }[] }>
+  >([])
+  const [isThinking, setIsThinking] = useState(false)
   const [input, setInput] = useState("")
   const [isListening, setIsListening] = useState(false)
   const [transcript, setTranscript] = useState("")
   const [isSpeechRecognitionSupported, setIsSpeechRecognitionSupported] = useState(false)
   const [isExpanded, setIsExpanded] = useState(false)
   const [isSpeaking, setIsSpeaking] = useState(false)
-  const [isMuted, setIsMuted] = useState(false)
+  const [isMuted, setIsMuted] = useState(true)
 
   const recognitionRef = useRef<any>(null)
   // eslint-disable-next-line no-undef
@@ -83,37 +86,36 @@ export function PopupAssistant() {
     }
   }
 
+  const ask = async (text: string) => {
+    const question = text.trim()
+    if (!question || isThinking) return
+    const userMessage = { id: `${Date.now()}-u`, role: "user" as const, content: question }
+    const next = [...messages, userMessage]
+    setMessages(next)
+    setInput("")
+    setTranscript("")
+    setIsThinking(true)
+    try {
+      const response = await fetch("/api/assistant", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ messages: next.map(({ role, content }) => ({ role, content })) }),
+      })
+      const data = await response.json()
+      setMessages((prev) => [
+        ...prev,
+        { id: `${Date.now()}-a`, role: "assistant", content: data.content ?? data.error ?? "No answer", sources: data.sources },
+      ])
+    } catch (error) {
+      setMessages((prev) => [...prev, { id: `${Date.now()}-a`, role: "assistant", content: "I could not reach the assistant. Try again." }])
+    } finally {
+      setIsThinking(false)
+    }
+  }
+
   const handleSendMessage = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (input.trim()) {
-      try {
-        const userMessage = { id: Date.now().toString(), role: "user" as const, content: input }
-        setMessages((prev) => [...prev, userMessage]) // Add user message to UI
-
-        const response = await fetch("https://virushacks.app.n8n.cloud/webhook/aichat", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            query: input, // Send only the query
-          }),
-        })
-
-        if (response.ok) {
-          const data = await response.json()
-          const assistantMessage = { id: Date.now().toString(), role: "assistant" as const, content: data.output }
-
-          setMessages((prev) => [...prev, assistantMessage]) // Add assistant message to UI
-          speakText(data.output) // Speak the response
-        } else {
-          console.error("Error fetching response:", await response.text())
-        }
-
-        setInput("")
-        setTranscript("")
-      } catch (error) {
-        console.error("Error sending message:", error)
-      }
-    }
+    await ask(input)
   }
 
   useEffect(() => {
@@ -144,7 +146,7 @@ export function PopupAssistant() {
       {isExpanded && (
         <div className="w-full h-full bg-background border border-border rounded-3xl shadow-lg flex flex-col overflow-hidden">
           <div className="p-4 flex justify-between items-center border-b">
-            <span className="font-semibold">Assistant</span>
+            <span className="font-semibold">Ask Commando</span>
             <Button size="icon" variant="ghost" onClick={() => setIsExpanded(false)}>
               <Minimize2 className="h-4 w-4" />
             </Button>
@@ -153,15 +155,52 @@ export function PopupAssistant() {
             {messages.map((m) => (
               <div key={m.id} className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}>
                 <div
-                  className={`max-w-[80%] p-2 rounded-lg text-sm ${m.role === "user" ? "bg-primary text-primary-foreground" : "bg-secondary text-secondary-foreground"}`}
+                  className={`max-w-[85%] p-3 rounded-lg text-sm whitespace-pre-wrap leading-relaxed ${m.role === "user" ? "bg-primary text-primary-foreground" : "bg-secondary text-secondary-foreground"}`}
+                  data-role={m.role}
                 >
                   {m.content}
+                  {m.sources && (
+                    <div className="mt-2 flex flex-wrap gap-1.5" data-testid="assistant-sources">
+                      {m.sources.map((s) => (
+                        <span
+                          key={s.name}
+                          className={`rounded-full px-2 py-0.5 text-[11px] ${s.ok ? "bg-emerald-500/15 text-emerald-300" : "bg-neutral-500/15 text-neutral-400"}`}
+                        >
+                          {s.ok ? `Read ${s.name} · ${s.count}` : `${s.name} ${s.note ?? "unavailable"}`}
+                        </span>
+                      ))}
+                    </div>
+                  )}
                   <Button size="icon" variant="ghost" className="h-4 w-4 ml-1" onClick={() => handleCopy(m.content)}>
                     <Copy className="h-3 w-3" />
                   </Button>
                 </div>
               </div>
             ))}
+            {messages.length === 0 && (
+              <div className="space-y-2" data-testid="assistant-starters">
+                <p className="text-sm text-muted-foreground">
+                  Ask about your day. I read your connected Gmail, Calendar and GitHub when you ask.
+                </p>
+                {["What needs my attention today?", "Summarise my unread email", "Which pull requests are waiting on me?"].map((q) => (
+                  <button
+                    key={q}
+                    type="button"
+                    onClick={() => ask(q)}
+                    className="block w-full rounded-lg border border-border px-3 py-2 text-left text-sm hover:bg-secondary"
+                  >
+                    {q}
+                  </button>
+                ))}
+              </div>
+            )}
+            {isThinking && (
+              <div className="flex justify-start" data-testid="assistant-thinking">
+                <span className="rounded-lg bg-secondary px-3 py-2 text-sm text-muted-foreground animate-pulse">
+                  Reading your mail, calendar and GitHub…
+                </span>
+              </div>
+            )}
             {transcript && (
               <div className="flex justify-start">
                 <span className="max-w-[80%] p-2 rounded-lg bg-yellow-200 text-yellow-900 text-sm">
@@ -178,7 +217,7 @@ export function PopupAssistant() {
               <Input
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
-                placeholder="Type your message..."
+                placeholder="Ask about your mail, meetings or PRs…"
                 className="flex-grow text-sm"
               />
               <Button type="submit" size="icon" className="h-10 w-12">

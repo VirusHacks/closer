@@ -13,6 +13,7 @@ import { processThinkResult, getProjectAgents, expireOldMessages } from '@/lib/a
 import { listActiveProjectIds, runDailyForecast } from '@/lib/forecast/jobs'
 import { runChain } from '@/lib/network/runner'
 import { syncJiraConnection } from '@/lib/integrations/jira/sync'
+import { runDueSchedules } from '@/lib/workflow/run'
 
 // ==========================================
 // 1. Agent Think Cycle
@@ -346,7 +347,17 @@ export const jiraSync = inngest.createFunction(
 )
 
 // Export all functions for the serve handler
+// ==========================================
+// 7. Personal workflows on a schedule
+// ==========================================
+export const workflowSchedules = inngest.createFunction(
+  { id: 'workflow-schedules', name: 'Workflows: run scheduled workflows', retries: 0 },
+  { cron: '*/5 * * * *' },
+  async ({ step }) => step.run('run-due-workflows', () => runDueSchedules()),
+)
+
 export const inngestFunctions = [
+  workflowSchedules,
   jiraSyncFanOut,
   jiraSync,
   agentThink,

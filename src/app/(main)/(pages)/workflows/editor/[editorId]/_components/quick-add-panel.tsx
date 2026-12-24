@@ -24,7 +24,7 @@ const quickAddCategories = [
   {
     name: 'Start Here',
     description: 'Begin your workflow',
-    items: ['Google Drive', 'Trigger'],
+    items: ['Schedule Trigger', 'Google Drive', 'Trigger'],
     showWhen: 'no-trigger',
   },
   {
@@ -36,7 +36,7 @@ const quickAddCategories = [
   {
     name: 'Process Data',
     description: 'Transform and analyze',
-    items: ['AI', 'Condition', 'Notion'],
+    items: ['Gmail Read', 'Google Calendar', 'GitHub', 'AI', 'Condition', 'Notion'],
     showWhen: 'has-trigger',
   },
   {

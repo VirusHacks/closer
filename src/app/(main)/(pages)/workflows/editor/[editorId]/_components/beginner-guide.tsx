@@ -80,7 +80,7 @@ const BeginnerGuide = ({ nodes, onDismiss, onStepAction, className }: Props) => 
   useEffect(() => {
     guideSteps.forEach((step, index) => {
       if (step.checkCondition(nodes) && !completedSteps.includes(index)) {
-        setCompletedSteps(prev => [...prev, index])
+        setCompletedSteps(prev => (prev.includes(index) ? prev : [...prev, index]))
         if (index === currentStep && index < guideSteps.length - 1) {
           setCurrentStep(index + 1)
         }

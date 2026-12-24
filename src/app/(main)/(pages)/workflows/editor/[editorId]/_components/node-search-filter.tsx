@@ -17,7 +17,7 @@ type Props = {
 // Categorize node types for better organization
 const nodeCategories = {
   Triggers: ['Trigger', 'Google Drive', 'Schedule Trigger'],
-  Integrations: ['Slack', 'Discord', 'Notion', 'Google Calendar'],
+  Integrations: ['Gmail Read', 'Gmail Send', 'Google Calendar', 'GitHub', 'Slack', 'Discord', 'Notion'],
   Communication: ['Email', 'Custom Webhook', 'HTTP Request'],
   'AI & Logic': ['AI', 'Condition', 'Wait'],
   'Data Processing': ['Text Formatter', 'Data Filter', 'Code'],

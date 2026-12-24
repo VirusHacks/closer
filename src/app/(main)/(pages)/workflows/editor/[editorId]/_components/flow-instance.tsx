@@ -8,6 +8,7 @@ import {
   onFlowPublish,
 } from '../_actions/workflow-connections'
 import { toast } from 'sonner'
+import RunNow from './run-now'
 import { Loader2, Save, Upload, Play, CheckCircle2, XCircle, ChevronDown, ChevronUp, CloudOff, Cloud } from 'lucide-react'
 import {
   Dialog,
@@ -312,6 +313,29 @@ function getFirstNodeType(nodes: any[], edges: any[]): string {
   return 'default'
 }
 
+/** Steps in the order they will run (same order the server uses: inputs before outputs). */
+function stepOrder(nodes: any[], edges: any[]) {
+  const indeg = new Map<string, number>(nodes.map((n) => [n.id, 0]))
+  edges.forEach((e) => indeg.set(e.target, (indeg.get(e.target) ?? 0) + 1))
+  const queue = nodes.filter((n) => !indeg.get(n.id))
+  const out: any[] = []
+  while (queue.length) {
+    const n = queue.shift()
+    out.push(n)
+    edges
+      .filter((e) => e.source === n.id)
+      .forEach((e) => {
+        const d = (indeg.get(e.target) ?? 1) - 1
+        indeg.set(e.target, d)
+        if (d === 0) {
+          const t = nodes.find((x) => x.id === e.target)
+          if (t) queue.push(t)
+        }
+      })
+  }
+  return out
+}
+
 const FlowInstance = ({ children, edges, nodes }: Props) => {
   const pathname = usePathname()
   const [isFlow, setIsFlow] = useState<string[]>([])
@@ -568,6 +592,22 @@ const FlowInstance = ({ children, edges, nodes }: Props) => {
     }
   }, [pathname, nodes, edges, calculateFlowPath, testConfig, testDataValues])
 
+  // Run now: save what is on the canvas, then run it for real
+  const workflowIdFromPath = pathname.split('/').pop() || ''
+  const saveBeforeRun = useCallback(async () => {
+    await onCreateNodesEdges(
+      workflowIdFromPath,
+      JSON.stringify(nodes),
+      JSON.stringify(edges),
+      JSON.stringify(calculateFlowPath())
+    )
+  }, [workflowIdFromPath, nodes, edges, calculateFlowPath])
+  const plannedSteps = React.useMemo(
+    () =>
+      stepOrder(nodes as any[], edges as any[]).map((n: any) => ({ id: n.id, title: n.data?.title || n.type })),
+    [nodes, edges]
+  )
+
   const toggleLogExpand = (index: number) => {
     const newExpanded = new Set(expandedLogs)
     if (newExpanded.has(index)) {
@@ -645,6 +685,13 @@ const FlowInstance = ({ children, edges, nodes }: Props) => {
             </>
           )}
         </Button>
+
+        <RunNow
+          workflowId={workflowIdFromPath}
+          disabled={!canTest}
+          onBeforeRun={saveBeforeRun}
+          plannedSteps={plannedSteps}
+        />
 
         <Button
           disabled={!canPublish || isPublishing}

@@ -117,6 +117,7 @@ export type EditorCanvasTypes =
   | 'Text Formatter'
   | 'Data Filter'
   | 'Code'
+  | 'GitHub'
 
 export type EditorCanvasCardType = {
   title: string

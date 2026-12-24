@@ -153,6 +153,25 @@ model Workflows {
   successfulRuns    Int       @default(0)
   User              User      @relation(fields: [userId], references: [clerkId])
   userId            String
+  runs              WorkflowRun[]
+}
+
+/// One real execution of a workflow (Run now, schedule, or Drive change).
+model WorkflowRun {
+  id          String    @id @default(uuid())
+  workflowId  String
+  workflow    Workflows @relation(fields: [workflowId], references: [id], onDelete: Cascade)
+  userId      String
+  trigger     String    // manual | schedule | drive
+  status      String    // success | error
+  error       String?
+  startedAt   DateTime  @default(now())
+  durationMs  Int       @default(0)
+  steps       Json      // [{ nodeId, type, title, status, ms, summary }]
+  output      Json?
+
+  @@index([workflowId, startedAt])
+  @@index([userId, startedAt])
 }
 
 model Project {

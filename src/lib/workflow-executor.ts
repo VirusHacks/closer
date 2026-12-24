@@ -7,6 +7,14 @@ import { postContentToWebHook } from '@/app/(main)/(pages)/connections/_actions/
 import { onCreateNewPageInDatabase } from '@/app/(main)/(pages)/connections/_actions/notion-connection'
 import { postMessageToSlack } from '@/app/(main)/(pages)/connections/_actions/slack-connection'
 import { generateTextSafe, NoLLMProviderError, NO_PROVIDER_MESSAGE } from '@/lib/llm'
+import {
+  calendarCreate,
+  calendarRead,
+  githubMyWork,
+  gmailRead,
+  gmailSend,
+  slackSend,
+} from '@/lib/workflow/live-steps'
 
 export interface WorkflowNode {
   id: string
@@ -50,6 +58,8 @@ export interface ExecutionContext {
   logs: ExecutionLog[]
   // User credentials
   credentials: {
+    /** Clerk user id. When set, real runs call Google, GitHub and Slack directly with this user's tokens. */
+    userId?: string
     googleAccessToken?: string
     googleRefreshToken?: string
     discordWebhookUrl?: string
@@ -61,6 +71,8 @@ export interface ExecutionContext {
   }
   // Is this a test execution?
   isTest?: boolean
+  /** Step names by node id, so the AI step can label what each earlier step gave it */
+  nodeTitles?: Record<string, string>
 }
 
 export interface ExecutionResult {
@@ -182,7 +194,15 @@ async function executeGmailRead(
   context: ExecutionContext
 ): Promise<{ success: boolean; output: any; error?: string }> {
   const config = node.data.metadata?.gmailReadConfig || {}
-  
+
+  if (!context.isTest && context.credentials.userId) {
+    try {
+      return { success: true, output: await gmailRead(context.credentials.userId, config) }
+    } catch (error: any) {
+      return { success: false, output: null, error: error.message }
+    }
+  }
+
   if (!context.credentials.googleAccessToken) {
     return { success: false, output: null, error: 'Google not connected' }
   }
@@ -252,8 +272,8 @@ async function executeGmailSend(
   edges: WorkflowEdge[]
 ): Promise<{ success: boolean; output: any; error?: string }> {
   const config = node.data.metadata?.gmailSendConfig || {}
-  
-  if (!context.credentials.googleAccessToken) {
+
+  if (!context.credentials.googleAccessToken && !context.credentials.userId) {
     return { success: false, output: null, error: 'Google not connected' }
   }
 
@@ -266,6 +286,23 @@ async function executeGmailSend(
 
   if (!to) {
     return { success: false, output: null, error: 'Recipient email (to) is required' }
+  }
+
+  if (!context.isTest && context.credentials.userId) {
+    try {
+      const out = await gmailSend(context.credentials.userId, {
+        to,
+        cc,
+        bcc,
+        subject,
+        body,
+        html: config.bodyType === 'html' || config.useHtml,
+        draft: config.action === 'draft',
+      })
+      return { success: true, output: out }
+    } catch (error: any) {
+      return { success: false, output: null, error: error.message }
+    }
   }
 
   // In test mode, return mock data
@@ -326,12 +363,41 @@ async function executeGoogleCalendar(
   edges: WorkflowEdge[]
 ): Promise<{ success: boolean; output: any; error?: string }> {
   const config = node.data.metadata?.calendarConfig || {}
-  
+  // The editor stores `action` (create | read | list | search …); older flows store `actionType`.
+  const actionType =
+    config.actionType || (['read', 'list', 'search', 'today', 'upcoming'].includes(config.action) ? 'read' : 'create')
+
+  if (!context.isTest && context.credentials.userId) {
+    try {
+      if (actionType === 'read') {
+        return { success: true, output: await calendarRead(context.credentials.userId, config) }
+      }
+      const title = resolveTemplate(config.title || 'New event', context, node.id, edges)
+      const description = resolveTemplate(config.description || '', context, node.id, edges)
+      const eventDate = config.date || new Date().toISOString().split('T')[0]
+      const start = new Date(`${eventDate}T${config.time || '09:00'}`)
+      const end = new Date(start.getTime() + (parseInt(config.duration) || 30) * 60000)
+      const out = await calendarCreate(context.credentials.userId, {
+        summary: title,
+        description,
+        location: config.location,
+        start,
+        end,
+        timeZone: config.timeZone || config.timezone,
+        attendees: String(config.attendees || '')
+          .split(',')
+          .map((e: string) => e.trim())
+          .filter(Boolean),
+      })
+      return { success: true, output: out }
+    } catch (error: any) {
+      return { success: false, output: null, error: error.message }
+    }
+  }
+
   if (!context.credentials.googleAccessToken) {
     return { success: false, output: null, error: 'Google not connected' }
   }
-
-  const actionType = config.actionType || 'create'
 
   // In test mode, return mock data
   if (context.isTest) {
@@ -1024,6 +1090,7 @@ export async function executeNode(
         if (sourceNodes.length > 0) {
           inputData = context.nodeOutputs[sourceNodes[0]] || context.trigger.data
         }
+        const gathered = gatheredOutputs(context, context.nodeTitles ?? {})
 
         // Get AI configuration from node metadata or workflow config
         const aiConfig = node.data.metadata?.aiConfig || workflowConfig?.aiConfig || {}
@@ -1035,10 +1102,14 @@ export async function executeNode(
         // If no user prompt, generate based on node description and input
         if (!userPrompt) {
           const description = node.data.description || 'Process the following data'
-          userPrompt = `${description}\n\nInput Data:\n${typeof inputData === 'string' ? inputData : JSON.stringify(inputData, null, 2)}`
+          const input = Object.keys(gathered).length > 1 ? gathered : inputData
+          userPrompt = `${description}\n\nInput Data:\n${typeof input === 'string' ? input : JSON.stringify(input, null, 2)}`
         } else {
-          // Resolve template variables in the prompt
-          userPrompt = resolveTemplate(userPrompt, context, node.id, edges)
+          // Resolve template variables in the prompt; {{gathered}} = every earlier step's output, by step name
+          userPrompt = resolveTemplate(userPrompt, context, node.id, edges).replace(
+            /\{\{gathered\}\}/g,
+            JSON.stringify(gathered, null, 2)
+          )
         }
 
         // Call AI API with configuration
@@ -1117,6 +1188,16 @@ export async function executeNode(
           return { success: true, output: { sent: false, message, testMode: true } }
         }
 
+        if (context.credentials.userId) {
+          try {
+            const channel = slackConfig.channel || context.credentials.slackChannels?.[0]
+            const out = await slackSend(context.credentials.userId, message, channel)
+            return { success: true, output: { ...out, message } }
+          } catch (error: any) {
+            return { success: false, output: null, error: error.message }
+          }
+        }
+
         if (context.credentials.slackAccessToken && context.credentials.slackChannels?.length) {
           const channels = context.credentials.slackChannels.map(c => ({ label: '', value: c }))
           await postMessageToSlack(context.credentials.slackAccessToken, channels, message)
@@ -1167,6 +1248,29 @@ export async function executeNode(
           return { success: true, output: { created: true, content } }
         }
         return { success: false, output: null, error: 'Notion not configured' }
+      }
+
+      case 'GitHub': {
+        const githubConfig = node.data.metadata?.githubConfig || {}
+        if (context.isTest) {
+          return {
+            success: true,
+            output: {
+              username: 'you',
+              reviewRequests: [{ title: 'Sample PR waiting for your review', repo: 'you/app', number: 12, url: '', updated: new Date().toISOString() }],
+              myPullRequests: [],
+              assignedIssues: [],
+              counts: { reviewRequests: 1, myPullRequests: 0, assignedIssues: 0 },
+              testMode: true,
+            },
+          }
+        }
+        if (!context.credentials.userId) return { success: false, output: null, error: 'GitHub not connected' }
+        try {
+          return { success: true, output: await githubMyWork(context.credentials.userId, githubConfig) }
+        } catch (error: any) {
+          return { success: false, output: null, error: error.message }
+        }
       }
 
       case 'Gmail Read':
@@ -1237,6 +1341,18 @@ export async function executeNode(
   } catch (error: any) {
     return { success: false, output: null, error: error.message }
   }
+}
+
+/** Every earlier step's output, keyed by the step's name (trigger excluded). */
+function gatheredOutputs(context: ExecutionContext, titles: Record<string, string>) {
+  const out: Record<string, unknown> = {}
+  for (const [id, value] of Object.entries(context.nodeOutputs)) {
+    if (value === undefined || value === null) continue
+    const name = titles[id] || id
+    if (/trigger/i.test(name) && typeof value === 'object' && (value as any)?.type === 'schedule') continue
+    out[name] = value
+  }
+  return out
 }
 
 /**
@@ -1324,6 +1440,7 @@ export async function executeWorkflow(
 
   // Build execution order
   const executionOrder = buildExecutionOrder(nodes, edges)
+  context.nodeTitles = Object.fromEntries(nodes.map((n) => [n.id, n.data?.title || n.type]))
   
   context.logs.push({
     timestamp: new Date(),
