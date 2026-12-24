@@ -17,8 +17,8 @@ Same checkpoints, two methods. Self-calibration may only use milestones that had
 
 | Method | Checkpoints | P50 met | P85 met | P95 met | Median P50 error | Verdict |
 |---|---|---|---|---|---|---|
-| Steady pace only | 197 | 28% | 47% | 53% | 72% | OPTIMISTIC |
-| Self-calibrated | 197 | 54% | 91% | 94% | 71% | CALIBRATED |
+| Steady pace only | 131 | 33% | 55% | 60% | 66% | OPTIMISTIC |
+| Self-calibrated | 131 | 51% | 82% | 88% | 70% | CALIBRATED |
 
 ## By repository
 

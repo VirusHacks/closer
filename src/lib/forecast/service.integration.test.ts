@@ -142,7 +142,7 @@ suite('forecast service (database)', () => {
     expect(before.calibration).toBeNull()
     expect(before.warnings.join(' ')).toMatch(/Not yet calibrated/)
 
-    // Three completed sprints, each holding 2 done items per week for 4 weeks:
+    // Three completed sprints, each holding 3 done items per week for 4 weeks:
     // slow relative to the team's 5.5/week, so the true stretch is > 1.
     const done = await db.issue.findMany({ where: { projectId, status: 'DONE' }, orderBy: { completedAt: 'asc' } })
     const byWeek = new Map<number, string[]>()
@@ -152,7 +152,7 @@ suite('forecast service (database)', () => {
     }
     for (let sIdx = 0; sIdx < 3; sIdx++) {
       const weeks = [0, 1, 2, 3].map((k) => sIdx * 4 + k)
-      const ids = weeks.flatMap((w) => (byWeek.get(w) ?? []).slice(0, 2))
+      const ids = weeks.flatMap((w) => (byWeek.get(w) ?? []).slice(0, 3))
       const firstWeekItem = done.find((d: { id: string }) => d.id === ids[0])
       const sprint = await db.sprint.create({
         data: {

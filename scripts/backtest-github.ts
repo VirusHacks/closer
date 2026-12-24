@@ -243,6 +243,19 @@ async function main() {
     `docs/forecast-calibration${suffix}.json`,
     JSON.stringify({ generatedAt: new Date().toISOString(), mode: MODE, overall, withHistory, steadyOnSameSet, selfCalibrated, byRepo, points }, null, 2),
   )
+  // Small summary the app shows as evidence (kept in the bundle; the full report stays in docs/).
+  if (MODE === 'milestone') {
+    const evidence = {
+      generatedAt: new Date().toISOString().slice(0, 10),
+      repositories: REPOS.length,
+      milestones: new Set(calibrated.map((p) => p.label)).size,
+      checkpoints: selfCalibrated.points,
+      steadyPace: steadyOnSameSet.coverage,
+      selfCalibrated: selfCalibrated.coverage,
+      medianP50Error: { steadyPace: steadyOnSameSet.medianAbsoluteP50Error, selfCalibrated: selfCalibrated.medianAbsoluteP50Error },
+    }
+    fs.writeFileSync('src/lib/forecast/calibration-evidence.json', JSON.stringify(evidence, null, 2) + '\n')
+  }
   console.log('\n' + md)
 }
 

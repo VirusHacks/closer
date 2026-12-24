@@ -23,6 +23,8 @@ export interface MoneyForecast {
   weeksOfBudgetLeft: number | null
   weeklyRunRate: number
   revenue: number | null
+  costToDate: number
+  budget: number | null
 }
 
 export function costForDuration(
@@ -70,5 +72,15 @@ export function forecastMoney(
     margin = { p50: m50, p85: m85, p50Percent: m50 / revenue, p85Percent: m85 / revenue }
   }
 
-  return { totalCost, overBudgetProbability, budgetVariance, margin, weeksOfBudgetLeft, weeklyRunRate, revenue }
+  return {
+    totalCost,
+    overBudgetProbability,
+    budgetVariance,
+    margin,
+    weeksOfBudgetLeft,
+    weeklyRunRate,
+    revenue,
+    costToDate: economics.costToDate,
+    budget: economics.budget != null && economics.budget > 0 ? economics.budget : null,
+  }
 }

@@ -1060,7 +1060,7 @@ function WhatIfScenariosView({ projectId }: { projectId: string }) {
 // COMMITMENTS VIEW - TRAFFIC LIGHT CARDS
 // ==========================================
 
-function CommitmentsView({ projectId }: { projectId: string }) {
+export function CommitmentsView({ projectId }: { projectId: string }) {
   const [commitments, setCommitments] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [showNewPromiseModal, setShowNewPromiseModal] = useState(false);

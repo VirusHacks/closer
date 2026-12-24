@@ -53,7 +53,11 @@ function createClient() {
           const status = (statusFromUpdateData(args.data) ?? 'TODO') as IssueStatusValue
           // Explicit timestamps (imports, backfills) win over automatic ones.
           const data = args.data as Record<string, unknown>
-          const changedAt = explicitDate(data.completedAt) ?? explicitDate(data.startedAt) ?? now
+          const changedAt =
+            (status === 'DONE' ? explicitDate(data.completedAt) : undefined) ??
+            (status === 'IN_PROGRESS' || status === 'IN_REVIEW' ? explicitDate(data.startedAt) : undefined) ??
+            explicitDate(data.createdAt) ??
+            now
           args.data = { ...timestampsForTransition(null, status, changedAt), ...args.data }
           // Make sure we get the id/projectId back even when the caller selects other fields.
           if (args.select) args.select = { ...args.select, id: true, projectId: true }

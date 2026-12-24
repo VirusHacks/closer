@@ -11,9 +11,11 @@
 import { db } from '@/lib/db'
 import { AccessError, requireProjectAccess } from '@/lib/auth/project-access'
 import {
+  compareCustomOption,
   compareDeliveryOptions,
   getForecast,
   saveForecast,
+  type CustomOptionInput,
   type ForecastDTO,
   type OptionsComparisonDTO,
 } from '@/lib/forecast/service'
@@ -424,5 +426,42 @@ export async function getCommitmentHealthDashboard(projectId: string) {
     }
   } catch (error) {
     return fail(error, 'getCommitmentHealthDashboard')
+  }
+}
+
+// ==========================================
+// SCOPES (what can be forecast)
+// ==========================================
+
+export async function listForecastScopes(projectId: string) {
+  try {
+    await requireProjectAccess(projectId)
+    const sprints = await db.sprint.findMany({
+      where: { projectId, status: { in: ['ACTIVE', 'PLANNED'] } },
+      select: {
+        id: true,
+        name: true,
+        status: true,
+        _count: { select: { issues: { where: { status: { not: 'DONE' }, isArchived: false } } } },
+      },
+      orderBy: [{ status: 'asc' }, { startDate: 'asc' }],
+    })
+    return {
+      success: true as const,
+      sprints: sprints.map((s) => ({ id: s.id, name: s.name, status: s.status, openItems: s._count.issues })),
+    }
+  } catch (error) {
+    return fail(error, 'listForecastScopes')
+  }
+}
+
+/** Try a manager-defined combination of changes against the current forecast. */
+export async function tryCustomDeliveryOption(projectId: string, scope: ForecastScope, input: CustomOptionInput) {
+  try {
+    await requireProjectAccess(projectId)
+    const comparison = await compareCustomOption(projectId, scope, input)
+    return { success: true as const, comparison }
+  } catch (error) {
+    return fail(error, 'tryCustomDeliveryOption')
   }
 }

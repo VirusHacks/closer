@@ -41,3 +41,4 @@ certificates
 /mcp-server/node_modules
 # forecast backtest API cache
 /.cache
+/.claude/launch.json

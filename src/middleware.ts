@@ -1,5 +1,5 @@
 import { clerkMiddleware, createRouteMatcher } from '@clerk/nextjs/server'
-import { NextResponse } from 'next/server'
+import { NextResponse, type NextFetchEvent, type NextRequest } from 'next/server'
 
 const isPublicRoute = createRouteMatcher([
   '/sign-in(.*)',
@@ -8,10 +8,18 @@ const isPublicRoute = createRouteMatcher([
   '/api/clerk-webhook(.*)',
   '/api/auth/callback(.*)',
   '/api/github/webhook(.*)',
+  // Inngest calls this from its own servers; requests are verified with INNGEST_SIGNING_KEY.
+  '/api/inngest(.*)',
+  // Google Drive push notifications (matched by channel resource id in the handler).
+  '/api/drive-activity/notification(.*)',
+  '/privacy',
+  '/terms',
   '/',
 ])
 
-export default clerkMiddleware(async (auth, req) => {
+
+
+const withClerk = clerkMiddleware(async (auth, req) => {
   if (!isPublicRoute(req)) {
     const { userId } = await auth()
     
@@ -22,6 +30,12 @@ export default clerkMiddleware(async (auth, req) => {
     }
   }
 })
+
+export default function middleware(req: NextRequest, event: NextFetchEvent) {
+  // Local-only design previews with fixture data skip auth entirely (the pages 404 outside `next dev`).
+  if (process.env.NODE_ENV === 'development' && req.nextUrl.pathname.startsWith('/dev/')) return NextResponse.next()
+  return withClerk(req, event)
+}
 
 export const config = {
   matcher: [

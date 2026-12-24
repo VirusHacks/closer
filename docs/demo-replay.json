@@ -1,0 +1,66 @@
+{
+  "repo": "mattermost/mattermost-webapp",
+  "releases": [
+    "v7.3.0",
+    "v7.4.0",
+    "v7.5.0",
+    "v7.6.0",
+    "v7.7.0"
+  ],
+  "currentRelease": "v7.7.0",
+  "projectId": "8ab3b96a-2b68-40e2-86c5-91ee625190f9",
+  "projectKey": "MM6592",
+  "replayPoint": "2026-12-24T05:02:06.591Z",
+  "originalReplayPoint": "2022-12-14T03:24:24.000Z",
+  "shiftDays": 1471,
+  "importedItems": 218,
+  "remainingInCurrentRelease": 61,
+  "paceAtReplay": {
+    "weekly": [
+      0,
+      5,
+      17,
+      3,
+      4,
+      9,
+      16,
+      10,
+      3,
+      6,
+      12,
+      24
+    ],
+    "mean": 9.083333333333334
+  },
+  "spreadsheetPromise": "2027-02-09T05:15:19.251Z",
+  "actualFinishOfCurrentRelease": "2027-02-24T15:07:55.591Z",
+  "actualDaysAfterPromise": 15,
+  "illustrative": {
+    "weeklyTeamCost": 14600,
+    "budget": 362000,
+    "contractValue": 453000,
+    "team": [
+      {
+        "id": "demo-owner",
+        "rate": 95
+      },
+      {
+        "id": "demo-dev-1",
+        "rate": 75
+      },
+      {
+        "id": "demo-dev-2",
+        "rate": 70
+      },
+      {
+        "id": "demo-dev-3",
+        "rate": 65
+      },
+      {
+        "id": "demo-dev-4",
+        "rate": 60
+      }
+    ]
+  },
+  "lastFullWeek": "2026-12-21T00:00:00.000Z"
+}

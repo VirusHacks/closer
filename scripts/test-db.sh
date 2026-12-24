@@ -17,7 +17,11 @@ run_checks() {
   set -euo pipefail
   if [[ "${1:-}" == "--migrate" ]]; then
     echo "==> migration check: old schema + data -> latest migration"
-    git show HEAD:prisma/schema.prisma > /tmp/commando-schema-before.prisma
+    latest="$(ls -d prisma/migrations/2*/ | sort | tail -1)"
+    # Schema as it was before the latest migration was introduced.
+    added_in="$(git log --diff-filter=A --format=%H -1 -- "$latest" || true)"
+    before_ref="${added_in:+${added_in}^}"
+    git show "${before_ref:-HEAD}:prisma/schema.prisma" > /tmp/commando-schema-before.prisma
     npx prisma db push --schema /tmp/commando-schema-before.prisma --skip-generate --accept-data-loss >/dev/null
     npx prisma db execute --schema prisma/schema.prisma --stdin <<'SQL'
 INSERT INTO "User" ("clerkId","email","name","updatedAt") VALUES ('m1','m1@example.test','Migration User',NOW());
@@ -26,7 +30,6 @@ INSERT INTO "Issue" ("id","number","title","status","projectId","reporterId","up
  ('mi1',1,'Done before migration','DONE','mp','m1','2026-11-02 10:00:00'),
  ('mi2',2,'Still todo','TODO','mp','m1','2026-11-03 10:00:00');
 SQL
-    latest="$(ls -d prisma/migrations/2*/ | sort | tail -1)"
     npx prisma db execute --schema prisma/schema.prisma --file "${latest}migration.sql"
     npx prisma db push --skip-generate | grep -q "already in sync" && echo "    schema matches after migration"
     node -e '

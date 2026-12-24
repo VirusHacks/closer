@@ -5,7 +5,7 @@ import { backtestMilestone, learnSelfCalibration, type SelfCalibration } from '.
 /**
  * Learn how a project's team really delivers, from its own completed sprints.
  *
- * Each completed sprint is replayed: at 25%, 50% and 75% of the way through,
+ * Each completed sprint is replayed at five points (10% to 70% of the way through):
  * what would a steady-pace forecast have said, and how long did the work
  * actually take? Those ratios correct future forecasts (see calibration.ts).
  * On public GitHub milestones this lifted P85 coverage from 47% to 91%.
@@ -45,7 +45,7 @@ export async function learnProjectCalibration(projectId: string, asOf: Date): Pr
         // Work in a sprint is committed at sprint start, even if the issue was created earlier.
         milestoneItems: items.map((i) => ({ ...i, createdAt: new Date(Math.min(i.createdAt.getTime(), start)) })),
         teamCompletions,
-        checkpoints: [0.25, 0.5, 0.75].map((f) => new Date(start + f * (end - start))),
+        checkpoints: [0.1, 0.25, 0.4, 0.55, 0.7].map((f) => new Date(start + f * (end - start))),
         runs: 2000,
       }),
     )

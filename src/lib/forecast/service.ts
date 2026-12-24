@@ -243,7 +243,7 @@ export function suggestOptions(signals: ProjectSignals, seed: number): ScenarioD
     if (overrun > 0) {
       options.push({
         id: 'change-order',
-        name: `Raise a change order for ${Math.round(overrun).toLocaleString('en-US')}`,
+        name: `Ask the client for a change order of $${Math.round(overrun).toLocaleString('en-US')}`,
         interventions: [{ type: 'CHANGE_ORDER', addedItems: 0, addedRevenue: Math.round(overrun) }],
       })
     }
@@ -293,13 +293,28 @@ export async function compareDeliveryOptions(
     assumptions: r.assumptions,
   })
 
-  const actionable = comparison.ranking.filter((id) => id !== 'baseline' && !id.startsWith('risk-'))
   return {
     baseline: toOption(comparison.baseline),
     options: comparison.scenarios.map(toOption),
     ranking: comparison.ranking,
-    bestOptionId: actionable[0] ?? 'baseline',
+    bestOptionId: pickRecommended(comparison.scenarios, comparison.baseline),
   }
+}
+
+/**
+ * The option to recommend. With a promised date, the chance of keeping it comes
+ * first (in 5-point bands, so noise does not decide) and margin breaks ties;
+ * without one, margin (or cost) decides. Risk checks are never recommended,
+ * and an option must actually improve on the current plan.
+ */
+export function pickRecommended(scenarios: ScenarioResult[], baseline: ScenarioResult): string {
+  const value = (r: ScenarioResult) => (r.money.margin ? r.money.margin.p85 : -r.money.totalCost.p85)
+  const band = (p: number | null) => (p == null ? 0 : Math.floor(p * 20))
+  const candidates = scenarios.filter((r) => !r.id.startsWith('risk-'))
+  const better = candidates.filter((r) => band(r.onTimeProbability) > band(baseline.onTimeProbability) || value(r) > value(baseline))
+  if (better.length === 0) return 'baseline'
+  better.sort((a, b) => band(b.onTimeProbability) - band(a.onTimeProbability) || value(b) - value(a))
+  return better[0].id
 }
 
 function summarize(r: ScenarioResult): string {
@@ -350,4 +365,54 @@ export async function saveForecast(dto: ForecastDTO): Promise<string> {
     },
   })
   return row.id
+}
+
+export interface CustomOptionInput {
+  /** Items moved out of scope. */
+  cutItems?: number
+  /** People added (priced at the team's average weekly cost per person). */
+  addPeople?: number
+  /** Extra hours as a share, e.g. 0.2 = +20%, for `overtimeWeeks`. */
+  overtimeShare?: number
+  overtimeWeeks?: number
+  /** Change order: extra revenue and extra items. */
+  changeOrderRevenue?: number
+  changeOrderItems?: number
+}
+
+export async function compareCustomOption(
+  projectId: string,
+  scope: ForecastScope,
+  input: CustomOptionInput,
+): Promise<OptionsComparisonDTO> {
+  const signals = await loadProjectSignals(projectId, scope)
+  const perPerson = signals.economics.teamSize > 0 ? signals.economics.weeklyTeamCost / signals.economics.teamSize : 0
+  const interventions: ScenarioDefinition['interventions'] = []
+  const parts: string[] = []
+  const clampInt = (v: number | undefined, max: number) => Math.max(0, Math.min(max, Math.round(v ?? 0)))
+
+  const cut = clampInt(input.cutItems, signals.remainingItems)
+  if (cut) {
+    interventions.push({ type: 'REDUCE_SCOPE', items: cut })
+    parts.push(`move ${cut} item${cut === 1 ? '' : 's'} out`)
+  }
+  const people = clampInt(input.addPeople, 20)
+  if (people) {
+    interventions.push({ type: 'ADD_PEOPLE', count: people, weeklyCostPerPerson: perPerson })
+    parts.push(`add ${people} ${people === 1 ? 'person' : 'people'}`)
+  }
+  const share = Math.max(0, Math.min(0.6, input.overtimeShare ?? 0))
+  const weeks = clampInt(input.overtimeWeeks, 26)
+  if (share > 0 && weeks > 0) {
+    interventions.push({ type: 'OVERTIME', extraCapacity: share, weeks })
+    parts.push(`+${Math.round(share * 100)}% hours for ${weeks} week${weeks === 1 ? '' : 's'}`)
+  }
+  const revenue = Math.max(0, input.changeOrderRevenue ?? 0)
+  const coItems = clampInt(input.changeOrderItems, 1000)
+  if (revenue > 0 || coItems > 0) {
+    interventions.push({ type: 'CHANGE_ORDER', addedItems: coItems, addedRevenue: revenue })
+    parts.push(`change order of $${Math.round(revenue).toLocaleString('en-US')}${coItems ? ` for ${coItems} new items` : ''}`)
+  }
+  const name = parts.length ? parts.join(', ').replace(/^./, (c) => c.toUpperCase()) : 'No change'
+  return compareDeliveryOptions(projectId, scope, [{ id: 'custom', name, interventions }])
 }
