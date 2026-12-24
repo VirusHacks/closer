@@ -74,6 +74,7 @@ export interface RunChainResult {
 export interface NetworkDecisionSummary {
   id: string
   optionId: string
+  chainId: string | null
   kind: OptionKind
   status: AgentDecisionStatus
   title: string
@@ -117,6 +118,8 @@ export interface NetworkSnapshot {
   events: StoredNetworkEvent[]
   pendingDecisions: NetworkDecisionSummary[]
   appliedDecisions: NetworkDecisionSummary[]
+  /** Events of the most recent chain in which the agents negotiated (router, critiques, arbiter). */
+  negotiationEvents: StoredNetworkEvent[]
   recentDecisions: NetworkDecisionSummary[]
   latestStatus: StoredNetworkEvent<'STATUS_PUBLISHED'> | null
   latestForecast: StoredNetworkEvent<'FORECAST_UPDATED'> | null
@@ -666,6 +669,11 @@ export async function getNetworkSnapshot(
       )
     : []
 
+  const negotiationChainId = recentEvents.find((e) => e.type === 'ARBITRATED')?.chainId ?? null
+  const negotiationRows = negotiationChainId
+    ? [...(chainMap.get(negotiationChainId) ?? [])].sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime())
+    : []
+
   const latestStatusRow = recentEvents.find((e) => e.type === 'STATUS_PUBLISHED') ?? null
   const latestForecastRow = recentEvents.find((e) => e.type === 'FORECAST_UPDATED') ?? null
 
@@ -682,6 +690,7 @@ export async function getNetworkSnapshot(
     selectedChainId,
     chains,
     events: selectedRows.map(hydrateEvent),
+    negotiationEvents: negotiationRows.map(hydrateEvent),
     pendingDecisions,
     appliedDecisions,
     recentDecisions: decisionSummaries.slice(0, 12),
@@ -756,6 +765,7 @@ export function hydrateEvent(row: {
 
 function hydrateDecision(row: {
   id: string
+  relatedThreadId?: string | null
   status: AgentDecisionStatus
   title: string
   description: string
@@ -776,6 +786,7 @@ function hydrateDecision(row: {
   return {
     id: row.id,
     optionId: String(actionPayload.optionId ?? row.id),
+    chainId: row.relatedThreadId?.startsWith('network:') ? row.relatedThreadId.slice('network:'.length) : null,
     kind: (actionPayload.kind as OptionKind) ?? 'REDUCE_SCOPE',
     status: row.status,
     title: row.title,

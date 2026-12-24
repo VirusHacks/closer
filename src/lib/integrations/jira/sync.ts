@@ -372,8 +372,9 @@ export async function applyJiraSnapshot(input: ApplyInput): Promise<SyncStats> {
       await ensureMember(projectId, m.id, m.rate);
     }
     await ensureAllocation(projectId, ownerId, team[0].rate);
+    // Tickets go to the illustrative developers; the owner (the PM) keeps a cost allocation but no tickets.
     planned.forEach((p, idx) =>
-      assigneeFor.set(p.issue.key, team[idx % team.length].id),
+      assigneeFor.set(p.issue.key, ILLUSTRATIVE_TEAM[idx % ILLUSTRATIVE_TEAM.length].id),
     );
     peopleCount = team.length;
   } else {

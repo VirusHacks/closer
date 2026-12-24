@@ -72,6 +72,10 @@ async function buildPlanningState(projectId: string): Promise<PlanningState> {
     }),
   ])
 
+  // Typical hours per ticket, from this team's real pace: weekly capacity / tickets finished per week
+  // (last 12 weeks). Imported Jira tickets carry no estimates, so a flat guess would misstate load.
+  const hoursPerTicket = typicalHoursPerTicket(issues, members, allocations)
+
   // Build task info
   const tasks: TaskInfo[] = issues.map(issue => ({
     id: issue.id,
@@ -85,7 +89,7 @@ async function buildPlanningState(projectId: string): Promise<PlanningState> {
     sprintId: issue.sprintId,
     dueDate: issue.dueDate?.toISOString() || null,
     startDate: issue.startDate?.toISOString() || null,
-    estimatedHours: 8, // Default estimate if not tracked
+    estimatedHours: hoursPerTicket,
     dependencies: issue.parentId ? [issue.parentId] : [],
     storyPoints: 0,
   }))
@@ -94,7 +98,9 @@ async function buildPlanningState(projectId: string): Promise<PlanningState> {
   const team: CapacityInfo[] = members.map(member => {
     const allocation = allocations.find(a => a.userId === member.userId)
     const memberTasks = tasks.filter(t => t.assigneeId === member.userId && t.status !== 'DONE')
-    const allocatedHours = memberTasks.length * 8 // rough estimate
+    // This week's load is the work a person is actively on, not their whole backlog.
+    const inFlight = memberTasks.filter(t => t.status === 'IN_PROGRESS' || t.status === 'IN_REVIEW')
+    const allocatedHours = Math.round(inFlight.length * hoursPerTicket)
     const totalCapacity = allocation?.totalCapacityHours || 40
     const available = Math.max(0, totalCapacity - allocatedHours)
 
@@ -107,7 +113,7 @@ async function buildPlanningState(projectId: string): Promise<PlanningState> {
       utilizationPercent: totalCapacity > 0 ? (allocatedHours / totalCapacity) * 100 : 0,
       velocity: allocation?.velocityScore || 1.0,
       skills: allocation?.skillTags || [],
-      burnoutRisk: allocation?.burnoutRiskScore || calculateBurnoutFromTasks(memberTasks.length, allocatedHours, totalCapacity),
+      burnoutRisk: allocation?.burnoutRiskScore || calculateBurnoutFromTasks(inFlight.length, allocatedHours, totalCapacity),
       overtimeWeeks: allocation?.consecutiveOvertimeWeeks || 0,
       avgWeeklyHours: allocation?.averageWeeklyHours || 40,
       taskCount: memberTasks.length,
@@ -138,6 +144,22 @@ async function buildPlanningState(projectId: string): Promise<PlanningState> {
   state.deliveryConfidence = calculateDeliveryConfidence(state)
 
   return state
+}
+
+const WEEK_MS = 7 * 24 * 60 * 60 * 1000
+
+function typicalHoursPerTicket(
+  issues: Array<{ status: string; completedAt: Date | null }>,
+  members: Array<{ userId: string }>,
+  allocations: Array<{ userId: string; totalCapacityHours: number | null }>,
+  now = new Date(),
+): number {
+  const since = now.getTime() - 12 * WEEK_MS
+  const done = issues.filter(i => i.status === 'DONE' && i.completedAt && i.completedAt.getTime() >= since && i.completedAt.getTime() <= now.getTime()).length
+  const perWeek = done / 12
+  const capacity = members.reduce((sum, m) => sum + (allocations.find(a => a.userId === m.userId)?.totalCapacityHours || 40), 0)
+  if (perWeek < 0.5 || capacity <= 0) return 8
+  return Math.round(Math.min(40, Math.max(2, capacity / perWeek)) * 10) / 10
 }
 
 function calculateBurnoutFromTasks(taskCount: number, allocatedHours: number, capacity: number): number {

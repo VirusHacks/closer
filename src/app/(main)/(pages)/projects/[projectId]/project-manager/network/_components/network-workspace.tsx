@@ -27,6 +27,7 @@ import { NetworkGraph, type GraphNodeKey } from './network-graph'
 import { ChainTimeline } from './chain-timeline'
 import { DecisionsPanel } from './decisions-panel'
 import { NodeInspector } from './node-inspector'
+import { SimpleNetworkView } from './simple-network-view'
 
 export function NetworkWorkspace({
   projectId,
@@ -49,6 +50,7 @@ export function NetworkWorkspace({
   const [notice, setNotice] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [health, setHealth] = useState<LLMHealthData | null>(null)
+  const [showDetails, setShowDetails] = useState(false)
 
   useEffect(() => {
     fetch('/api/llm/health', { cache: 'no-store' })
@@ -190,13 +192,15 @@ export function NetworkWorkspace({
                 <Badge variant="outline" className="border-white/15 bg-white/5 text-xs text-neutral-300">
                   {snapshot.projectName}
                 </Badge>
-                <Badge variant="outline" className="border-white/15 bg-white/5 text-[11px] text-neutral-400">
-                  Autonomy: {snapshot.autonomyLevel}
-                </Badge>
+                {showDetails && (
+                  <Badge variant="outline" className="border-white/15 bg-white/5 text-[11px] text-neutral-400">
+                    Autonomy: {snapshot.autonomyLevel}
+                  </Badge>
+                )}
                 <LLMProviderBadge health={health} />
                 {jiraSource && <JiraSourceBadge projectId={projectId} source={jiraSource} canSync={canAct} />}
               </div>
-              <p className="mt-1 text-sm text-neutral-300">{statusHeadline}</p>
+              {(showDetails || !hasEvents) && <p className="mt-1 text-sm text-neutral-300">{statusHeadline}</p>}
             </div>
           </div>
 
@@ -264,7 +268,7 @@ export function NetworkWorkspace({
             </div>
             <h2 className="mt-4 text-lg font-semibold text-white">Run your first check</h2>
             <p className="mt-1.5 max-w-md text-sm text-neutral-400">
-              The deterministic role agents will evaluate your delivery forecast, compare real recovery options, assess budget impact, check promised dates, and publish a status summary for every role.
+              Commando’s agents will check the date, test the usual fixes, and recommend one plan for you to approve.
             </p>
             <Button
               onClick={handleRunCheck}
@@ -279,8 +283,26 @@ export function NetworkWorkspace({
               Run check now
             </Button>
           </div>
+        ) : !showDetails ? (
+          <SimpleNetworkView
+            projectId={projectId}
+            snapshot={snapshot}
+            canAct={canAct}
+            busyDecisionId={busyDecisionId}
+            onApprove={handleApprove}
+            onUndo={handleUndo}
+            onShowDetails={() => setShowDetails(true)}
+          />
         ) : (
           <>
+            <button
+              type="button"
+              onClick={() => setShowDetails(false)}
+              className="inline-flex items-center gap-1.5 text-sm text-neutral-400 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#338ced]"
+            >
+              <ArrowLeft className="h-4 w-4" aria-hidden />
+              Back to the simple view
+            </button>
             {/* Top grid: Graph + Node Inspector on left, Chain Timeline on right */}
             <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1.65fr)_minmax(340px,1fr)]">
               <div className="space-y-5">

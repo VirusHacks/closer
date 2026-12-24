@@ -127,7 +127,7 @@ export async function phraseStatusWithGuardrail(
       projectId: options.projectId,
       timeoutMs: 6000,
       temperature: 0.2,
-      maxTokens: 120,
+      maxTokens: 1000, // reasoning models think before answering
       system:
         'Rewrite the provided software project status into one concise executive sentence (under 24 words). STRICT RULES: (1) Use ONLY the exact numbers, dates, dollar figures, and percentages present in the input. Never round, invent, or add any new number. (2) Never use certainty words like "ensures", "guarantees", "certain", or "definitely" for probabilistic odds.',
       prompt: `Template: ${draft.payload.headline}\nFacts:\n- ${draft.payload.facts.join('\n- ')}\n\nOne-line executive status:`,

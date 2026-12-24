@@ -252,3 +252,20 @@ export async function getRoleFeedAction(
     return fail(error, 'getRoleFeedAction')
   }
 }
+
+/** Plain-language explanation of the arbiter's pick (AI-phrased, numbers checked; deterministic fallback). */
+export async function explainRecommendationAction(
+  projectId: string
+): Promise<ActionResult<{ explanation: import('@/lib/network/explain').Explanation }>> {
+  try {
+    const pid = ProjectIdSchema.parse(projectId)
+    await requireProjectAccess(pid)
+    const snapshot = await getNetworkSnapshot(pid)
+    const { explainRecommendation } = await import('@/lib/network/explain')
+    const explanation = await explainRecommendation(snapshot.negotiationEvents, pid)
+    if (!explanation) return { success: false, error: 'No recommendation to explain yet. Run a check first.' }
+    return { success: true, explanation }
+  } catch (error) {
+    return fail(error, 'explainRecommendationAction')
+  }
+}
