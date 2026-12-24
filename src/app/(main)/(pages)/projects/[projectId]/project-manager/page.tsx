@@ -8,6 +8,7 @@ import {
   Users,
   CalendarDays,
   TrendingUp,
+  Network,
   Settings,
   Plus,
 } from 'lucide-react';
@@ -96,20 +97,35 @@ const ProjectDetailPage = async ({ params }: Props) => {
         </div>
       </div>
 
-      {/* Quick actions: the delivery forecast first, then day-to-day tools */}
+      {/* Quick actions: delivery forecast & agent network first, then day-to-day tools */}
       <div className="p-6 pb-2">
-        <div className="grid gap-4 md:grid-cols-3 lg:grid-cols-5">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
           <Link
             href={`/projects/${params.projectId}/project-manager/delivery-engine`}
             className="rounded-lg border p-4 hover:border-primary/50 transition-colors group"
           >
             <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-white/10 group-hover:bg-white/15 transition-colors">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-white/10 group-hover:bg-white/15 transition-colors">
                 <TrendingUp className="h-5 w-5 text-white" />
               </div>
-              <div>
+              <div className="min-w-0">
                 <p className="text-base font-semibold">Delivery forecast</p>
                 <p className="text-sm text-muted-foreground">Dates, odds and cost</p>
+              </div>
+            </div>
+          </Link>
+
+          <Link
+            href={`/projects/${params.projectId}/project-manager/network`}
+            className="rounded-lg border border-[#338ced]/40 bg-[#338ced]/5 p-4 hover:border-[#338ced]/70 transition-colors group"
+          >
+            <div className="flex items-center gap-3">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#338ced]/15 group-hover:bg-[#338ced]/25 transition-colors">
+                <Network className="h-5 w-5 text-[#7ab8ff]" />
+              </div>
+              <div className="min-w-0">
+                <p className="text-base font-semibold">Agent network</p>
+                <p className="text-sm text-muted-foreground">Who knows what, and what&apos;s waiting on you</p>
               </div>
             </div>
           </Link>
