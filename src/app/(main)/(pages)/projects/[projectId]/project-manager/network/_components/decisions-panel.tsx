@@ -55,7 +55,7 @@ export function DecisionsPanel({
         </p>
       ) : (
         <ul className="divide-y divide-white/10">
-          {pendingDecisions.map((d) => {
+          {[...pendingDecisions].sort((a, b) => Number(b.recommended) - Number(a.recommended)).map((d) => {
             const busy = busyDecisionId === d.id
             const anyBusy = busyDecisionId !== null
             const preview = (d.actionPayload.targetIssuesPreview ?? []) as Array<{
@@ -65,6 +65,8 @@ export function DecisionsPanel({
               priority: string
               assigneeName: string | null
             }>
+            const neg = (d.actionPayload as { negotiation?: { stances?: Record<string, 'support' | 'neutral' | 'object'>; proposedBy?: string } }).negotiation
+            const stances = EXPERT_ORDER.filter((r) => neg?.stances?.[r]).map((r) => [r, neg!.stances![r]] as const)
             const isExpanded = expandedId === d.id
             const isRejecting = rejectingId === d.id
             const imp = d.impactEstimate
@@ -77,10 +79,33 @@ export function DecisionsPanel({
                       <span className="font-medium text-white">{d.title}</span>
                       {d.recommended && (
                         <span className="rounded-full bg-white px-2 py-0.5 text-[11px] font-semibold text-black">
-                          Recommended
+                          {neg ? "Arbiter's pick" : 'Recommended'}
+                        </span>
+                      )}
+                      {neg?.proposedBy && neg.proposedBy !== 'OPTIONS' && (
+                        <span className="rounded-full border border-white/15 px-2 py-0.5 text-[11px] text-neutral-300">
+                          Counter-plan from {EXPERT_LABEL[neg.proposedBy] ?? neg.proposedBy}
                         </span>
                       )}
                     </div>
+                    {stances.length > 0 && (
+                      <div className="mt-1.5 flex flex-wrap gap-1" aria-label="Expert stances">
+                        {stances.map(([role, stance]) => (
+                          <span
+                            key={role}
+                            className={`rounded border px-1.5 py-px text-[10px] ${
+                              stance === 'support'
+                                ? 'border-emerald-500/40 text-emerald-300'
+                                : stance === 'object'
+                                  ? 'border-amber-500/40 text-amber-300'
+                                  : 'border-white/10 text-neutral-500'
+                            }`}
+                          >
+                            {EXPERT_LABEL[role] ?? role} {stance === 'support' ? '✓' : stance === 'object' ? '✕' : '–'}
+                          </span>
+                        ))}
+                      </div>
+                    )}
                     <p className="mt-0.5 text-xs text-neutral-400">
                       {imp.safeDateAfter && imp.p85DaysDelta !== null
                         ? `Safe date ${formatDay(imp.safeDateAfter)} (${formatDayShift(imp.p85DaysDelta)})`
@@ -277,3 +302,12 @@ export function DecisionsPanel({
     </section>
   )
 }
+
+const EXPERT_LABEL: Record<string, string> = {
+  DELIVERY: 'Delivery',
+  COST: 'Cost',
+  CAPACITY: 'Capacity',
+  QUALITY: 'Quality',
+  COMMITMENT: 'Commitment',
+}
+const EXPERT_ORDER = ['DELIVERY', 'COST', 'CAPACITY', 'QUALITY', 'COMMITMENT']

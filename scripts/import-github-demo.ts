@@ -3,7 +3,7 @@
  *
  *   GITHUB_TOKEN=$(gh auth token) DATABASE_URL=... npx tsx scripts/import-github-demo.ts \
  *     [--repo mattermost/mattermost-webapp] [--from v7.3.0] [--current v7.7.0] [--at 0.5]
- *     [--owner <clerkId> --owner-email <email> --owner-name <name>]
+ *     [--owner <clerkId> --owner-email <email> --owner-name <name>] [--name "Project name"] [--internal]
  *
  * What is real: every work item, when it was created and when it was finished
  * (merged PRs and completed issues), and which release it shipped in. Each release
@@ -44,6 +44,9 @@ const OWNER = args.owner || 'demo-owner'
 const OWNER_EMAIL = args['owner-email'] || `${OWNER}@example.test`
 const OWNER_NAME = args['owner-name'] || 'Demo owner'
 const REPLAY_FRACTION = Number(args.at || 0.5)
+const PROJECT_NAME = args.name || ''
+// --internal: an in-house product team (no client contract): budget only, so cost and budget risk show and margin does not.
+const INTERNAL = process.argv.includes('--internal')
 const TOKEN = process.env.GITHUB_TOKEN
 const CACHE_DIR = path.join(process.cwd(), '.cache', 'backtest')
 
@@ -141,7 +144,7 @@ async function main() {
   const key = `MM${String(Date.now()).slice(-4)}`
   const description =
     `Replay of ${REPO} releases ${FROM} to ${CURRENT}. Work items and completion times are real (merged PRs and completed issues), ` +
-    `shifted so that ${Math.round(REPLAY_FRACTION * 100)}% through ${CURRENT} is today; ${CURRENT}'s final contents are treated as its planned scope. Team rates, contract value, budget and the ` +
+    `shifted so that ${Math.round(REPLAY_FRACTION * 100)}% through ${CURRENT} is today; ${CURRENT}'s final contents are treated as its planned scope. Team rates, ${INTERNAL ? '' : 'contract value, '}budget and the ` +
     `promised date (work left divided by average pace) are illustrative.`
 
   for (const m of team) {
@@ -158,13 +161,13 @@ async function main() {
   }
   const project = await db.project.create({
     data: {
-      name: `Client portal (replay of ${REPO.split('/')[1]} ${CURRENT})`,
+      name: PROJECT_NAME || `Client portal (replay of ${REPO.split('/')[1]} ${CURRENT})`,
       key,
       description,
       ownerId: OWNER,
       createdAt: shift(historyStart),
-      contractType: 'FIXED_PRICE',
-      contractValue,
+      contractType: INTERNAL ? 'INTERNAL' : 'FIXED_PRICE',
+      contractValue: INTERNAL ? null : contractValue,
       totalBudget: budget,
       budgetStartDate: shift(historyStart),
       targetDate: (() => {

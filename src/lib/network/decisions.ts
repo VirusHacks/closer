@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto'
 import type { Prisma, RecommendationType } from '@prisma/client'
 import { db } from '@/lib/db'
 import { NEXT_RELEASE_SPRINT_NAME, roundMoney } from './constants'
+import { describeWriteBack, writeBackScopeMove } from '@/lib/integrations/jira/writeback'
 import { parseEventPayload, type OptionKind, type StoredNetworkEvent } from './events'
 import { runDeveloperStep, type AffectedIssueRecord } from './agents/developer-agent'
 import { selectLowestPriorityIssues } from './agents/options-agent'
@@ -209,8 +210,15 @@ export async function approveAndApplyDecision(
       newSprintName: nextReleaseSprint.name,
     }))
 
+    // Mirror the move into Jira when the project syncs from Jira with write-back on.
+    const jira = await writeBackScopeMove(
+      projectId,
+      undoSnapshot.movedIssues.map((m) => ({ issueId: m.id, previousSprintName: m.previousSprintName })),
+      'defer',
+    )
+
     workAction = 'MOVED_TO_NEXT_RELEASE'
-    workSummary = `Moved ${toMove.length} lowest-priority item${toMove.length === 1 ? '' : 's'} to ${nextReleaseSprint.name}`
+    workSummary = `Moved ${toMove.length} lowest-priority item${toMove.length === 1 ? '' : 's'} to ${nextReleaseSprint.name}${describeWriteBack(jira)}`
   } else if (kind === 'ADD_PEOPLE') {
     const existingAllocs = await db.resourceAllocation.findMany({
       where: { projectId },
@@ -457,7 +465,12 @@ export async function undoAppliedDecision(
       }
     }
 
-    summary = `Restored ${snap.movedIssues.length} item${snap.movedIssues.length === 1 ? '' : 's'} back from ${NEXT_RELEASE_SPRINT_NAME}`
+    const jira = await writeBackScopeMove(
+      projectId,
+      snap.movedIssues.map((m) => ({ issueId: m.id, previousSprintName: m.previousSprintName })),
+      'restore',
+    )
+    summary = `Restored ${snap.movedIssues.length} item${snap.movedIssues.length === 1 ? '' : 's'} back from ${NEXT_RELEASE_SPRINT_NAME}${describeWriteBack(jira)}`
   } else if (snap.kind === 'ADD_PEOPLE' && snap.createdAllocationId) {
     await db.resourceAllocation
       .delete({ where: { id: snap.createdAllocationId } })

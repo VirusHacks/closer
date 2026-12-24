@@ -1,6 +1,12 @@
 import { createHash } from 'node:crypto'
 import { z } from 'zod'
 import type { DepartmentRole, NetworkEventType, NetworkRole } from '@prisma/client'
+import {
+  ArbitratedPayloadSchema,
+  CritiquePostedPayloadSchema,
+  ExpertRoleSchema,
+  RoutedPayloadSchema,
+} from './negotiation/schemas'
 
 export const RiskBandSchema = z.enum(['safe', 'watch', 'at_risk'])
 
@@ -205,6 +211,13 @@ export const WorkChangedPayloadSchema = z.object({
   ),
 })
 
+export const CounterProposedPayloadSchema = OptionProposedPayloadSchema.extend({
+  proposedBy: ExpertRoleSchema,
+  inResponseTo: z.string(),
+  rationale: z.string(),
+  candidatesTried: z.array(z.object({ cutItems: z.number().int(), onTimeAfter: z.number().nullable() })),
+})
+
 export const PAYLOAD_SCHEMAS = {
   FORECAST_UPDATED: ForecastUpdatedPayloadSchema,
   RISK_RAISED: RiskRaisedPayloadSchema,
@@ -217,6 +230,10 @@ export const PAYLOAD_SCHEMAS = {
   DECISION_APPLIED: DecisionEventPayloadSchema,
   DECISION_UNDONE: DecisionEventPayloadSchema,
   WORK_CHANGED: WorkChangedPayloadSchema,
+  ROUTED: RoutedPayloadSchema,
+  CRITIQUE_POSTED: CritiquePostedPayloadSchema,
+  COUNTER_PROPOSED: CounterProposedPayloadSchema,
+  ARBITRATED: ArbitratedPayloadSchema,
 } as const satisfies Record<NetworkEventType, z.ZodTypeAny>
 
 export type NetworkPayloadMap = {

@@ -202,6 +202,7 @@ model Project {
   agentMessages  AgentMessage[]
   agentDecisions AgentDecision[]
   networkEvents  NetworkEvent[]
+  jiraConnection JiraConnection?
 
   // Predictive Delivery Engine
   deliveryPredictions  DeliveryPrediction[]
@@ -333,6 +334,7 @@ enum StatusChangeSource {
   MCP
   IMPORT
   BACKFILL
+  JIRA
 }
 
 enum IssuePriority {
@@ -355,6 +357,8 @@ model Sprint {
   startDate DateTime?
   endDate   DateTime?
   status    SprintStatus @default(PLANNED)
+  /// Jira fixVersion id when this sprint mirrors a Jira release.
+  externalId String?
   createdAt DateTime     @default(now())
   updatedAt DateTime     @updatedAt
 
@@ -409,7 +413,13 @@ model Issue {
   sprint   Sprint? @relation(fields: [sprintId], references: [id])
   sprintId String?
 
+  /// Where this issue lives outside Commando ("jira"), its key there (e.g. KAFKA-1234) and a link back.
+  externalSource String?
+  externalKey    String?
+  externalUrl    String?
+
   @@unique([projectId, number])
+  @@unique([projectId, externalKey])
   @@index([projectId])
   @@index([assigneeId])
   @@index([status])
@@ -1313,6 +1323,10 @@ enum NetworkEventType {
   DECISION_APPLIED
   DECISION_UNDONE
   WORK_CHANGED
+  ROUTED
+  CRITIQUE_POSTED
+  COUNTER_PROPOSED
+  ARBITRATED
 }
 
 enum NetworkRole {
@@ -1323,6 +1337,10 @@ enum NetworkRole {
   STATUS
   DEVELOPER
   HUMAN
+  ROUTER
+  CAPACITY
+  QUALITY
+  ARBITER
 }
 
 model NetworkEvent {
@@ -1343,4 +1361,38 @@ model NetworkEvent {
 
   @@index([projectId, createdAt])
   @@index([chainId])
+}
+
+/// A project's link to a Jira site. One Jira project (or JQL filter) feeds one Commando project.
+/// Credentials are optional (public Jira needs none) and are stored encrypted, never in plain text.
+model JiraConnection {
+  id              String    @id @default(uuid())
+  projectId       String    @unique
+  project         Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  createdById     String
+  baseUrl         String
+  /// "server" (Jira Server / Data Center, REST v2) or "cloud" (Jira Cloud, REST v3)
+  deployment      String
+  /// "none" | "basic" (email + API token) | "bearer" (personal access token)
+  authType        String    @default("none")
+  email           String?
+  tokenCiphertext String?
+  jiraProjectKey  String
+  jql             String
+  /// "live" mirrors Jira as it is now; "replay" rebuilds a past release as if today were a point inside it.
+  mode            String    @default("live")
+  replayAt        DateTime?
+  replayShiftedTo DateTime?
+  currentVersion  String?
+  /// fixVersion that approved scope cuts move tickets to (created in Jira on first write-back).
+  deferVersionName String   @default("Next release")
+  writeBack       Boolean   @default(false)
+  hourlyRate      Int       @default(75)
+  webhookSecret   String
+  lastSyncedAt    DateTime?
+  lastSyncStatus  String?
+  lastSyncError   String?
+  lastSyncStats   Json?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
 }

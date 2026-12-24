@@ -140,6 +140,46 @@ DATABASE_URL="$DB_URL" npx prisma generate
 
 ---
 
-## 8. Jira seam (`src/lib/sources/`)
+## 8. Jira connector (`src/lib/sources/jira/`, `src/lib/integrations/jira/`)
 
-`src/lib/sources/types.ts` defines the `IssueSource` interface (`listReleases`, `listIssues`, `statusHistory`, `people`), implemented for GitHub in `src/lib/sources/github-source.ts`. Adding a Jira connector (Apache public Jira REST v2 `/rest/api/2/search?jql=...&expand=changelog` or a team's Jira Cloud API token) only requires adding `src/lib/sources/jira-source.ts` implementing `IssueSource` — no changes to the forecasting engine or Agent Network are needed.
+Commando sits on top of Jira: teams keep working in Jira; Commando reads tickets and their full status history and forecasts on top. Nothing to migrate.
+
+**Connect:** Projects → *Import from Jira* (`/projects/import-jira`). Paste the Jira address (a pasted `browse/ABC-1` link works), the project key, and optionally a JQL filter.
+
+| Jira | Access | API used |
+|---|---|---|
+| Public (e.g. `issues.apache.org/jira`) | none | REST v2 `/search` (startAt paging) |
+| Jira Cloud (`*.atlassian.net`) | email + API token (basic auth) | REST v3 `/search/jql` (nextPageToken paging), `/issue/{key}/changelog` |
+| Server / Data Center | personal access token (bearer) | REST v2 |
+
+Tokens are stored encrypted (`src/lib/crypto/secret-box.ts`, AES-256-GCM, key `CONNECTION_ENCRYPTION_KEY`) and never returned to the browser. The client retries 429 (honouring `Retry-After`) and 5xx.
+
+**Mapping:** statuses map through their *status category* (new → To do, indeterminate → In progress, or In review for review-like names, done → Done), so custom workflows work. Done-but-not-delivered resolutions (Won't Fix, Duplicate, …) are archived. Each fixVersion becomes a sprint (released → completed; the first unreleased one → active; its release date becomes the project's target date). Each issue's status history is rebuilt from Jira's changelog with Jira's real timestamps (`IssueStatusChange.source = JIRA`), so throughput and the forecast use what really happened.
+
+**Modes:**
+- *Keep in sync (live):* every 15 minutes (Inngest `jira-sync-fan-out`), on *Sync now*, or instantly via a Jira admin webhook (`/api/integrations/jira/webhook?connection=…&secret=…`, shown in project settings → Jira). Syncs pull only issues updated since the last good sync; a full pass every 6 hours archives issues that left the filter. A changed sync re-runs the Agent network.
+- *Replay a past release:* rebuilds a finished release as if today were halfway through it (between the previous release and the ship date), shifting every timestamp by one offset, then the real ship date is the known outcome. Read-only.
+
+**Write-back (opt-in, live, token with edit rights):** approving a scope cut in the Agent network moves those tickets to a "Next release" fixVersion in Jira (created if missing); Undo moves them back. Failures never undo the change in Commando; they are reported on the decision.
+
+**CLI:** `npx tsx scripts/import-jira.ts --url … --project … [--jql …] [--mode replay --current 3.6.0] [--email … --token-env JIRA_API_TOKEN]` (local PGlite only).
+
+`JiraIssueSource` (`src/lib/sources/jira-source.ts`) also implements the generic `IssueSource` seam next to `GitHubIssueSource`.
+
+## 9. Negotiation: router, experts, arbiter (`src/lib/network/negotiation/`)
+
+When a release is at risk, the chain does not just list options; the agents argue over them.
+
+1. **Router** reads the situation (odds, budget pressure, open bugs and high-priority tickets, in-flight work, promises) and consults only the experts with something at stake, each with a weight and a stated reason; skipped experts get a reason too (`ROUTED`).
+2. **Experts** each judge every plan from one objective and support, stay neutral, or object, citing only engine numbers or the project's own tickets (`CRITIQUE_POSTED`):
+   - Delivery — odds of the promised date; Cost — money and overrun chance; Capacity — overtime hours, ramp-up time vs weeks left, in-flight work; Quality — never cut bugs or high-priority work (vetoes cutting critical tickets); Commitment — the promise is a date *and* a scope (objects to cutting more than 30% of planned work).
+3. **Counter-plans** (`COUNTER_PROPOSED`): Quality proposes the same-size cut without bugs/high-priority work; Delivery proposes the smallest cut that reaches 85%. Each is scored by `compareDeliveryOptions` on the same seeded 10,000 futures and becomes an approvable decision.
+4. **Arbiter** (`ARBITRATED`) ranks plans by a weighted vote. Weight = router weight × trust, where trust is **Thompson-sampled** from a Beta posterior per expert built from the PM's own decisions (approving a plan agrees with its supporters and overrules its objectors; rejecting does the opposite). The draw is seeded by the chain's inputs hash, so a re-run with the same inputs gives the same pick. Vetoed plans never win. The PM still approves.
+
+Everything is deterministic and tested (`negotiate.test.ts`, `network.integration.test.ts`); no language model decides anything.
+
+## 10. Migrations added after the first build
+
+Apply to the local PGlite with `node --env-file=.env.local node_modules/prisma/build/index.js db execute --file <migration.sql> --schema prisma/schema.prisma`, then `prisma generate` and restart `next dev`:
+- `20261225090000_jira_connector` — `JiraConnection`, `Issue.external*`, `Sprint.externalId`, `StatusChangeSource.JIRA`
+- `20261225120000_agent_negotiation` — new event types (`ROUTED`, `CRITIQUE_POSTED`, `COUNTER_PROPOSED`, `ARBITRATED`) and roles (`ROUTER`, `CAPACITY`, `QUALITY`, `ARBITER`)

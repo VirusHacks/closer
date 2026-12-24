@@ -1,2 +1,6 @@
 export * from './types'
 export { GitHubIssueSource, type GitHubSourceConfig } from './github-source'
+export * from './jira-source'
+export * from './jira/client'
+export * from './jira/mapping'
+export * from './jira/snapshot'

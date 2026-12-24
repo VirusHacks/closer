@@ -7,8 +7,10 @@ import { formatDay, INK } from './format'
 type Point = { t: number; p: number }
 
 /** Weekly curve points plus the exact percentile dates, monotone, as chart data. */
-export function curvePoints(forecast: Pick<ForecastDTO, 'curve' | 'dates'>): Point[] {
+export function curvePoints(forecast: Pick<ForecastDTO, 'curve' | 'dates' | 'target'>): Point[] {
   const pts: Point[] = [
+    // The promised date as an exact point, so hovering the promise line reads its real odds.
+    ...(forecast.target ? [{ t: new Date(forecast.target.date).getTime(), p: forecast.target.onTimeProbability * 100 }] : []),
     ...forecast.curve.map((c) => ({ t: new Date(c.date).getTime(), p: c.probabilityDone * 100 })),
     ...(['p10', 'p50', 'p70', 'p85', 'p90', 'p95'] as const).map((k) => ({
       t: new Date(forecast.dates[k]).getTime(),

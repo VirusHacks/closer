@@ -24,6 +24,10 @@ import {
 } from '@/app/(main)/(pages)/projects/[projectId]/project-manager/delivery-engine/_components/forecast/format'
 
 export type GraphNodeKey =
+  | 'ROUTER'
+  | 'CAPACITY'
+  | 'QUALITY'
+  | 'ARBITER'
   | 'DELIVERY'
   | 'OPTIONS'
   | 'COST'
@@ -128,10 +132,32 @@ export function NetworkGraph({
     const optionEvs = events.filter(
       (e): e is StoredNetworkEvent<'OPTION_PROPOSED'> => e.type === 'OPTION_PROPOSED'
     )
+    const counterEvs = events.filter(
+      (e): e is StoredNetworkEvent<'COUNTER_PROPOSED'> => e.type === 'COUNTER_PROPOSED'
+    )
     const costEv = findLatest(events, 'COST_ASSESSED')
     const commitEv = findLatest(events, 'COMMITMENT_ASSESSED')
     const statusEv = findLatest(events, 'STATUS_PUBLISHED')
+    const routedEv = findLatest(events, 'ROUTED')
+    const arbiterEv = findLatest(events, 'ARBITRATED')
+    const critiqueEvs = events.filter(
+      (e): e is StoredNetworkEvent<'CRITIQUE_POSTED'> => e.type === 'CRITIQUE_POSTED'
+    )
     const workEv = findLatest(events, 'WORK_CHANGED') ?? latestWorkChanged ?? undefined
+    const critiqueOf = (role: string) => critiqueEvs.find((c) => c.payload.role === role)
+    const winnerId = arbiterEv?.payload.winnerPlanId ?? null
+    const stanceOnWinner = (role: string) =>
+      critiqueOf(role)?.payload.critiques.find((c) => c.planId === winnerId)?.stance ?? null
+    const routedRoles = new Set<string>(routedEv?.payload.experts.map((e) => e.role) ?? [])
+    const skippedReason = (role: string) => routedEv?.payload.skipped.find((s) => s.role === role)?.reason
+
+    const stanceSummary = (role: string): string | null => {
+      const c = critiqueOf(role)
+      if (!c) return null
+      const sup = c.payload.critiques.filter((x) => x.stance === 'support').length
+      const obj = c.payload.critiques.filter((x) => x.stance === 'object').length
+      return `${sup} support · ${obj} object`
+    }
 
     const fp = forecastEv?.payload
     const deliveryOnTrack =
@@ -153,11 +179,10 @@ export function NetworkGraph({
       : null
 
     const actionableOptions = optionEvs.filter((o) => !o.payload.isRiskCheck)
-    const bestOpt =
-      actionableOptions.find((o) => o.payload.recommended) ?? actionableOptions[0]
+    const planCount = actionableOptions.length + counterEvs.length
     const optionsMetric =
-      actionableOptions.length > 0
-        ? `${actionableOptions.length} option${actionableOptions.length === 1 ? '' : 's'} ready`
+      planCount > 0
+        ? `${actionableOptions.length} plan${actionableOptions.length === 1 ? '' : 's'}${counterEvs.length ? ` + ${counterEvs.length} counter` : ''}`
         : null
 
     const costMetric = costEv
@@ -165,199 +190,65 @@ export function NetworkGraph({
         ? `${formatPercent(costEv.payload.overBudgetProbability)} over budget`
         : `P85 ${formatMoney(costEv.payload.totalCostP85, { compact: true })}`
       : null
-
-    const commitMetric = commitEv
-      ? `Safe ${formatDay(commitEv.payload.safeDate)}`
-      : null
-
+    const commitMetric = commitEv ? `Safe ${formatDay(commitEv.payload.safeDate)}` : null
     const statusMetric = statusEv
       ? statusEv.payload.riskBand === 'safe' ||
-        (statusEv.payload.onTimeProbability !== null &&
-          statusEv.payload.onTimeProbability >= 0.8)
+        (statusEv.payload.onTimeProbability !== null && statusEv.payload.onTimeProbability >= 0.8)
         ? 'On track'
         : statusEv.payload.riskBand === 'at_risk'
           ? 'Action needed'
           : 'Watch'
       : null
-
     const devMetric = workEv
       ? workEv.payload.totalAffectedIssues > 0
         ? `${workEv.payload.totalAffectedIssues} tickets updated`
         : 'Work updated'
       : null
 
+    const winnerOption =
+      [...optionEvs, ...counterEvs].find((o) => o.payload.optionId === winnerId) ?? null
+    const winnerShort = winnerOption
+      ? `${winnerOption.payload.name.replace(/ (lowest|lower)-priority items.*$/i, '')}${winnerOption.payload.onTimeAfter !== null ? ` · ${formatPercent(winnerOption.payload.onTimeAfter)}` : ''}`
+      : null
+
+    const toneFromStance = (stance: string | null): NetworkNodeData['tone'] =>
+      stance === 'support' ? 'good' : stance === 'object' ? 'warning' : stance === 'neutral' ? 'blue' : 'neutral'
+
+    const node = (
+      key: GraphNodeKey,
+      x: number,
+      y: number,
+      label: string,
+      subtitle: string,
+      metric: string | null,
+      kind: 'agent' | 'role',
+      active: boolean,
+      tone: NetworkNodeData['tone']
+    ): Node<NetworkNodeData> => ({
+      id: key,
+      type: 'networkNode',
+      position: { x, y },
+      draggable: false,
+      data: { key, label, subtitle, metric, kind, active, selected: selectedNode === key, tone },
+    })
+
+    // Agents: router -> delivery -> options -> experts -> arbiter -> status; role feeds below.
+    const EX = 720
     const builtNodes: Node<NetworkNodeData>[] = [
-      {
-        id: 'DELIVERY',
-        type: 'networkNode',
-        position: { x: 20, y: 40 },
-        draggable: false,
-        data: {
-          key: 'DELIVERY',
-          label: 'Delivery',
-          subtitle: 'Monte Carlo forecast',
-          metric: deliveryMetric,
-          kind: 'agent',
-          active: Boolean(forecastEv),
-          selected: selectedNode === 'DELIVERY',
-          tone: deliveryTone,
-        },
-      },
-      {
-        id: 'OPTIONS',
-        type: 'networkNode',
-        position: { x: 250, y: 40 },
-        draggable: false,
-        data: {
-          key: 'OPTIONS',
-          label: 'Options',
-          subtitle: 'Scenario comparison',
-          metric: optionsMetric,
-          kind: 'agent',
-          active: optionEvs.length > 0,
-          selected: selectedNode === 'OPTIONS',
-          tone: optionEvs.length > 0 ? 'blue' : 'neutral',
-        },
-      },
-      {
-        id: 'COST',
-        type: 'networkNode',
-        position: { x: 495, y: 0 },
-        draggable: false,
-        data: {
-          key: 'COST',
-          label: 'Cost',
-          subtitle: 'Budget & margin model',
-          metric: costMetric,
-          kind: 'agent',
-          active: Boolean(costEv),
-          selected: selectedNode === 'COST',
-          tone:
-            costEv && (costEv.payload.overBudgetProbability ?? 0) >= 0.25
-              ? 'warning'
-              : costEv
-                ? 'blue'
-                : 'neutral',
-        },
-      },
-      {
-        id: 'COMMITMENT',
-        type: 'networkNode',
-        position: { x: 495, y: 120 },
-        draggable: false,
-        data: {
-          key: 'COMMITMENT',
-          label: 'Commitment',
-          subtitle: 'Promise dates & odds',
-          metric: commitMetric,
-          kind: 'agent',
-          active: Boolean(commitEv),
-          selected: selectedNode === 'COMMITMENT',
-          tone: commitEv?.payload.targetAtRisk ? 'warning' : commitEv ? 'good' : 'neutral',
-        },
-      },
-      {
-        id: 'STATUS',
-        type: 'networkNode',
-        position: { x: 740, y: 55 },
-        draggable: false,
-        data: {
-          key: 'STATUS',
-          label: 'Status',
-          subtitle: 'Executive summary',
-          metric: statusMetric,
-          kind: 'agent',
-          active: Boolean(statusEv),
-          selected: selectedNode === 'STATUS',
-          tone: deliveryTone,
-        },
-      },
-      // Role feeds row
-      {
-        id: 'ROLE_PM',
-        type: 'networkNode',
-        position: { x: 20, y: 260 },
-        draggable: false,
-        data: {
-          key: 'ROLE_PM',
-          label: 'PM',
-          subtitle: 'Approvals & plan',
-          metric:
-            actionableOptions.length > 0
-              ? `${actionableOptions.length} waiting`
-              : forecastEv
-                ? 'Updated'
-                : null,
-          kind: 'role',
-          active: Boolean(forecastEv || optionEvs.length > 0),
-          selected: selectedNode === 'ROLE_PM',
-          tone: actionableOptions.length > 0 ? 'blue' : deliveryTone,
-        },
-      },
-      {
-        id: 'ROLE_DEVELOPERS',
-        type: 'networkNode',
-        position: { x: 215, y: 260 },
-        draggable: false,
-        data: {
-          key: 'ROLE_DEVELOPERS',
-          label: 'Developers',
-          subtitle: 'Scope & ticket moves',
-          metric: devMetric,
-          kind: 'role',
-          active: Boolean(workEv),
-          selected: selectedNode === 'ROLE_DEVELOPERS',
-          tone: workEv ? 'blue' : 'neutral',
-        },
-      },
-      {
-        id: 'ROLE_FINANCE',
-        type: 'networkNode',
-        position: { x: 410, y: 260 },
-        draggable: false,
-        data: {
-          key: 'ROLE_FINANCE',
-          label: 'Finance',
-          subtitle: 'Cost of decisions',
-          metric: costMetric,
-          kind: 'role',
-          active: Boolean(costEv),
-          selected: selectedNode === 'ROLE_FINANCE',
-          tone: costEv ? 'blue' : 'neutral',
-        },
-      },
-      {
-        id: 'ROLE_SALES',
-        type: 'networkNode',
-        position: { x: 605, y: 260 },
-        draggable: false,
-        data: {
-          key: 'ROLE_SALES',
-          label: 'Sales / Account',
-          subtitle: 'Delivery promises',
-          metric: commitMetric,
-          kind: 'role',
-          active: Boolean(commitEv),
-          selected: selectedNode === 'ROLE_SALES',
-          tone: commitEv?.payload.targetAtRisk ? 'warning' : commitEv ? 'good' : 'neutral',
-        },
-      },
-      {
-        id: 'ROLE_LEADERSHIP',
-        type: 'networkNode',
-        position: { x: 800, y: 260 },
-        draggable: false,
-        data: {
-          key: 'ROLE_LEADERSHIP',
-          label: 'Leadership',
-          subtitle: 'One-line status',
-          metric: statusMetric,
-          kind: 'role',
-          active: Boolean(statusEv),
-          selected: selectedNode === 'ROLE_LEADERSHIP',
-          tone: deliveryTone,
-        },
-      },
+      node('ROUTER', 0, 150, 'Router', 'Decides who to consult', routedEv ? `${routedEv.payload.experts.length} of 5 consulted` : null, 'agent', Boolean(routedEv), routedEv ? 'blue' : 'neutral'),
+      node('DELIVERY', 230, 150, 'Delivery', 'Monte Carlo forecast', deliveryMetric, 'agent', Boolean(forecastEv), deliveryTone),
+      node('OPTIONS', 460, 150, 'Options', 'Scenario comparison', optionsMetric, 'agent', planCount > 0, planCount > 0 ? 'blue' : 'neutral'),
+      node('COMMITMENT', EX, -30, 'Commitment', routedRoles.has('COMMITMENT') ? 'Promise dates & scope' : skippedReason('COMMITMENT') ?? 'Promise dates & scope', stanceSummary('COMMITMENT') ?? commitMetric, 'agent', Boolean(commitEv), toneFromStance(stanceOnWinner('COMMITMENT')) === 'neutral' && commitEv ? (commitEv.payload.targetAtRisk ? 'warning' : 'good') : toneFromStance(stanceOnWinner('COMMITMENT'))),
+      node('QUALITY', EX, 90, 'Quality', routedRoles.has('QUALITY') ? 'Bugs & high-priority work' : skippedReason('QUALITY') ?? 'Bugs & high-priority work', stanceSummary('QUALITY'), 'agent', routedRoles.has('QUALITY'), toneFromStance(stanceOnWinner('QUALITY'))),
+      node('CAPACITY', EX, 210, 'Capacity', routedRoles.has('CAPACITY') ? 'Team load & ramp-up' : skippedReason('CAPACITY') ?? 'Team load & ramp-up', stanceSummary('CAPACITY'), 'agent', routedRoles.has('CAPACITY'), toneFromStance(stanceOnWinner('CAPACITY'))),
+      node('COST', EX, 330, 'Cost', 'Budget & margin model', stanceSummary('COST') ?? costMetric, 'agent', Boolean(costEv), costEv && !critiqueOf('COST') ? 'blue' : toneFromStance(stanceOnWinner('COST'))),
+      node('ARBITER', 980, 150, 'Arbiter', 'Weighs experts, picks a plan', winnerShort, 'agent', Boolean(arbiterEv), arbiterEv?.payload.winnerPlanId ? 'good' : 'neutral'),
+      node('STATUS', 1210, 150, 'Status', 'Executive summary', statusMetric, 'agent', Boolean(statusEv), statusMetric === 'On track' ? 'good' : statusMetric === 'Action needed' ? 'warning' : statusEv ? 'blue' : 'neutral'),
+      node('ROLE_SALES', 1210, -70, 'Sales / Account', 'Delivery promises', commitMetric, 'role', Boolean(commitEv), commitEv?.payload.targetAtRisk ? 'warning' : commitEv ? 'good' : 'neutral'),
+      node('ROLE_DEVELOPERS', 460, 500, 'Developers', 'Scope & ticket moves', devMetric, 'role', Boolean(workEv), workEv ? 'blue' : 'neutral'),
+      node('ROLE_FINANCE', EX, 500, 'Finance', 'Cost of decisions', costMetric, 'role', Boolean(costEv), costEv?.payload.alerts.length ? 'warning' : costEv ? 'blue' : 'neutral'),
+      node('ROLE_PM', 980, 500, 'PM', 'Approves or rejects', planCount > 0 ? `${planCount} waiting` : null, 'role', Boolean(arbiterEv || forecastEv), planCount > 0 ? 'warning' : 'blue'),
+      node('ROLE_LEADERSHIP', 1210, 500, 'Leadership', 'One-line status', statusMetric, 'role', Boolean(statusEv), statusMetric === 'On track' ? 'good' : statusMetric === 'Action needed' ? 'warning' : statusEv ? 'blue' : 'neutral'),
     ]
 
     const makeEdge = (
@@ -366,7 +257,7 @@ export function NetworkGraph({
       target: GraphNodeKey,
       active: boolean,
       label?: string,
-      opts?: { sourceHandle?: string; targetHandle?: string; color?: string }
+      opts?: { sourceHandle?: string; targetHandle?: string; color?: string; zIndex?: number }
     ): Edge => {
       const stroke = active ? opts?.color ?? INK.series : '#2b2b2b'
       return {
@@ -376,6 +267,7 @@ export function NetworkGraph({
         sourceHandle: opts?.sourceHandle,
         targetHandle: opts?.targetHandle,
         animated: active,
+        zIndex: opts?.zIndex,
         label: active ? label : undefined,
         labelStyle: { fill: '#e5e5e5', fontSize: 11, fontWeight: 500 },
         labelBgStyle: { fill: '#111111', fillOpacity: 0.92, stroke: '#2c2c2c' },
@@ -385,95 +277,58 @@ export function NetworkGraph({
         style: { stroke, strokeWidth: active ? 2 : 1.25 },
       }
     }
+    const stanceColor = (stance: string | null) =>
+      stance === 'support' ? RISK_COLOR.good : stance === 'object' ? RISK_COLOR.warning : '#8a8a8a'
 
-    const bestSavingsLabel = bestOpt
-      ? bestOpt.payload.marginDelta != null
-        ? `${formatMoney(bestOpt.payload.marginDelta, { signed: true, compact: true })} margin`
-        : bestOpt.payload.costDelta > 0
-          ? `saves ${formatMoney(bestOpt.payload.costDelta, { compact: true })}`
-          : bestOpt.payload.costDelta < 0
-            ? `costs ${formatMoney(-bestOpt.payload.costDelta, { compact: true })}`
-            : undefined
-      : undefined
-
-    const deliveryToOptionsActive = Boolean(riskEv || optionEvs.length > 0)
-    const optionsToCostActive = Boolean(optionEvs.length > 0 && costEv)
-    const deliveryToCostActive = Boolean(!optionsToCostActive && forecastEv && costEv)
-    const deliveryToCommitActive = Boolean(forecastEv && commitEv)
-    const costToStatusActive = Boolean(costEv && statusEv)
-    const commitToStatusActive = Boolean(commitEv && statusEv)
-
+    const expertRoles = ['COMMITMENT', 'QUALITY', 'CAPACITY', 'COST'] as const
     const builtEdges: Edge[] = [
-      makeEdge(
-        'e-del-opt',
-        'DELIVERY',
-        'OPTIONS',
-        deliveryToOptionsActive,
-        deliveryMetric ?? undefined,
-        { color: riskEv ? RISK_COLOR.warning : INK.series }
+      makeEdge('e-router-del', 'ROUTER', 'DELIVERY', Boolean(routedEv), routedEv ? `${routedEv.payload.signals.length} signals` : undefined),
+      makeEdge('e-del-opt', 'DELIVERY', 'OPTIONS', Boolean(riskEv || optionEvs.length > 0), deliveryMetric ?? undefined, {
+        color: riskEv ? RISK_COLOR.warning : INK.series,
+        zIndex: 1,
+      }),
+      // Options -> each consulted expert; each expert -> arbiter, coloured by its stance on the pick.
+      ...expertRoles.map((role) =>
+        makeEdge(`e-opt-${role}`, 'OPTIONS', role, routedRoles.has(role) && planCount > 0, undefined, { color: '#5a5a5a' })
       ),
-      makeEdge('e-opt-cost', 'OPTIONS', 'COST', optionsToCostActive, bestSavingsLabel),
-      makeEdge('e-del-cost', 'DELIVERY', 'COST', deliveryToCostActive, costMetric ?? undefined),
-      makeEdge(
-        'e-del-commit',
-        'DELIVERY',
-        'COMMITMENT',
-        deliveryToCommitActive,
-        commitMetric ?? undefined,
-        { color: commitEv?.payload.targetAtRisk ? RISK_COLOR.warning : RISK_COLOR.good }
+      ...expertRoles.map((role) =>
+        makeEdge(`e-${role}-arb`, role, 'ARBITER', Boolean(arbiterEv) && Boolean(critiqueOf(role)), undefined, {
+          color: stanceColor(stanceOnWinner(role)),
+        })
       ),
-      makeEdge('e-cost-status', 'COST', 'STATUS', costToStatusActive),
-      makeEdge('e-commit-status', 'COMMITMENT', 'STATUS', commitToStatusActive),
-
-      // Agent -> Role edges (top-to-bottom)
-      makeEdge('e-del-pm', 'DELIVERY', 'ROLE_PM', Boolean(forecastEv), undefined, {
+      makeEdge('e-arb-status', 'ARBITER', 'STATUS', Boolean(arbiterEv && statusEv)),
+      makeEdge('e-arb-pm', 'ARBITER', 'ROLE_PM', Boolean(arbiterEv), winnerShort ? `pick: ${winnerShort}` : undefined, {
+        sourceHandle: 'bottom',
+        targetHandle: 'top',
+        color: RISK_COLOR.good,
+        zIndex: 1,
+      }),
+      makeEdge('e-opt-dev', 'OPTIONS', 'ROLE_DEVELOPERS', Boolean(workEv), devMetric ?? undefined, {
         sourceHandle: 'bottom',
         targetHandle: 'top',
       }),
-      makeEdge(
-        'e-opt-dev',
-        'OPTIONS',
-        'ROLE_DEVELOPERS',
-        Boolean(workEv),
-        devMetric ?? undefined,
-        { sourceHandle: 'bottom', targetHandle: 'top' }
-      ),
-      makeEdge('e-cost-fin', 'COST', 'ROLE_FINANCE', Boolean(costEv), undefined, {
+      makeEdge('e-cost-fin', 'COST', 'ROLE_FINANCE', Boolean(costEv), undefined, { sourceHandle: 'bottom', targetHandle: 'top' }),
+      makeEdge('e-commit-sales', 'COMMITMENT', 'ROLE_SALES', Boolean(commitEv), undefined, {
+        color: commitEv?.payload.targetAtRisk ? RISK_COLOR.warning : RISK_COLOR.good,
+      }),
+      makeEdge('e-status-exec', 'STATUS', 'ROLE_LEADERSHIP', Boolean(statusEv), undefined, {
         sourceHandle: 'bottom',
         targetHandle: 'top',
       }),
-      makeEdge(
-        'e-commit-sales',
-        'COMMITMENT',
-        'ROLE_SALES',
-        Boolean(commitEv),
-        undefined,
-        {
-          sourceHandle: 'bottom',
-          targetHandle: 'top',
-          color: commitEv?.payload.targetAtRisk ? RISK_COLOR.warning : RISK_COLOR.good,
-        }
-      ),
-      makeEdge(
-        'e-status-exec',
-        'STATUS',
-        'ROLE_LEADERSHIP',
-        Boolean(statusEv),
-        undefined,
-        { sourceHandle: 'bottom', targetHandle: 'top' }
-      ),
     ]
 
     return { nodes: builtNodes, edges: builtEdges }
   }, [events, latestWorkChanged, selectedNode])
 
   const roleNodeShortcuts: Array<{ key: GraphNodeKey; label: string }> = [
+    { key: 'ROUTER', label: 'Router' },
     { key: 'DELIVERY', label: 'Delivery' },
     { key: 'OPTIONS', label: 'Options' },
+    { key: 'QUALITY', label: 'Quality' },
+    { key: 'CAPACITY', label: 'Capacity' },
     { key: 'COST', label: 'Cost' },
     { key: 'COMMITMENT', label: 'Commitment' },
-    { key: 'STATUS', label: 'Status' },
-    { key: 'ROLE_DEVELOPERS', label: 'Developers' },
+    { key: 'ARBITER', label: 'Arbiter' },
   ]
 
   return (
@@ -482,7 +337,7 @@ export function NetworkGraph({
         <div>
           <h2 className="text-sm font-semibold text-white">Agent &amp; role graph</h2>
           <p className="text-xs text-neutral-400">
-            Click any node to inspect its outputs and engine inputs. Only edges carrying real events highlight.
+            The router consults the experts that matter, they argue over every plan, and the arbiter picks one for you to approve. Click a node to see its reasoning.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-1" role="tablist" aria-label="Inspect agent node">
@@ -505,19 +360,19 @@ export function NetworkGraph({
         </div>
       </div>
 
-      <div className="h-[380px] w-full">
+      <div className="h-[540px] w-full">
         <ReactFlow
           nodes={nodes}
           edges={edges}
           nodeTypes={nodeTypes}
           onNodeClick={(_e, node) => onSelectNode(node.id as GraphNodeKey)}
           fitView
-          fitViewOptions={{ padding: 0.16 }}
+          fitViewOptions={{ padding: 0.08 }}
           proOptions={{ hideAttribution: true }}
           nodesDraggable={false}
           nodesConnectable={false}
           elementsSelectable={true}
-          minZoom={0.5}
+          minZoom={0.4}
           maxZoom={1.3}
         >
           <Background color="#222222" gap={20} size={1} />
@@ -533,6 +388,15 @@ export function NetworkGraph({
 
 export function nodeKeyToSourceRole(key: GraphNodeKey): NetworkRole | null {
   switch (key) {
+    case 'ROUTER':
+      return 'ROUTER'
+    case 'CAPACITY':
+      return 'CAPACITY'
+    case 'QUALITY':
+      return 'QUALITY'
+    case 'ARBITER':
+    case 'ROLE_PM':
+      return 'ARBITER'
     case 'DELIVERY':
       return 'DELIVERY'
     case 'OPTIONS':
@@ -548,8 +412,6 @@ export function nodeKeyToSourceRole(key: GraphNodeKey): NetworkRole | null {
       return 'STATUS'
     case 'ROLE_DEVELOPERS':
       return 'DEVELOPER'
-    case 'ROLE_PM':
-      return 'DELIVERY'
     default:
       return null
   }

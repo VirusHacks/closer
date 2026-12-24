@@ -12,6 +12,10 @@ import {
 import { nodeKeyToSourceRole, type GraphNodeKey } from './network-graph'
 
 const NODE_DESCRIPTIONS: Record<GraphNodeKey, { title: string; engine: string }> = {
+  ROUTER: { title: 'Router', engine: 'Reads risk, budget pressure, open bugs, promises and team load; wakes only the experts with something at stake' },
+  QUALITY: { title: 'Quality expert', engine: 'Objective: never ship by cutting bugs or high-priority work (reads ticket types and priorities)' },
+  CAPACITY: { title: 'Capacity expert', engine: 'Objective: sustainable load — overtime hours, ramp-up time, in-flight work' },
+  ARBITER: { title: 'Arbiter', engine: 'Weighted vote; weights = router weight × Thompson-sampled trust (Beta posterior from your past decisions)' },
   DELIVERY: { title: 'Delivery agent', engine: 'getForecast() — calibrated bootstrap Monte Carlo (10,000 runs)' },
   OPTIONS: { title: 'Options agent', engine: 'compareDeliveryOptions() + Thompson-sampled resource recommendations' },
   COST: { title: 'Cost agent', engine: 'forecastMoney() + option vsBaseline P85 cost & margin deltas' },
@@ -84,7 +88,101 @@ export function NodeInspector({
                 </div>
               )}
 
-              {ev.type === 'OPTION_PROPOSED' && (() => {
+              {ev.type === 'ROUTED' && (() => {
+                const p = (ev as StoredNetworkEvent<'ROUTED'>).payload
+                return (
+                  <div className="mt-2 space-y-2 text-xs text-neutral-300">
+                    <div className="flex flex-wrap gap-x-4 gap-y-1">
+                      {p.signals.map((sig) => (
+                        <span key={sig.key}>
+                          {sig.label}: <strong className="text-white">{sig.value}</strong>
+                        </span>
+                      ))}
+                    </div>
+                    <ul className="space-y-0.5">
+                      {p.experts.map((x) => (
+                        <li key={x.role}>
+                          <span className="text-emerald-300">Consulted {roleLabel(x.role)}</span>{' '}
+                          <span className="tabular-nums text-neutral-500">(weight {x.weight.toFixed(2)})</span> — {x.reason}
+                        </li>
+                      ))}
+                      {p.skipped.map((x) => (
+                        <li key={x.role} className="text-neutral-500">
+                          Skipped {roleLabel(x.role)} — {x.reason}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )
+              })()}
+
+              {ev.type === 'CRITIQUE_POSTED' && (() => {
+                const p = (ev as StoredNetworkEvent<'CRITIQUE_POSTED'>).payload
+                return (
+                  <div className="mt-2 space-y-1.5 text-xs">
+                    <p className="text-neutral-400">Objective: {p.objective}</p>
+                    <ul className="space-y-1">
+                      {p.critiques.map((c) => (
+                        <li key={`${c.planId}-${c.round}`} className="flex items-start gap-2">
+                          <StanceChip stance={c.stance} veto={c.veto} />
+                          <span className="min-w-0">
+                            <span className="text-white">{c.planName}</span>
+                            {c.round === 2 && <span className="ml-1 text-[10px] text-neutral-500">(counter-plan)</span>}
+                            <span className="block text-neutral-400">{c.reason}</span>
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )
+              })()}
+
+              {ev.type === 'ARBITRATED' && (() => {
+                const p = (ev as StoredNetworkEvent<'ARBITRATED'>).payload
+                return (
+                  <div className="mt-2 space-y-2.5 text-xs text-neutral-300">
+                    <p className="text-neutral-200">{p.rationale}</p>
+                    <table className="w-full text-left tabular-nums">
+                      <thead className="text-[10px] uppercase tracking-wide text-neutral-500">
+                        <tr>
+                          <th className="py-1 font-medium">Plan</th>
+                          <th className="py-1 font-medium">Score</th>
+                          <th className="py-1 font-medium">Support</th>
+                          <th className="py-1 font-medium">Object</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {p.ranking.map((r) => (
+                          <tr key={r.planId} className={r.planId === p.winnerPlanId ? 'text-emerald-300' : ''}>
+                            <td className="py-0.5 pr-2">
+                              {r.planName}
+                              {r.proposedBy !== 'OPTIONS' && <span className="ml-1 text-[10px] text-neutral-500">by {roleLabel(r.proposedBy)}</span>}
+                              {r.vetoedBy && <span className="ml-1 text-[10px] text-amber-400">vetoed by {roleLabel(r.vetoedBy)}</span>}
+                            </td>
+                            <td className="py-0.5 pr-2">{r.utility.toFixed(2)}</td>
+                            <td className="py-0.5 pr-2">{r.supports.map(roleLabel).join(', ') || '—'}</td>
+                            <td className="py-0.5">{r.objections.map(roleLabel).join(', ') || '—'}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                    <div>
+                      <p className="text-[11px] text-neutral-400">
+                        Expert weights (router weight × trust sampled from your {p.decisionsLearnedFrom} past decision{p.decisionsLearnedFrom === 1 ? '' : 's'}):
+                      </p>
+                      <div className="mt-1 flex flex-wrap gap-1.5">
+                        {p.weights.map((w) => (
+                          <span key={w.role} className="rounded border border-white/10 px-1.5 py-0.5 tabular-nums" title={`agreed ${w.agreed}, overruled ${w.overruled}; trust mean ${w.trustMean}`}>
+                            {roleLabel(w.role)} {w.weight.toFixed(2)}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                )
+              })()}
+
+              {(ev.type === 'OPTION_PROPOSED' || ev.type === 'COUNTER_PROPOSED') && (() => {
                 const p = (ev as StoredNetworkEvent<'OPTION_PROPOSED'>).payload
                 return (
                   <div className="mt-2 space-y-2 text-xs text-neutral-300">
@@ -211,6 +309,24 @@ export function NodeInspector({
         </div>
       )}
     </div>
+  )
+}
+
+function roleLabel(role: string): string {
+  return ({ DELIVERY: 'Delivery', COST: 'Cost', CAPACITY: 'Capacity', QUALITY: 'Quality', COMMITMENT: 'Commitment', OPTIONS: 'Options' } as Record<string, string>)[role] ?? role
+}
+
+function StanceChip({ stance, veto }: { stance: 'support' | 'neutral' | 'object'; veto: boolean }) {
+  const cls =
+    stance === 'support'
+      ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300'
+      : stance === 'object'
+        ? 'border-amber-500/40 bg-amber-500/10 text-amber-300'
+        : 'border-white/15 bg-white/5 text-neutral-400'
+  return (
+    <span className={`mt-0.5 shrink-0 rounded border px-1.5 py-px text-[10px] font-medium ${cls}`}>
+      {veto ? 'veto' : stance === 'support' ? 'supports' : stance === 'object' ? 'objects' : 'neutral'}
+    </span>
   )
 }
 

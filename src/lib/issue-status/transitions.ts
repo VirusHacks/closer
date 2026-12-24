@@ -10,7 +10,7 @@
 import { AsyncLocalStorage } from 'node:async_hooks'
 
 export type IssueStatusValue = 'TODO' | 'IN_PROGRESS' | 'IN_REVIEW' | 'DONE'
-export type StatusChangeSourceValue = 'APP' | 'GITHUB' | 'MCP' | 'IMPORT' | 'BACKFILL'
+export type StatusChangeSourceValue = 'APP' | 'GITHUB' | 'MCP' | 'IMPORT' | 'BACKFILL' | 'JIRA'
 
 const ACTIVE: ReadonlySet<IssueStatusValue> = new Set<IssueStatusValue>(['IN_PROGRESS', 'IN_REVIEW'])
 

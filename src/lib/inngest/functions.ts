@@ -12,6 +12,7 @@ import { buildAgentContext } from '@/lib/agents/context-builder'
 import { processThinkResult, getProjectAgents, expireOldMessages } from '@/lib/agents/message-bus'
 import { listActiveProjectIds, runDailyForecast } from '@/lib/forecast/jobs'
 import { runChain } from '@/lib/network/runner'
+import { syncJiraConnection } from '@/lib/integrations/jira/sync'
 
 // ==========================================
 // 1. Agent Think Cycle
@@ -302,8 +303,52 @@ export const networkCheck = inngest.createFunction(
   },
 )
 
+// ==========================================
+// 6. Jira sync (scheduled + webhook-triggered)
+// ==========================================
+export const jiraSyncFanOut = inngest.createFunction(
+  { id: 'jira-sync-fan-out', name: 'Jira: schedule syncs', retries: 1 },
+  { cron: '*/15 * * * *' },
+  async ({ step }) => {
+    const ids = await step.run('list-live-connections', async () =>
+      (await db.jiraConnection.findMany({ where: { mode: 'live' }, select: { id: true } })).map((c) => c.id),
+    )
+    if (ids.length === 0) return { status: 'no-connections' }
+    await step.sendEvent(
+      'sync-connections',
+      ids.map((connectionId) => ({ name: 'jira/sync.requested' as const, data: { connectionId } })),
+    )
+    return { status: 'scheduled', count: ids.length }
+  },
+)
+
+export const jiraSync = inngest.createFunction(
+  {
+    id: 'jira-sync',
+    name: 'Jira: sync one connection',
+    retries: 2,
+    concurrency: { limit: 3 },
+    // Collapse webhook bursts (bulk edits in Jira) into one sync.
+    debounce: { key: 'event.data.connectionId', period: '30s' },
+  },
+  { event: 'jira/sync.requested' },
+  async ({ event, step }) => {
+    const { connectionId } = event.data as { connectionId: string }
+    return step.run('sync-and-check', async () => {
+      const stats = await syncJiraConnection(connectionId, {
+        afterSync: async (projectId) => {
+          await runChain(projectId, { trigger: 'source_sync', bypassDebounce: true })
+        },
+      })
+      return { created: stats.created, updated: stats.updated, changed: stats.changed }
+    })
+  },
+)
+
 // Export all functions for the serve handler
 export const inngestFunctions = [
+  jiraSyncFanOut,
+  jiraSync,
   agentThink,
   planningCycle,
   agentHeartbeat,

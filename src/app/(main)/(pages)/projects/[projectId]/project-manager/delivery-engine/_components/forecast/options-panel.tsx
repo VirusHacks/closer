@@ -130,8 +130,24 @@ function NumberField({ id, label, value, onChange, suffix }: { id: string; label
   )
 }
 
-function CustomOption({ projectId, scope, onResult }: { projectId: string; scope: ForecastScope; onResult: (o: OptionDTO | null) => void }) {
-  const [f, setF] = useState({ cut: '', people: '', overtime: '', weeks: '3', revenue: '', items: '' })
+type CustomInputs = { cut: string; people: string; overtime: string; weeks: string; revenue: string; items: string }
+
+type CompareFn = typeof tryCustomDeliveryOption
+
+function CustomOption({
+  projectId,
+  scope,
+  onResult,
+  initialInputs,
+  compare = tryCustomDeliveryOption,
+}: {
+  projectId: string
+  scope: ForecastScope
+  onResult: (o: OptionDTO | null) => void
+  initialInputs?: Partial<CustomInputs>
+  compare?: CompareFn
+}) {
+  const [f, setF] = useState<CustomInputs>({ cut: '', people: '', overtime: '', weeks: '3', revenue: '', items: '', ...initialInputs })
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const num = (v: string) => (v.trim() === '' ? 0 : Number(v.replace(/[^0-9.]/g, '')) || 0)
@@ -140,7 +156,7 @@ function CustomOption({ projectId, scope, onResult }: { projectId: string; scope
     e.preventDefault()
     setBusy(true)
     setError(null)
-    const res = await tryCustomDeliveryOption(projectId, scope, {
+    const res = await compare(projectId, scope, {
       cutItems: num(f.cut),
       addPeople: num(f.people),
       overtimeShare: num(f.overtime) / 100,
@@ -182,13 +198,21 @@ export function OptionsPanel({
   targetDate,
   projectId,
   scope,
+  initialCustom = null,
+  initialCustomInputs,
+  compare,
 }: {
   comparison: OptionsComparisonDTO
   targetDate: string | null
   projectId: string
   scope: ForecastScope
+  /** Pre-computed custom option (used to show a result without re-running it). */
+  initialCustom?: OptionDTO | null
+  initialCustomInputs?: Partial<CustomInputs>
+  /** Override how a custom option is compared (defaults to the server action). */
+  compare?: CompareFn
 }) {
-  const [custom, setCustom] = useState<OptionDTO | null>(null)
+  const [custom, setCustom] = useState<OptionDTO | null>(initialCustom)
   const actions = comparison.options.filter((o) => !o.id.startsWith('risk-'))
   const risks = comparison.options.filter((o) => o.id.startsWith('risk-'))
   const shown = [comparison.baseline, ...actions, ...(custom ? [custom] : []), ...risks]
@@ -226,7 +250,7 @@ export function OptionsPanel({
       )}
 
       <div className="mt-6">
-        <CustomOption projectId={projectId} scope={scope} onResult={setCustom} />
+        <CustomOption projectId={projectId} scope={scope} onResult={setCustom} initialInputs={initialCustomInputs} compare={compare} />
       </div>
     </section>
   )

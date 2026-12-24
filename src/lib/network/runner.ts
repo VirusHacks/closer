@@ -38,6 +38,7 @@ import { runCostAgent } from './agents/cost-agent'
 import { runCommitmentAgent } from './agents/commitment-agent'
 import { phraseStatusWithGuardrail, runStatusAgent } from './agents/status-agent'
 import type { AgentRunContext, CandidateIssue, CommitmentSnapshot } from './agents/types'
+import { runNegotiation, type NegotiationOutput } from './negotiation/run'
 
 export type ChainTrigger =
   | 'manual'
@@ -46,6 +47,7 @@ export type ChainTrigger =
   | 'sprint_change'
   | 'decision_applied'
   | 'decision_undone'
+  | 'source_sync'
 
 export interface RunChainOptions {
   trigger?: ChainTrigger
@@ -167,7 +169,7 @@ async function executeChain(
   })
 
   // Load latest forecast + options comparison from the real deterministic engine
-  const [forecast, openIssuesRaw, commitmentsRaw, allocations, latestForecastEvent, pendingCount] =
+  const [forecast, openIssuesRaw, commitmentsRaw, allocations, latestForecastEvent, pendingCount, reviewedCount] =
     await Promise.all([
       getForecast(projectId, { type: 'PROJECT' }, { asOf: options.asOf }),
       db.issue.findMany({
@@ -190,6 +192,7 @@ async function executeChain(
           title: true,
           priority: true,
           status: true,
+          type: true,
           createdAt: true,
           sprintId: true,
           sprint: { select: { name: true } },
@@ -219,6 +222,14 @@ async function executeChain(
           relatedThreadId: { startsWith: 'network:' },
         },
       }),
+      // PM approvals/rejections train the arbiter, so a new one is a new input.
+      db.agentDecision.count({
+        where: {
+          projectId,
+          status: { in: ['APPROVED_BY_HUMAN', 'REJECTED_BY_HUMAN'] },
+          relatedThreadId: { startsWith: 'network:' },
+        },
+      }),
     ])
 
   // Compute deterministic inputsHash for traceability and idempotency
@@ -235,6 +246,7 @@ async function executeChain(
       status: c.status,
     })),
     openIssueIds: openIssuesRaw.map((i) => i.id).sort(),
+    reviewedDecisions: reviewedCount,
   }
   const inputsHash = computeInputsHash(inputsFingerprint)
 
@@ -279,6 +291,7 @@ async function executeChain(
     sprintName: i.sprint?.name ?? null,
     assigneeId: i.assigneeId,
     assigneeName: i.assignee?.name ?? i.assignee?.email ?? null,
+    type: i.type,
   }))
 
   const commitments: CommitmentSnapshot[] = commitmentsRaw.map((c) => {
@@ -349,9 +362,35 @@ async function executeChain(
     optionDrafts = runOptionsAgent(baseCtx, triggerKey)
   }
 
+  // Step 2b: Negotiation. The router consults the relevant experts, they critique every
+  // plan, objections become counter-plans scored by the engine, and the arbiter picks one.
+  let negotiation: NegotiationOutput | null = null
+  if (optionDrafts.some((d) => !d.payload.isRiskCheck)) {
+    negotiation = await runNegotiation({
+      projectId,
+      ctx: baseCtx,
+      optionDrafts,
+      trigger,
+      inputsHash,
+      causedByKey: optionDrafts[optionDrafts.length - 1]?.key ?? riskDraft?.key ?? 'delivery:forecast',
+      asOf: options.asOf,
+    }).catch((err) => {
+      console.error('[network] negotiation failed; continuing with engine ranking', err instanceof Error ? err.message : err)
+      return null
+    })
+  }
+  // Counter-plans are options the PM can approve, like the engine's own.
+  const counterOptionDrafts = (negotiation?.counters ?? []) as unknown as NetworkEventDraft<'OPTION_PROPOSED'>[]
+  if (negotiation?.winnerPlanId) {
+    for (const d of [...optionDrafts, ...counterOptionDrafts]) {
+      d.payload.recommended = !d.payload.isRiskCheck && d.payload.optionId === negotiation.winnerPlanId
+    }
+  }
+  const allOptionDrafts = [...optionDrafts, ...counterOptionDrafts]
+
   // Step 3: Cost agent (listens to OPTION_PROPOSED or FORECAST_UPDATED)
-  const costCausedByKey = optionDrafts[0]?.key ?? 'delivery:forecast'
-  const costDrafts = runCostAgent(baseCtx, costCausedByKey, optionDrafts)
+  const costCausedByKey = negotiation ? 'arbiter:decision' : optionDrafts[0]?.key ?? 'delivery:forecast'
+  const costDrafts = runCostAgent(baseCtx, costCausedByKey, allOptionDrafts)
 
   // Step 4: Commitment agent (listens to FORECAST_UPDATED)
   const commitmentDrafts = runCommitmentAgent(baseCtx, 'delivery:forecast')
@@ -361,7 +400,7 @@ async function executeChain(
   const deterministicStatus = runStatusAgent(
     baseCtx,
     statusCausedByKey,
-    optionDrafts,
+    allOptionDrafts,
     costDrafts[0] ?? null,
     commitmentDrafts[0] ?? null
   )
@@ -380,7 +419,7 @@ async function executeChain(
   const createdDecisionIds: string[] = []
   const decisionIdByOptionKey = new Map<string, string>()
 
-  const actionableOptions = optionDrafts.filter((d) => !d.payload.isRiskCheck)
+  const actionableOptions = allOptionDrafts.filter((d) => !d.payload.isRiskCheck)
   if (actionableOptions.length > 0) {
     const agentProfile = await ensureNetworkOptionsAgentProfile(projectId, project.ownerId)
 
@@ -415,6 +454,8 @@ async function executeChain(
               parameters: p.parameters,
               targetIssueIds: p.targetIssueIds ?? [],
               targetIssuesPreview: p.targetIssuesPreview ?? [],
+              // Expert stances on this plan; the PM's decision trains the arbiter's trust in each expert.
+              negotiation: negotiation?.perPlan.get(p.optionId) ?? undefined,
             })
           ),
           impactEstimate: JSON.parse(
@@ -454,6 +495,9 @@ async function executeChain(
   const allDrafts: NetworkEventDraft[] = [
     ...deliveryDrafts,
     ...optionDrafts,
+    ...(negotiation
+      ? [negotiation.routed, ...negotiation.critiques, ...negotiation.counters, negotiation.arbitrated]
+      : []),
     ...costDrafts,
     ...commitmentDrafts,
     statusDraft,

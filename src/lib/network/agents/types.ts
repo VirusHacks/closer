@@ -13,6 +13,8 @@ export interface CandidateIssue {
   sprintName: string | null
   assigneeId: string | null
   assigneeName: string | null
+  /** Issue type (BUG, TASK, ...), used by the Quality expert. */
+  type?: string
 }
 
 export interface CommitmentSnapshot {

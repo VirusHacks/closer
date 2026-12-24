@@ -148,6 +148,24 @@ suite('agent network (PGlite integration)', () => {
     expect(types).toContain('COMMITMENT_ASSESSED')
     expect(types).toContain('STATUS_PUBLISHED')
 
+    // Negotiation: router, expert critiques, and an arbiter pick that is one of the PM's decisions.
+    expect(types).toContain('ROUTED')
+    expect(types).toContain('CRITIQUE_POSTED')
+    expect(types).toContain('ARBITRATED')
+    const arbiterEv = run1.events.find((e) => e.type === 'ARBITRATED')!
+    const winnerId = (arbiterEv.payload as any).winnerPlanId as string
+    expect(winnerId).toBeTruthy()
+    const pending = (await network.getNetworkSnapshot(projectId)).pendingDecisions
+    const picked = pending.filter((d) => d.recommended)
+    expect(picked).toHaveLength(1)
+    expect((picked[0].actionPayload as any).optionId).toBe(winnerId)
+    expect((picked[0].actionPayload as any).negotiation.stances.DELIVERY).toBeDefined()
+    // Every critique cites a plan that is actually on the table.
+    const planIds = new Set(pending.map((d) => (d.actionPayload as any).optionId))
+    for (const c of run1.events.filter((e) => e.type === 'CRITIQUE_POSTED')) {
+      for (const x of (c.payload as any).critiques) expect(planIds.has(x.planId)).toBe(true)
+    }
+
     const forecastEv = run1.events.find((e) => e.type === 'FORECAST_UPDATED')!
     expect((forecastEv.payload as any).onTimeProbability).toBe(initialOnTime)
     expect((forecastEv.payload as any).remainingItems).toBe(engineBefore.remainingItems)

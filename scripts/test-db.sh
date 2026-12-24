@@ -47,7 +47,7 @@ SQL
     npx prisma db push --skip-generate --accept-data-loss >/dev/null
   fi
   echo "==> integration tests"
-  npx vitest run src/lib/issue-status src/lib/forecast/service.integration.test.ts src/lib/forecast/jobs.integration.test.ts src/lib/network/network.integration.test.ts
+  npx vitest run src/lib/issue-status src/lib/forecast/service.integration.test.ts src/lib/forecast/jobs.integration.test.ts src/lib/network/network.integration.test.ts src/lib/integrations/jira/sync.integration.test.ts
 }
 
 export -f run_checks

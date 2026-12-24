@@ -82,7 +82,7 @@ export function ForecastHero({ forecast }: { forecast: ForecastDTO }) {
             </div>
             <p className="mt-2 text-sm text-muted-foreground">
               {promisedGap > 0
-                ? `The safe date is ${promisedGap} days after the promise. About ${target.itemsLikelyDoneByTarget} of ${forecast.remainingItems} items will be done by then.`
+                ? `The safe date is ${promisedGap} ${promisedGap === 1 ? 'day' : 'days'} after the promise. About ${target.itemsLikelyDoneByTarget} of ${forecast.remainingItems} items will be done by then.`
                 : 'The promise sits at or after the safe date.'}
             </p>
           </div>

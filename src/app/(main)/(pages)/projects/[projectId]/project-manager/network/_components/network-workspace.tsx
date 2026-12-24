@@ -13,6 +13,7 @@ import {
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { LLMProviderBadge, type LLMHealthData } from '@/components/llm/provider-health-card'
+import { JiraSourceBadge, type JiraSourceSummary } from '@/components/jira/jira-source-badge'
 import type { NetworkSnapshot } from '@/lib/network/runner'
 import type { StoredNetworkEvent } from '@/lib/network/events'
 import {
@@ -32,11 +33,13 @@ export function NetworkWorkspace({
   initialSnapshot,
   initialCanAct,
   latestWorkChanged,
+  jiraSource = null,
 }: {
   projectId: string
   initialSnapshot: NetworkSnapshot
   initialCanAct: boolean
   latestWorkChanged: StoredNetworkEvent<'WORK_CHANGED'> | null
+  jiraSource?: JiraSourceSummary | null
 }) {
   const [snapshot, setSnapshot] = useState<NetworkSnapshot>(initialSnapshot)
   const [canAct, setCanAct] = useState<boolean>(initialCanAct)
@@ -191,6 +194,7 @@ export function NetworkWorkspace({
                   Autonomy: {snapshot.autonomyLevel}
                 </Badge>
                 <LLMProviderBadge health={health} />
+                {jiraSource && <JiraSourceBadge projectId={projectId} source={jiraSource} canSync={canAct} />}
               </div>
               <p className="mt-1 text-sm text-neutral-300">{statusHeadline}</p>
             </div>

@@ -8,9 +8,9 @@
     "v7.7.0"
   ],
   "currentRelease": "v7.7.0",
-  "projectId": "c4958bd2-e7e2-4fe8-8fb0-4655dba9f338",
-  "projectKey": "MM9371",
-  "replayPoint": "2026-12-24T06:28:49.371Z",
+  "projectId": "42c32a8c-a2ab-4f6f-9ca2-ac000461b124",
+  "projectKey": "MM3518",
+  "replayPoint": "2026-12-24T10:30:03.517Z",
   "originalReplayPoint": "2022-12-14T03:24:24.000Z",
   "shiftDays": 1471,
   "importedItems": 218,
@@ -32,8 +32,8 @@
     ],
     "mean": 9.083333333333334
   },
-  "spreadsheetPromise": "2027-02-09T06:42:02.031Z",
-  "actualFinishOfCurrentRelease": "2027-02-24T16:34:38.371Z",
+  "spreadsheetPromise": "2027-02-09T10:43:16.177Z",
+  "actualFinishOfCurrentRelease": "2027-02-24T20:35:52.517Z",
   "actualDaysAfterPromise": 15,
   "illustrative": {
     "weeklyTeamCost": 14600,

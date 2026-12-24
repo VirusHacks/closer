@@ -8,6 +8,8 @@ const isPublicRoute = createRouteMatcher([
   '/api/clerk-webhook(.*)',
   '/api/auth/callback(.*)',
   '/api/github/webhook(.*)',
+  // Jira webhooks; each request must carry the connection's secret (checked in the handler).
+  '/api/integrations/jira/webhook(.*)',
   // Inngest calls this from its own servers; requests are verified with INNGEST_SIGNING_KEY.
   '/api/inngest(.*)',
   // Google Drive push notifications (matched by channel resource id in the handler).
