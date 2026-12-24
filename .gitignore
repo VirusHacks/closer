@@ -42,3 +42,9 @@ certificates
 # forecast backtest API cache
 /.cache
 /.claude/launch.json
+/.local
+
+# video production local tools and heavy assets
+/video-production/margin/.venv
+/video-production/margin/**/node_modules
+/video-production/launch/.chrome-profile
