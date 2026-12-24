@@ -1,7 +1,7 @@
 'use client'
 
-import React, { useState } from 'react'
-import { Check, ChevronDown, ChevronRight, Loader2, Minus, RotateCcw, Sparkles, X } from 'lucide-react'
+import React, { useLayoutEffect, useRef, useState } from 'react'
+import { Check, ChevronDown, Loader2, Minus, RotateCcw, Sparkles, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import type { NetworkSnapshot } from '@/lib/network/runner'
 import type { StoredNetworkEvent } from '@/lib/network/events'
@@ -50,22 +50,70 @@ function StanceChip({ stance }: { stance: Stance | null }) {
   )
 }
 
-function Step({ n, title, children }: { n: number; title: string; children: React.ReactNode }) {
-  return (
-    <div className="flex min-w-0 flex-col">
-      <div className="mb-2 flex items-center gap-2 text-sm text-neutral-400">
-        <span className="flex h-5 w-5 items-center justify-center rounded-full bg-white/10 text-[11px] font-semibold text-neutral-200">{n}</span>
-        {title}
-      </div>
-      <div className="flex flex-1 flex-col gap-2">{children}</div>
-    </div>
-  )
-}
+type Edge = { d: string; tone: 'flow' | 'support' | 'object' | 'neutral' }
 
-function Arrow() {
+/**
+ * Lays the agent cards out as a left-to-right graph and draws the links between them:
+ * Delivery -> plans -> each agent -> arbiter. Agent-to-arbiter links take the agent's stance colour.
+ */
+function AgentGraph({ children }: { children: React.ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null)
+  const [edges, setEdges] = useState<Edge[]>([])
+  const [size, setSize] = useState({ w: 0, h: 0 })
+
+  useLayoutEffect(() => {
+    const el = ref.current
+    if (!el) return
+    const measure = () => {
+      const box = el.getBoundingClientRect()
+      const r = (key: string) => {
+        const n = el.querySelector(`[data-agent="${key}"]`)
+        if (!n) return null
+        const b = n.getBoundingClientRect()
+        return { l: b.left - box.left, r: b.right - box.left, t: b.top - box.top, b: b.bottom - box.top, cx: b.left - box.left + b.width / 2, cy: b.top - box.top + b.height / 2 }
+      }
+      const curve = (x1: number, y1: number, x2: number, y2: number) => {
+        const dx = Math.max(24, (x2 - x1) * 0.5)
+        return `M ${x1} ${y1} C ${x1 + dx} ${y1}, ${x2 - dx} ${y2}, ${x2} ${y2}`
+      }
+      const out: Edge[] = []
+      const del = r('DELIVERY')
+      const opt = r('OPTIONS')
+      const arb = r('ARBITER')
+      if (del && opt) out.push({ d: `M ${del.cx} ${del.b} L ${opt.cx} ${opt.t}`, tone: 'flow' })
+      for (const role of AGENTS.map((a) => a.role)) {
+        const ag = r(role)
+        if (!ag) continue
+        if (opt) out.push({ d: curve(opt.r, opt.cy, ag.l, ag.cy), tone: 'flow' })
+        const stance = el.querySelector(`[data-agent="${role}"]`)?.getAttribute('data-stance') || 'neutral'
+        if (arb) out.push({ d: curve(ag.r, ag.cy, arb.l, arb.cy), tone: (stance as Edge['tone']) || 'neutral' })
+      }
+      setEdges(out)
+      setSize({ w: box.width, h: box.height })
+    }
+    measure()
+    const ro = new ResizeObserver(measure)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [children])
+
+  const stroke = { flow: '#4b5563', support: '#34d399', object: '#fbbf24', neutral: '#6b7280' }
   return (
-    <div className="hidden items-center justify-center pt-7 lg:flex" aria-hidden>
-      <ChevronRight className="h-6 w-6 text-neutral-600" />
+    <div ref={ref} className="relative mt-5 grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.55fr)_minmax(0,0.95fr)] lg:gap-x-16">
+      <svg className="pointer-events-none absolute inset-0 hidden lg:block" width={size.w} height={size.h} aria-hidden>
+        <defs>
+          {Object.entries(stroke).map(([k, c]) => (
+            <marker key={k} id={`arrow-${k}`} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 0 L 10 5 L 0 10 z" fill={c} />
+            </marker>
+          ))}
+        </defs>
+        {edges.map((e, i) => (
+          <path key={i} d={e.d} fill="none" stroke={stroke[e.tone]} strokeWidth={e.tone === 'flow' ? 1.75 : 2.25} strokeDasharray="6 6" className="agent-edge" markerEnd={`url(#arrow-${e.tone})`} />
+        ))}
+      </svg>
+      {children}
+      <style>{`.agent-edge { animation: agent-edge-flow 1.2s linear infinite; } @keyframes agent-edge-flow { to { stroke-dashoffset: -24; } } @media (prefers-reduced-motion: reduce) { .agent-edge { animation: none; } }`}</style>
     </div>
   )
 }
@@ -163,23 +211,23 @@ export function SimpleNetworkView({
         <section aria-labelledby="agents-flow" className="rounded-2xl border border-[#222222] bg-[#111111] p-6">
           <h2 id="agents-flow" className="text-lg font-semibold text-white">How the agents worked it out</h2>
           <p className="mt-0.5 text-sm text-neutral-400">Each agent guards one thing. Every number comes from the forecast, not from AI.</p>
-          <div className="mt-5 grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,2fr)_auto_minmax(0,0.95fr)]">
-            <div className="flex flex-col gap-4">
-            <Step n={1} title="Forecast">
-              <div data-agent="DELIVERY" className="rounded-xl border border-white/10 bg-[#0c0c0c] p-4">
-                <div className="text-base font-semibold text-white">Delivery</div>
-                <div className="text-sm text-neutral-400">watches the date</div>
-                {negForecast?.targetDate && negForecast.onTimeProbability !== null && (
-                  <p className="mt-3 text-[15px] leading-snug text-neutral-100">
-                    “{formatDay(negForecast.targetDate)} is at {formatPercent(negForecast.onTimeProbability)}. We need options.”
-                  </p>
-                )}
+          <AgentGraph>
+            <div className="flex min-w-0 flex-col gap-10">
+              <div>
+                <div className="mb-2 text-sm text-neutral-400">Forecast</div>
+                <div data-agent="DELIVERY" className="rounded-xl border border-white/10 bg-[#0c0c0c] p-4">
+                  <div className="text-base font-semibold text-white">Delivery</div>
+                  <div className="text-sm text-neutral-400">watches the date</div>
+                  {negForecast?.targetDate && negForecast.onTimeProbability !== null && (
+                    <p className="mt-2 text-[15px] leading-snug text-neutral-100">
+                      “{formatDay(negForecast.targetDate)} is at {formatPercent(negForecast.onTimeProbability)}. We need options.”
+                    </p>
+                  )}
+                </div>
               </div>
-            </Step>
-            <Step n={2} title="Plans tested">
               <div data-agent="OPTIONS" className="rounded-xl border border-white/10 bg-[#0c0c0c] p-4">
-                <div className="text-base font-semibold text-white">{plans.length} plans</div>
-                <div className="text-sm text-neutral-400">each run on the same 10,000 futures</div>
+                <div className="text-base font-semibold text-white">{plans.length} plans tested</div>
+                <div className="text-sm text-neutral-400">each on the same 10,000 futures</div>
                 <ul className="mt-3 space-y-1.5 text-[14px]">
                   {plans.map((p) => (
                     <li key={p.id} className="flex items-baseline justify-between gap-2">
@@ -192,56 +240,59 @@ export function SimpleNetworkView({
                   ))}
                 </ul>
               </div>
-            </Step>
             </div>
-            <Arrow />
-            <Step n={3} title="Agents check every plan">
-              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+
+            <div className="flex min-w-0 flex-col">
+              <div className="mb-2 text-sm text-neutral-400">Agents check every plan</div>
+              <div className="flex flex-1 flex-col justify-between gap-3">
                 {AGENTS.map((a) => {
                   const h = headline(a.role)
                   return (
-                    <div key={a.role} data-agent={a.role} className="flex flex-col rounded-xl border border-white/10 bg-[#0c0c0c] p-3.5">
-                      <div className="flex items-baseline justify-between gap-2">
-                        <span className="text-base font-semibold text-white">{a.name}</span>
+                    <div key={a.role} data-agent={a.role} data-stance={h?.stance ?? ''} className="rounded-xl border border-white/10 bg-[#0c0c0c] px-4 py-3">
+                      <div className="flex items-center justify-between gap-3">
+                        <div className="min-w-0">
+                          <span className="text-base font-semibold text-white">{a.name}</span>
+                          <span className="ml-2 text-xs text-neutral-500">{a.job}</span>
+                        </div>
+                        <StanceChip stance={h?.stance ?? null} />
                       </div>
-                      <div className="text-xs text-neutral-500">{a.job}</div>
                       {h ? (
-                        <>
-                          <p className="mt-2 text-xs text-neutral-500">On “{h.plan}”</p>
-                          <p className="mt-0.5 text-[15px] leading-snug text-neutral-100">{h.reason}</p>
-                          <div className="mt-auto pt-2">
-                            <StanceChip stance={h.stance} />
-                          </div>
-                        </>
+                        <p className="mt-1 text-[15px] leading-snug text-neutral-100">
+                          <span className="text-neutral-500">On “{h.plan}”: </span>
+                          {h.reason}
+                        </p>
                       ) : (
-                        <p className="mt-2 text-[14px] text-neutral-500">Not needed this time.</p>
+                        <p className="mt-1 text-[14px] text-neutral-500">Not needed this time.</p>
                       )}
                     </div>
                   )
                 })}
               </div>
-            </Step>
-            <Arrow />
-            <Step n={4} title="Arbiter picks">
-              <div data-agent="ARBITER" className="rounded-xl border border-emerald-500/40 bg-emerald-500/[0.06] p-4">
-                <div className="text-sm text-emerald-300">Recommends</div>
-                <div className="mt-0.5 text-lg font-semibold leading-snug text-white">{plainPlanName(winner.name)}</div>
-                <div className="mt-2 text-[15px] text-neutral-200">
-                  {winner.onTimeAfter !== null && <span className="font-semibold text-emerald-300">{formatPercent(winner.onTimeAfter)}</span>} for {negForecast?.targetDate ? formatDay(negForecast.targetDate) : 'the date'} · {money(winner.costDelta)}
+            </div>
+
+            <div className="flex min-w-0 flex-col">
+              <div className="mb-2 text-sm text-neutral-400">Arbiter picks</div>
+              <div className="flex flex-1 items-center">
+                <div data-agent="ARBITER" className="w-full rounded-xl border border-emerald-500/40 bg-emerald-500/[0.06] p-4">
+                  <div className="text-sm text-emerald-300">Recommends</div>
+                  <div className="mt-0.5 text-lg font-semibold leading-snug text-white">{plainPlanName(winner.name)}</div>
+                  <div className="mt-2 text-[15px] text-neutral-200">
+                    {winner.onTimeAfter !== null && <span className="font-semibold text-emerald-300">{formatPercent(winner.onTimeAfter)}</span>} for {negForecast?.targetDate ? formatDay(negForecast.targetDate) : 'the date'} · {money(winner.costDelta)}
+                  </div>
+                  {(() => {
+                    const r = arb.ranking.find((x) => x.planId === winner.id)
+                    if (!r) return null
+                    return (
+                      <div className="mt-2 text-sm text-neutral-400">
+                        {r.supports.length} agree{r.objections.length ? ` · ${r.objections.length} object${r.objections.length === 1 ? 's' : ''}` : ' · no objections'}
+                      </div>
+                    )
+                  })()}
+                  <div className="mt-2 text-xs text-neutral-500">Learns from which advice you take.</div>
                 </div>
-                {(() => {
-                  const r = arb.ranking.find((x) => x.planId === winner.id)
-                  if (!r) return null
-                  return (
-                    <div className="mt-2 text-sm text-neutral-400">
-                      {r.supports.length} agree{r.objections.length ? ` · ${r.objections.length} object${r.objections.length === 1 ? 's' : ''}` : ' · no objections'}
-                    </div>
-                  )
-                })()}
-                <div className="mt-2 text-xs text-neutral-500">Learns from which advice you take.</div>
               </div>
-            </Step>
-          </div>
+            </div>
+          </AgentGraph>
         </section>
       )}
 
