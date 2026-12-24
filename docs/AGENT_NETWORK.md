@@ -13,7 +13,7 @@ Every number emitted by the network comes directly from the existing determinist
 - **Commitment scoring:** `src/lib/forecast/commitments.ts` (`probabilityFromForecast`).
 - **Resource allocation & learning:** `src/lib/resource-allocation/engine.ts` (`generateRecommendations`) and `learning.ts` (`loadRecommendationHistory`, Thompson sampling over `RecommendationOutcome`).
 
-Language models (`src/lib/llm/`) are **optional** and used only to phrase a one-line executive headline from already-computed facts. Every numeric token in the LLM output is checked by `verifyNoInventedNumbers()` (`src/lib/network/number-guard.ts`). If the model alters or invents a single number — or if no AI API key is configured — the Status agent falls back deterministically to the template.
+Language models (`src/lib/llm/`) are **optional** and disabled by default for Status headlines (`LLM_STATUS_PHRASING=false`) so every run produces deterministic, calibrated wording. When opted in (`LLM_STATUS_PHRASING=true`), every numeric token is checked by `verifyNoInventedNumbers()` and certainty/overclaiming words (`ensures`, `guarantees`, `definitely`, etc.) are rejected by `verifyNoOverclaiming()` (`src/lib/network/number-guard.ts`). If the model alters a number, overclaims probabilistic odds, or no AI key is configured, the Status agent falls back deterministically to the template.
 
 All screens display numbers straight from stored `NetworkEvent` payloads using the shared formatting helpers in `src/app/(main)/(pages)/projects/[projectId]/project-manager/delivery-engine/_components/forecast/format.ts` (`formatDay`, `formatMoney`, `formatPercent`, `formatDayShift`).
 
@@ -59,7 +59,8 @@ Human PM approves an AgentDecision:
 ## 3. Constants, thresholds & design decisions
 
 Defined in `src/lib/network/constants.ts`:
-- **Risk bands:** `safe` (`≥ 85%`), `watch` (`70%–84.9%`), `at_risk` (`< 70%`).
+- **Risk bands (Delivery):** `safe` (`≥ 85%`), `watch` (`70%–84.9%`), `at_risk` (`< 70%`).
+- **Commitment on-track threshold:** `COMMITMENT_ON_TRACK_THRESHOLD = 0.80` (matching the Delivery forecast page's `RiskTag` and `commitments.ts`): `≥ 80%` = on track, `70%–79.9%` = tight, `< 70%` = at risk.
 - **Drop trigger:** `RISK_DROP_THRESHOLD = 0.05` (5 percentage points drop vs previous `FORECAST_UPDATED`).
 - **Over-budget alert threshold:** `OVER_BUDGET_ALERT_THRESHOLD = 0.25` (25%).
 - **Idempotency / debounce window:** `DEFAULT_DEBOUNCE_MS = 10 * 60 * 1000` (10 minutes). If `inputsHash` matches the latest `FORECAST_UPDATED` event within 10 minutes, `runChain` skips creating duplicate events unless `bypassDebounce: true` (used for follow-up chains after Approve or Undo).

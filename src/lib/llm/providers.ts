@@ -15,14 +15,14 @@ export const ALL_PROVIDERS: readonly LLMProviderName[] = [
 
 export const DEFAULT_MODELS: Record<LLMProviderName, Record<LLMTask, string>> = {
   groq: {
-    fast: 'llama-3.1-8b-instant',
-    smart: 'llama-3.3-70b-versatile',
-    json: 'llama-3.3-70b-versatile',
+    fast: 'openai/gpt-oss-20b',
+    smart: 'openai/gpt-oss-120b',
+    json: 'openai/gpt-oss-120b',
   },
   openrouter: {
-    fast: 'google/gemini-2.5-flash',
-    smart: 'meta-llama/llama-3.3-70b-instruct',
-    json: 'meta-llama/llama-3.3-70b-instruct',
+    fast: 'deepseek/deepseek-v4.1-flash',
+    smart: 'qwen/qwen4-35b-a3b',
+    json: 'qwen/qwen4-35b-a3b',
   },
   gemini: {
     fast: 'gemini-2.5-flash',

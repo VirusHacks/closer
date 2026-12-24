@@ -11,6 +11,7 @@ import {
   runStatusAgent,
   selectLowestPriorityIssues,
   verifyNoInventedNumbers,
+  verifyNoOverclaiming,
   type AgentRunContext,
   type CandidateIssue,
 } from './index'
@@ -326,5 +327,49 @@ describe('deterministic agent network (unit)', () => {
     )
     expect(hallucinated.ok).toBe(false)
     expect(hallucinated.inventedTokens).toEqual(['72%', '15'])
+  })
+
+  it('overclaim guardrail rejects certainty words like "ensures" or "guarantees" below 99%', () => {
+    expect(
+      verifyNoOverclaiming('Moving 13 low-priority items ensures an 84% on-time relaunch.', 0.84)
+    ).toEqual({ ok: false, matched: 'ensures' })
+    expect(
+      verifyNoOverclaiming('This guarantees Feb 9 delivery at 84%.', 0.84)
+    ).toEqual({ ok: false, matched: 'guarantees' })
+    expect(
+      verifyNoOverclaiming('Web app relaunch: Feb 9 is 84% likely (safe date Feb 10) — on track with 48 items left.', 0.84)
+    ).toEqual({ ok: true, matched: null })
+  })
+
+  it('Commitment agent reports on track at 84%, tight at 74%, and at risk at 68%', () => {
+    const baseCtx = (prob: number): AgentRunContext => ({
+      projectId: 'proj-1',
+      projectName: 'Web app relaunch',
+      forecast: makeForecast({
+        remainingItems: prob >= 0.8 ? 48 : 61,
+        recommendedCommitDate: prob >= 0.8 ? '2027-02-10T00:00:00.000Z' : '2027-02-22T00:00:00.000Z',
+        target: { date: '2027-02-09T00:00:00.000Z', onTimeProbability: prob, itemsLikelyDoneByTarget: 48 },
+      }),
+      comparison: null,
+      previousForecast: null,
+      openIssues: [],
+      commitments: [],
+      resourceRecommendations: [],
+      weeklyCostPerPerson: 3900,
+      teamSize: 5,
+      pendingDecisionsCount: 0,
+    })
+
+    const at84 = runCommitmentAgent(baseCtx(0.84), 'delivery:forecast')[0]
+    expect(at84.payload.targetAtRisk).toBe(false)
+    expect(at84.title).toBe('Safe to promise Feb 10; the Feb 9 promise is on track (84%)')
+
+    const at74 = runCommitmentAgent(baseCtx(0.74), 'delivery:forecast')[0]
+    expect(at74.payload.targetAtRisk).toBe(false)
+    expect(at74.title).toContain('is tight (74%)')
+
+    const at68 = runCommitmentAgent(baseCtx(0.68), 'delivery:forecast')[0]
+    expect(at68.payload.targetAtRisk).toBe(true)
+    expect(at68.title).toContain('is at risk (68%)')
   })
 })

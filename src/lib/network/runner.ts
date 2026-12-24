@@ -366,7 +366,7 @@ async function executeChain(
     commitmentDrafts[0] ?? null
   )
   const statusDraft = await phraseStatusWithGuardrail(deterministicStatus, {
-    enableLlm: options.enableLlmPhrasing ?? true,
+    enableLlm: options.enableLlmPhrasing ?? process.env.LLM_STATUS_PHRASING === 'true',
     projectId,
   })
 

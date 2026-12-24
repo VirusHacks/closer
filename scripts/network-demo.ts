@@ -199,6 +199,21 @@ async function main() {
         throw new Error(`Run ${run}: Sales feed missing COMMITMENT_ASSESSED`)
       }
 
+      if (run === 1) {
+        const beforeStatus = check.events.find((e) => e.type === 'STATUS_PUBLISHED')?.title
+        const beforeCommit = check.events.find((e) => e.type === 'COMMITMENT_ASSESSED')?.title
+        const afterStatus = approved.followUpChain!.events.find((e) => e.type === 'STATUS_PUBLISHED')?.title
+        const afterCommit = approved.followUpChain!.events.find((e) => e.type === 'COMMITMENT_ASSESSED')?.title
+        const afterCost = approved.followUpChain!.events.find((e) => e.type === 'COST_ASSESSED')?.title
+        const workEv = devFeed.find((e) => e.type === 'WORK_CHANGED')
+        console.log(`  [Before] Status: ${beforeStatus}`)
+        console.log(`  [Before] Commitment: ${beforeCommit}`)
+        console.log(`  [After]  Status: ${afterStatus}`)
+        console.log(`  [After]  Commitment: ${afterCommit}`)
+        console.log(`  [After]  Finance: ${afterCost}`)
+        console.log(`  [After]  Developer: ${workEv?.title}`)
+      }
+
       // Step 3: Undo and verify exact restoration
       await undoAppliedDecision(project.id, reduceDec.id, project.ownerId)
       const directRestored = await getForecast(project.id, { type: 'PROJECT' })

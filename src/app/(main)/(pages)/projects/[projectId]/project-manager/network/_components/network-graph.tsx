@@ -134,9 +134,13 @@ export function NetworkGraph({
     const workEv = findLatest(events, 'WORK_CHANGED') ?? latestWorkChanged ?? undefined
 
     const fp = forecastEv?.payload
+    const deliveryOnTrack =
+      Boolean(fp) &&
+      (fp!.riskBand === 'safe' ||
+        (fp!.onTimeProbability !== null && fp!.onTimeProbability >= 0.8))
     const deliveryTone: NetworkNodeData['tone'] = !fp
       ? 'neutral'
-      : fp.riskBand === 'safe'
+      : deliveryOnTrack
         ? 'good'
         : fp.riskBand === 'at_risk'
           ? 'warning'
@@ -167,7 +171,9 @@ export function NetworkGraph({
       : null
 
     const statusMetric = statusEv
-      ? statusEv.payload.riskBand === 'safe'
+      ? statusEv.payload.riskBand === 'safe' ||
+        (statusEv.payload.onTimeProbability !== null &&
+          statusEv.payload.onTimeProbability >= 0.8)
         ? 'On track'
         : statusEv.payload.riskBand === 'at_risk'
           ? 'Action needed'

@@ -1,4 +1,10 @@
-import { formatDay, formatPercent, RISK_BAND_SAFE, roundProb } from '../constants'
+import {
+  COMMITMENT_ON_TRACK_THRESHOLD,
+  formatDay,
+  formatPercent,
+  RISK_BAND_WATCH,
+  roundProb,
+} from '../constants'
 import type { NetworkEventDraft } from '../events'
 import type { AgentRunContext } from './types'
 
@@ -13,8 +19,13 @@ export function runCommitmentAgent(
   const targetOnTimeProbability = forecast.target
     ? roundProb(forecast.target.onTimeProbability)
     : null
+
+  // Match Delivery's at-risk threshold (<70%) and Delivery forecast's "On track" (>=80%).
   const targetAtRisk =
-    targetOnTimeProbability !== null && targetOnTimeProbability < RISK_BAND_SAFE
+    targetOnTimeProbability !== null && targetOnTimeProbability < RISK_BAND_WATCH
+  const targetOnTrack =
+    targetOnTimeProbability !== null &&
+    targetOnTimeProbability >= COMMITMENT_ON_TRACK_THRESHOLD
 
   const scoredCommitments = commitments.map((c) => {
     const prob = roundProb(c.onTimeProbability)
@@ -26,7 +37,7 @@ export function runCommitmentAgent(
       onTimeProbability: prob,
       riskLevel: c.riskLevel,
       status: c.status,
-      atRisk: prob < RISK_BAND_SAFE,
+      atRisk: prob < RISK_BAND_WATCH,
     }
   })
 
@@ -35,9 +46,13 @@ export function runCommitmentAgent(
 
   let title: string
   if (targetDate && targetOnTimeProbability !== null) {
-    title = targetAtRisk
-      ? `Safe to promise ${formatDay(safeDate)}; the ${formatDay(targetDate)} promise is at risk (${formatPercent(targetOnTimeProbability)})`
-      : `Safe to promise ${formatDay(safeDate)}; ${formatDay(targetDate)} promise is on track (${formatPercent(targetOnTimeProbability)})`
+    if (targetOnTrack) {
+      title = `Safe to promise ${formatDay(safeDate)}; the ${formatDay(targetDate)} promise is on track (${formatPercent(targetOnTimeProbability)})`
+    } else if (targetAtRisk) {
+      title = `Safe to promise ${formatDay(safeDate)}; the ${formatDay(targetDate)} promise is at risk (${formatPercent(targetOnTimeProbability)})`
+    } else {
+      title = `Safe to promise ${formatDay(safeDate)}; the ${formatDay(targetDate)} promise is tight (${formatPercent(targetOnTimeProbability)})`
+    }
   } else {
     title = `Safe date to promise: ${formatDay(safeDate)} (likely ${formatDay(likelyDate)})`
   }

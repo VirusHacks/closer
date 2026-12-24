@@ -1,13 +1,14 @@
 import { generateTextSafe, hasConfiguredLLM } from '@/lib/llm'
 import {
   classifyRiskBand,
+  COMMITMENT_ON_TRACK_THRESHOLD,
   formatDay,
   formatMoney,
   formatPercent,
   roundProb,
 } from '../constants'
 import type { NetworkEventDraft } from '../events'
-import { verifyNoInventedNumbers } from '../number-guard'
+import { verifyNoInventedNumbers, verifyNoOverclaiming } from '../number-guard'
 import type { AgentRunContext } from './types'
 
 export function runStatusAgent(
@@ -35,14 +36,14 @@ export function runStatusAgent(
   const recommendedOption =
     actionableOptions.find((o) => o.payload.recommended) ?? actionableOptions[0] ?? null
 
-  // Headline
+  // Headline (deterministic, calibrated phrasing — never claims certainty)
   let headline: string
   if (targetDate && onTimeProbability !== null) {
     const statusTail =
       actionableOptions.length > 0
         ? `${actionableOptions.length} option${actionableOptions.length === 1 ? '' : 's'} ready for PM review`
-        : riskBand === 'safe'
-          ? 'on track'
+        : onTimeProbability >= COMMITMENT_ON_TRACK_THRESHOLD
+          ? `on track with ${forecast.remainingItems} items left`
           : `${forecast.remainingItems} items remaining`
     headline = `${ctx.projectName}: ${formatDay(targetDate)} is ${formatPercent(onTimeProbability)} likely (safe date ${formatDay(safeDate)}) — ${statusTail}.`
   } else {
@@ -128,15 +129,20 @@ export async function phraseStatusWithGuardrail(
       temperature: 0.2,
       maxTokens: 120,
       system:
-        'Rewrite the provided software project status into one concise executive sentence (under 24 words). STRICT RULE: Use ONLY the exact numbers, dates, dollar figures, and percentages present in the input. Never round, invent, or add any new number.',
+        'Rewrite the provided software project status into one concise executive sentence (under 24 words). STRICT RULES: (1) Use ONLY the exact numbers, dates, dollar figures, and percentages present in the input. Never round, invent, or add any new number. (2) Never use certainty words like "ensures", "guarantees", "certain", or "definitely" for probabilistic odds.',
       prompt: `Template: ${draft.payload.headline}\nFacts:\n- ${draft.payload.facts.join('\n- ')}\n\nOne-line executive status:`,
     })
 
     const candidate = res.text.trim().replace(/^["']|["']$/g, '').split('\n')[0].trim()
     if (!candidate || candidate.length > 220) return draft
 
-    const check = verifyNoInventedNumbers(candidate, allowedSources)
-    if (!check.ok) {
+    const numCheck = verifyNoInventedNumbers(candidate, allowedSources)
+    if (!numCheck.ok) {
+      return draft
+    }
+
+    const wordingCheck = verifyNoOverclaiming(candidate, draft.payload.onTimeProbability)
+    if (!wordingCheck.ok) {
       return draft
     }
 

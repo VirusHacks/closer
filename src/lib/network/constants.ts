@@ -13,6 +13,12 @@ export {
 export const RISK_BAND_SAFE = 0.85
 export const RISK_BAND_WATCH = 0.7
 
+/**
+ * Threshold for labelling a delivery promise "on track", matching
+ * `format.ts` (`riskFor(p >= 0.80)`) and `commitments.ts` (`LOW / ON_TRACK`).
+ */
+export const COMMITMENT_ON_TRACK_THRESHOLD = 0.8
+
 /** Minimum probability drop (5 percentage points) that triggers RISK_RAISED even inside the same band. */
 export const RISK_DROP_THRESHOLD = 0.05
 

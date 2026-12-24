@@ -387,24 +387,26 @@ export function ExecutiveStatusCard({
         <div className="flex items-center gap-2">
           <Sparkles className="h-4 w-4 text-[#338ced]" />
           <h2 className="text-base font-semibold">One-line status</h2>
-          {p && (
-            <Badge
-              variant="outline"
-              className={
-                p.riskBand === 'safe'
-                  ? 'border-emerald-500/40 bg-emerald-500/10 text-[11px] text-emerald-300'
-                  : p.riskBand === 'at_risk'
-                    ? 'border-amber-500/40 bg-amber-500/10 text-[11px] text-amber-300'
-                    : 'border-[#338ced]/40 bg-[#338ced]/10 text-[11px] text-[#7ab8ff]'
-              }
-            >
-              {p.riskBand === 'safe'
-                ? 'On track'
-                : p.riskBand === 'at_risk'
-                  ? 'At risk'
-                  : 'Watch'}
-            </Badge>
-          )}
+          {p && (() => {
+            const isOnTrack =
+              p.riskBand === 'safe' ||
+              (p.onTimeProbability !== null && p.onTimeProbability >= 0.8)
+            const isAtRisk = p.riskBand === 'at_risk'
+            return (
+              <Badge
+                variant="outline"
+                className={
+                  isOnTrack
+                    ? 'border-emerald-500/40 bg-emerald-500/10 text-[11px] text-emerald-300'
+                    : isAtRisk
+                      ? 'border-amber-500/40 bg-amber-500/10 text-[11px] text-amber-300'
+                      : 'border-[#338ced]/40 bg-[#338ced]/10 text-[11px] text-[#7ab8ff]'
+                }
+              >
+                {isOnTrack ? 'On track' : isAtRisk ? 'At risk' : 'Watch'}
+              </Badge>
+            )
+          })()}
         </div>
         <Link
           href={

@@ -1,14 +1,18 @@
 /**
- * Number-preservation guardrail for optional LLM phrasing.
+ * Number-preservation and probabilistic-wording guardrails for optional LLM phrasing.
  *
  * The Status agent may ask a language model to polish a one-line executive
- * headline, passing in deterministic numbers from the engine. Every numeric
- * token that appears in the LLM output MUST already appear in the input
- * numbers/facts. If the model invents, rounds differently, or alters any
- * number, we reject the LLM phrasing and keep the deterministic template.
+ * headline, passing in deterministic numbers from the engine.
+ * 1. Every numeric token in the LLM output MUST already appear in the input facts.
+ * 2. Certainty/overclaiming words ("ensures", "guarantees", "definitely", etc.)
+ *    are rejected whenever on-time probability is below 99%.
+ * On any violation, we keep the deterministic template.
  */
 
 const NUMBER_TOKEN_RE = /\d+(?:,\d{3})*(?:\.\d+)?%?/g
+
+const OVERCLAIM_WORD_RE =
+  /\b(ensures?|ensured|ensuring|guarantees?|guaranteed|guaranteeing|certain(?:ly)?|definitely|locks?\s+in|locked\s+in|assures?|assured|secures?|secured)\b/i
 
 function normalizeToken(token: string): string {
   return token.replace(/,/g, '').trim()
@@ -28,7 +32,6 @@ export function verifyNoInventedNumbers(
   for (const src of allowedSourceTexts) {
     for (const tok of extractNumericTokens(src)) {
       allowed.add(tok)
-      // Also allow the bare numeric part of a percentage (e.g. "68%" allows "68")
       if (tok.endsWith('%')) {
         allowed.add(tok.slice(0, -1))
       }
@@ -36,15 +39,21 @@ export function verifyNoInventedNumbers(
   }
 
   const candidateTokens = extractNumericTokens(candidateText)
-  const invented = candidateTokens.filter((tok) => {
-    if (allowed.has(tok)) return false
-    // Allow "68%" if "68" is in allowed (unlikely to invent %, but strict check is better:
-    // require exact match or exact bare-number match from a percentage in source)
-    return true
-  })
+  const invented = candidateTokens.filter((tok) => !allowed.has(tok))
 
   return {
     ok: invented.length === 0,
     inventedTokens: invented,
   }
+}
+
+export function verifyNoOverclaiming(
+  candidateText: string,
+  onTimeProbability: number | null
+): { ok: boolean; matched: string | null } {
+  if (onTimeProbability !== null && onTimeProbability >= 0.99) {
+    return { ok: true, matched: null }
+  }
+  const match = candidateText.match(OVERCLAIM_WORD_RE)
+  return match ? { ok: false, matched: match[0] } : { ok: true, matched: null }
 }
