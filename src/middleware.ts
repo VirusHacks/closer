@@ -14,6 +14,8 @@ const isPublicRoute = createRouteMatcher([
   '/api/inngest(.*)',
   // Google Drive push notifications (matched by channel resource id in the handler).
   '/api/drive-activity/notification(.*)',
+  // Editor API: authenticated by personal access token in the handler
+  '/api/v1(.*)',
   '/privacy',
   '/terms',
   '/',

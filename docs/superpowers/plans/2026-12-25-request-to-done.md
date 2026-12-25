@@ -68,12 +68,12 @@
   - `listTokens(userId: string): Promise<{ id; name; prefix; lastUsedAt; createdAt; revokedAt }[]>`
   - `requireUser(req: Request): Promise<{ userId: string } | Response>` in `api-auth.ts` — reads `Authorization: Bearer cmd_…`; returns a `Response` with status 401 and `{ error: 'Invalid or missing token' }` otherwise.
 
-- [ ] **Step 1: Unit tests** (`pat.test.ts`): `generateToken()` matches `/^cmd_[A-Za-z0-9]{40}$/`; two calls differ; `hashToken('cmd_x')` equals `crypto.createHash('sha256').update('cmd_x').digest('hex')`.
-- [ ] **Step 2: Integration tests** (`pat.integration.test.ts`): created token verifies to its user; DB row has no plaintext (`tokenHash !== token`, `prefix === token.slice(0, 12)`); revoked token verifies to `null`; `revokeToken(otherUser, id)` returns `false` and leaves it valid; `requireUser` with no header → 401.
-- [ ] **Step 3: Run** `npm test -- src/lib/pat.test.ts` and `scripts/test-db.sh` — Expected: FAIL.
-- [ ] **Step 4: Implement** `pat.ts` and `api-auth.ts`. Add `'/api/v1(.*)'` to `isPublicRoute` in `src/middleware.ts` with the comment `// Editor API: authenticated by personal access token in the handler`.
-- [ ] **Step 5: Run both** — Expected: PASS.
-- [ ] **Step 6: Commit** `work: personal access tokens and token auth for /api/v1`.
+- [x] **Step 1: Unit tests** (`pat.test.ts`): `generateToken()` matches `/^cmd_[A-Za-z0-9]{40}$/`; two calls differ; `hashToken('cmd_x')` equals `crypto.createHash('sha256').update('cmd_x').digest('hex')`.
+- [x] **Step 2: Integration tests** (`pat.integration.test.ts`): created token verifies to its user; DB row has no plaintext (`tokenHash !== token`, `prefix === token.slice(0, 12)`); revoked token verifies to `null`; `revokeToken(otherUser, id)` returns `false` and leaves it valid; `requireUser` with no header → 401.
+- [x] **Step 3: Run** `npm test -- src/lib/pat.test.ts` and `scripts/test-db.sh` — Expected: FAIL.
+- [x] **Step 4: Implement** `pat.ts` and `api-auth.ts`. Add `'/api/v1(.*)'` to `isPublicRoute` in `src/middleware.ts` with the comment `// Editor API: authenticated by personal access token in the handler`.
+- [x] **Step 5: Run both** — Expected: PASS.
+- [x] **Step 6: Commit** `work: personal access tokens and token auth for /api/v1`.
 
 ### Task 3: "Connect your editor" page
 
