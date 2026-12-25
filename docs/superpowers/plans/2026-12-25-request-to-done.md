@@ -90,10 +90,10 @@
   - `claudeCode`: `claude mcp add commando --env COMMANDO_URL=<baseUrl> --env COMMANDO_TOKEN=<token> -- npx -y commando-ai-mcp`
   - For local development the command may be `node <abs path>/mcp-server/dist/index.js`; expose `editorConfigs(baseUrl, token, { localPath?: string })` and use `localPath` when set.
 
-- [ ] **Step 1: Test** — parsed `vscode` JSON has `servers.commando.env.COMMANDO_TOKEN === token`; `cursor` has `mcpServers.commando`; `claudeCode` contains `--env COMMANDO_TOKEN=${token}`; with `localPath` all three use `node` and the path.
-- [ ] **Step 2: Run** — FAIL. **Step 3: Implement** `editorConfigs`, server actions (`createEditorToken(name)` returns the token once; `revokeEditorToken(id)`), and the page: token list (name, prefix, last used, Revoke), "Create token" → shows the token once with three copyable config blocks and the line "This token is shown once. Anyone with it can read your briefs."
-- [ ] **Step 4: Run** — PASS; start the app, open `/settings/editor`, create and revoke a token.
-- [ ] **Step 5: Commit** `work: connect-your-editor page with token and config snippets`.
+- [x] **Step 1: Test** — parsed `vscode` JSON has `servers.commando.env.COMMANDO_TOKEN === token`; `cursor` has `mcpServers.commando`; `claudeCode` contains `--env COMMANDO_TOKEN=${token}`; with `localPath` all three use `node` and the path.
+- [x] **Step 2: Run** — FAIL. **Step 3: Implement** `editorConfigs`, server actions (`createEditorToken(name)` returns the token once; `revokeEditorToken(id)`), and the page: token list (name, prefix, last used, Revoke), "Create token" → shows the token once with three copyable config blocks and the line "This token is shown once. Anyone with it can read your briefs."
+- [x] **Step 4: Run** — PASS; start the app, open `/settings/editor`, create and revoke a token.
+- [x] **Step 5: Commit** `work: connect-your-editor page with token and config snippets`.
 
 ## Phase B — Catch & Brief
 
