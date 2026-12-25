@@ -161,7 +161,7 @@ export function PopupAssistant() {
                   className={`max-w-[85%] p-3 rounded-lg text-sm whitespace-pre-wrap leading-relaxed ${m.role === "user" ? "bg-primary text-primary-foreground" : "bg-secondary text-secondary-foreground"}`}
                   data-role={m.role}
                 >
-                  {m.content}
+                  <span data-testid={m.role === "assistant" ? "assistant-text" : undefined}>{m.content}</span>
                   {m.sources && (
                     <div className="mt-2 flex flex-wrap gap-1.5" data-testid="assistant-sources">
                       {m.sources.map((s) => (
