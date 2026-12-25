@@ -72,6 +72,27 @@ function cleanPlainText(s: string): string {
   return redactCodes(s).replace(/\*\*/g, '').trim()
 }
 
+/**
+ * Quotes over 120 characters are cut to the one sentence (or line) that shares the most words with the point.
+ * The sentence is a verbatim piece of the original quote, so it still appears in the source.
+ */
+export function shortenQuote(quote: string, pointText: string, max = 120): string {
+  const q = quote.trim()
+  if (q.length <= max) return q
+  const words = (t: string) => new Set(t.toLowerCase().match(/[a-z0-9]+/g) ?? [])
+  const want = words(pointText)
+  const pieces = q.split(/\n+|(?<=[.!?])\s+/).map((x) => x.trim()).filter((x) => x.length >= 8)
+  let best = pieces[0] ?? q
+  let bestScore = -1
+  for (const piece of pieces) {
+    const w = words(piece)
+    let score = 0
+    want.forEach((x) => { if (w.has(x)) score++ })
+    if (score > bestScore) { best = piece; bestScore = score }
+  }
+  return best
+}
+
 export async function writeBrief(
   sources: BriefSourceInput[],
   deps?: WriteBriefDeps,
@@ -113,7 +134,7 @@ export async function writeBrief(
     .slice(0, 5)
     .map((c) => ({
       text: cleanPlainText(c.text),
-      sourceQuote: cleanPlainText(c.sourceQuote),
+      sourceQuote: cleanPlainText(shortenQuote(c.sourceQuote, c.text)),
     }))
 
   const decisions = keepQuoted(raw.decisions ?? [], excerpts).map((d) => ({

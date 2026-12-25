@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { keepQuoted, normaliseQuote, toCriteria, writeBrief } from './brief'
+import { keepQuoted, normaliseQuote, shortenQuote, toCriteria, writeBrief } from './brief'
 
 describe('brief writer and quote guard', () => {
   it('normaliseQuote straightens curly quotes, lowercases, and collapses whitespace', () => {
@@ -101,5 +101,11 @@ describe('brief writer and quote guard', () => {
     const criteria = toCriteria(draft)
     expect(criteria.map((c) => c.id)).toEqual(['c1', 'c2'])
     expect(criteria.every((c) => c.status === 'unchecked')).toBe(true)
+  })
+
+  it('shortenQuote cuts an over-long quote to the sentence that best supports the point', () => {
+    const long = 'Make launch date configurable\n\nThe launch date is hard-coded as Jan 2 in the site. Make it configurable in one place and set it to Jan 9.'
+    expect(shortenQuote(long, 'Launch date set to Jan 9')).toBe('Make it configurable in one place and set it to Jan 9.')
+    expect(shortenQuote('Can you let me know once it is live?', 'Notify when live')).toBe('Can you let me know once it is live?')
   })
 })
