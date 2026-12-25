@@ -9,7 +9,11 @@ export interface SlackMessage {
   text?: string
   bot_id?: string
   subtype?: string
+  user_profile?: { real_name?: string; display_name?: string }
 }
+
+/** Subtypes that are still a person talking; every other subtype is a Slack system notice. */
+const HUMAN_SUBTYPES = new Set(['thread_broadcast', 'file_share', 'me_message'])
 
 export function slackToIncoming(
   m: SlackMessage,
@@ -20,11 +24,11 @@ export function slackToIncoming(
   const ts = m.ts
   const externalId = `${channel.id}:${ts}`
   const threadRef = `${channel.id}:${m.thread_ts ?? ts}`
-  const isBot = Boolean(m.bot_id || m.subtype === 'bot_message')
+  const isBot = Boolean(m.bot_id || (m.subtype && !HUMAN_SUBTYPES.has(m.subtype)))
   const sec = Number(ts.split('.')[0])
   const sentAt = Number.isFinite(sec) ? new Date(sec * 1000) : new Date()
   const authorAddress = m.user ?? m.bot_id ?? ''
-  const author = m.username || m.user || 'Slack user'
+  const author = m.user_profile?.real_name || m.user_profile?.display_name || m.username || m.user || 'Slack user'
   const fromMe = Boolean(me && m.user === me)
 
   return {

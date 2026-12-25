@@ -54,4 +54,13 @@ describe('collectors (pure mappers)', () => {
     expect(msg.author).toBe('Priya Sharma')
     expect(msg.authorAddress).toBe('priya@northwind.example')
   })
+
+  it('slackToIncoming uses the sender name from user_profile and marks Slack system notices as automated', () => {
+    const named = slackToIncoming({ ts: '1798187183.612059', user: 'U0D09366JE8', text: 'Quick follow-up on KAN-1', user_profile: { real_name: 'Priya Shah' } }, { id: 'D9', isIm: true }, 'U_ME', 'T')
+    expect(named.author).toBe('Priya Shah')
+    expect(named.labels).toEqual([])
+    const notice = slackToIncoming({ ts: '1798187183.000100', user: 'U0D09366JE8', subtype: 'joiner_notification_for_inviter', text: 'Priya Shah has accepted your invitation' }, { id: 'D9', isIm: true }, 'U_ME', 'T')
+    expect(notice.labels).toEqual(['bot'])
+  })
 })
+
