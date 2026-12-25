@@ -1417,7 +1417,8 @@ async function callAI(
       temperature,
       maxTokens,
     })
-    return res.text
+    // Plain-text output is read in email, Slack and Notion, where **bold** markers would show as asterisks
+    return outputFormat === 'markdown' ? res.text : res.text.replace(/\*\*(.+?)\*\*/g, '$1')
   } catch (err) {
     if (err instanceof NoLLMProviderError) {
       return `[AI processing unavailable - ${NO_PROVIDER_MESSAGE}]`

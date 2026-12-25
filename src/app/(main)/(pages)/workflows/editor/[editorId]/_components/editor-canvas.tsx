@@ -200,6 +200,9 @@ const EditorCanvas = (props: Props) => {
       'Text Formatter': EditorCanvasCardSingle,
       'Data Filter': EditorCanvasCardSingle,
       'Code': EditorCanvasCardSingle,
+      'Gmail Read': EditorCanvasCardSingle,
+      'Gmail Send': EditorCanvasCardSingle,
+      GitHub: EditorCanvasCardSingle,
     }),
     []
   )
@@ -367,7 +370,8 @@ const EditorCanvas = (props: Props) => {
     saveToHistory()
     setNodes(template.nodes)
     setEdges(template.edges)
-    setTimeout(() => reactFlowInstance?.fitView(), 100)
+    // Wait until the new steps are measured, then frame all of them
+    setTimeout(() => reactFlowInstance?.fitView({ padding: 0.15, duration: 400 }), 350)
     toast.success(`Template "${template.name}" applied!`)
   }, [nodes.length, reactFlowInstance, saveToHistory])
 
