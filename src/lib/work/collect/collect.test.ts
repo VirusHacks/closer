@@ -1,0 +1,57 @@
+import { describe, expect, it } from 'vitest'
+import { gmailToIncoming } from './gmail'
+import { slackToIncoming } from './slack'
+import { issueToIncoming } from './jira'
+import {
+  gmailFullFixture,
+  gmailSelfFixture,
+  slackDmFixture,
+  slackBotFixture,
+  jiraIssueFixture,
+} from './fixtures'
+
+describe('collectors (pure mappers)', () => {
+  it('gmailToIncoming decodes text, strips quoted > lines, sets threadRef, headers, and fromMe', () => {
+    const msg = gmailToIncoming(gmailFullFixture, 'daksh@commando.example')
+    expect(msg.provider).toBe('gmail')
+    expect(msg.externalId).toBe('gmail-msg-100')
+    expect(msg.threadRef).toBe('gmail-thr-100')
+    expect(msg.author).toBe('Priya Sharma')
+    expect(msg.authorAddress).toBe('priya@northwind.example')
+    expect(msg.subject).toBe('Can we move the website launch to Jan 9?')
+    expect(msg.url).toBe('https://mail.google.com/mail/u/0/#inbox/gmail-thr-100')
+    expect(msg.fromMe).toBe(false)
+    expect(msg.text).toContain('move the website launch from Jan 2 to Jan 9')
+    expect(msg.text).not.toContain('> Sounds good')
+    expect(msg.headers?.['message-id']).toBe('<msg-100@northwind.example>')
+    expect(msg.headers?.['references']).toBe('<msg-99@northwind.example>')
+
+    const selfMsg = gmailToIncoming(gmailSelfFixture, 'daksh@commando.example')
+    expect(selfMsg.fromMe).toBe(true)
+  })
+
+  it('slackToIncoming builds externalId/threadRef/url and marks bot messages', () => {
+    const dm = slackToIncoming(slackDmFixture, { id: 'D1', isIm: true }, 'U_ME', 'T_TEAM')
+    expect(dm.provider).toBe('slack')
+    expect(dm.externalId).toBe('D1:1735100000.000100')
+    expect(dm.threadRef).toBe('D1:1735100000.000100')
+    expect(dm.url).toBe('https://app.slack.com/client/T_TEAM/D1')
+    expect(dm.fromMe).toBe(false)
+    expect(dm.labels ?? []).not.toContain('bot')
+
+    const bot = slackToIncoming(slackBotFixture, { id: 'C1', isIm: false }, 'U_ME', 'T_TEAM')
+    expect(bot.labels).toContain('bot')
+  })
+
+  it('issueToIncoming maps Jira-sourced Issue rows with externalKey', () => {
+    const msg = issueToIncoming(jiraIssueFixture)
+    expect(msg.provider).toBe('jira')
+    expect(msg.externalId).toBe('NW-42')
+    expect(msg.threadRef).toBe('NW-42')
+    expect(msg.url).toBe('https://northwind.atlassian.net/browse/NW-42')
+    expect(msg.text).toContain('Make launch date configurable')
+    expect(msg.text).toContain('Read the launch date from config')
+    expect(msg.author).toBe('Priya Sharma')
+    expect(msg.authorAddress).toBe('priya@northwind.example')
+  })
+})

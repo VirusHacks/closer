@@ -136,10 +136,10 @@
   - `issueToIncoming(issue: Issue): IncomingMessage` — pure; `provider 'jira'`, `externalId = externalKey ?? id`, `threadRef = externalKey ?? id`, `text = title + '\n\n' + description`.
   - `collectJira(userId: string, since: Date): Promise<IncomingMessage[]>` — `Issue` rows assigned to the user, not archived, status not DONE, `updatedAt ≥ since`.
 
-- [ ] **Step 1: Tests** (fixtures for one Gmail `full` message with base64url text part and a quoted reply, one Slack DM, one Slack bot message, one Jira-sourced Issue): `gmailToIncoming` gives the expected `threadRef`, decoded text without `>` lines, and `fromMe` true when `From` equals `myAddress`; `slackToIncoming` gives `externalId 'D1:1735100000.000100'` and `labels ['bot']` for the bot message; `issueToIncoming` gives `externalId 'NW-42'`.
-- [ ] **Step 2: Run** — FAIL. **Step 3: Implement** the three pure mappers and three collectors (collectors are thin; no unit test beyond the mappers).
-- [ ] **Step 4: Run** — PASS.
-- [ ] **Step 5: Commit** `work: Gmail, Slack and Jira collectors`.
+- [x] **Step 1: Tests** (fixtures for one Gmail `full` message with base64url text part and a quoted reply, one Slack DM, one Slack bot message, one Jira-sourced Issue): `gmailToIncoming` gives the expected `threadRef`, decoded text without `>` lines, and `fromMe` true when `From` equals `myAddress`; `slackToIncoming` gives `externalId 'D1:1735100000.000100'` and `labels ['bot']` for the bot message; `issueToIncoming` gives `externalId 'NW-42'`.
+- [x] **Step 2: Run** — FAIL. **Step 3: Implement** the three pure mappers and three collectors (collectors are thin; no unit test beyond the mappers).
+- [x] **Step 4: Run** — PASS.
+- [x] **Step 5: Commit** `work: Gmail, Slack and Jira collectors`.
 
 ### Task 6: Request classification
 
