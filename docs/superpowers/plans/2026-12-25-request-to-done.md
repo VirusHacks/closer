@@ -328,9 +328,9 @@
   - `buildReplyMime(p: { to: string; from: string; subject: string; body: string; inReplyTo: string; references?: string }): string` — base64url RFC 822 with `In-Reply-To`, `References`, `Subject: Re: <subject>` (no double "Re:"), UTF-8 encoded-word subject when non-ASCII.
   - `replyInGmailThread(userId: string, p: { threadId: string; to: string; subject: string; body: string; inReplyTo: string; references?: string }, deps?): Promise<{ id: string }>` — `users.messages.send` with `threadId`.
   - `replyInSlackThread(userId: string, p: { channel: string; threadTs: string; text: string }, deps?): Promise<{ ts: string }>` — `chat.postMessage` with the **user** token (`authedUserToken`) so the reply is from the person; throws `Error('Slack: <error>')` when `ok` is false.
-- [ ] **Step 1: Tests** — `buildReplyMime` decodes to headers containing `In-Reply-To: <abc@x>` and `Subject: Re: Can we move…`, and `subject 'Re: Hello'` stays `Re: Hello`; `prBody` shows `[x]` for met and `[ ]` otherwise; `replyInSlackThread` with a fake fetch returning `{ ok: false, error: 'token_revoked' }` rejects with `Slack: token_revoked`.
-- [ ] **Step 2: Run** — FAIL. **Step 3: Implement.** **Step 4: Run** — PASS.
-- [ ] **Step 5: Commit** `work: senders for PR, Gmail reply and Slack reply`.
+- [x] **Step 1: Tests** — `buildReplyMime` decodes to headers containing `In-Reply-To: <abc@x>` and `Subject: Re: Can we move…`, and `subject 'Re: Hello'` stays `Re: Hello`; `prBody` shows `[x]` for met and `[ ]` otherwise; `replyInSlackThread` with a fake fetch returning `{ ok: false, error: 'token_revoked' }` rejects with `Slack: token_revoked`.
+- [x] **Step 2: Run** — FAIL. **Step 3: Implement.** **Step 4: Run** — PASS.
+- [x] **Step 5: Commit** `work: senders for PR, Gmail reply and Slack reply`.
 
 ### Task 17: Close-the-loop orchestrator, API and panel
 

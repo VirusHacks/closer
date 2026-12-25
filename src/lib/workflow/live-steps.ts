@@ -211,7 +211,7 @@ export async function calendarCreate(
 
 // ---------- GitHub ----------
 
-async function githubTokenFor(userId: string) {
+export async function githubTokenFor(userId: string) {
   const gh = await db.gitHub.findFirst({ where: { userId } })
   if (!gh) throw new Error('GitHub is not connected. Connect it on the Connections page.')
   let token = gh.accessToken
