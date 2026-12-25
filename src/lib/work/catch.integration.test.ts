@@ -231,5 +231,11 @@ suite('catchRequests (Priya scenario, PGlite integration)', () => {
     })
     expect(itemsAfter).toHaveLength(1)
     expect(itemsAfter[0].sources).toHaveLength(3)
+
+    // When the Jira ticket is read first, the person who writes in (not the ticket's reporter) is the requester
+    await db.workItem.deleteMany({ where: { userId: 'catch-user' } })
+    await catchMod.catchRequests('catch-user', { ...deps, collectors: [async () => [jiraTicket], async () => [gmailMsg], async () => [slackDm]] })
+    const jiraFirst = await db.workItem.findFirst({ where: { userId: 'catch-user' } })
+    expect(jiraFirst?.requesterName).toBe(gmailMsg.author)
   })
 })

@@ -271,9 +271,17 @@ export async function catchRequests(
         ? new Date(draft.dueAt)
         : existingItem.dueAt ?? (cand.dueAt ? new Date(cand.dueAt) : null)
 
+      // A Jira ticket's reporter is not who is asking: the first person who writes in (email, Slack) is
+      const onlyJiraBefore = existingItem.sources.every((src) => src.provider === 'jira')
+      const requesterUpdate =
+        onlyJiraBefore && msg.provider !== 'jira'
+          ? { requesterName: cand.requesterName || msg.author, requesterAddress: msg.authorAddress }
+          : {}
+
       const updated = await db.workItem.update({
         where: { id: matchedId },
         data: {
+          ...requesterUpdate,
           title: draft.title || existingItem.title,
           ask: draft.ask || existingItem.ask,
           dueAt: nextDueAt,
