@@ -186,9 +186,9 @@
   - `writeBrief(sources: { author: string; provider: Provider; sentAt: Date; excerpt: string }[], deps?: { generate?: typeof generateObjectSafe; timeZone?: string }): Promise<BriefDraft>` — zod schema matching `BriefDraft`; prompt: plain text, at most 5 criteria, each criterion a checkable outcome with the shortest exact quote from the sources that supports it; then applies `keepQuoted` to criteria and decisions; strips `**`.
   - `toCriteria(draft: BriefDraft): Criterion[]` — ids `c1…cN`, status `unchecked`.
 
-- [ ] **Step 1: Tests** — `keepQuoted` keeps "move the Northwind website launch from Jan 2 to Jan 9" against an excerpt containing it with different spacing and curly quotes, and drops "add a countdown timer" not present in any excerpt; `writeBrief` with a fake generator returning one invented and two quoted criteria returns exactly the two quoted ones; `toCriteria` produces ids `c1, c2`.
-- [ ] **Step 2: Run** — FAIL. **Step 3: Implement.** **Step 4: Run** — PASS.
-- [ ] **Step 5: Commit** `work: brief writer that keeps only quoted requirements`.
+- [x] **Step 1: Tests** — `keepQuoted` keeps "move the Northwind website launch from Jan 2 to Jan 9" against an excerpt containing it with different spacing and curly quotes, and drops "add a countdown timer" not present in any excerpt; `writeBrief` with a fake generator returning one invented and two quoted criteria returns exactly the two quoted ones; `toCriteria` produces ids `c1, c2`.
+- [x] **Step 2: Run** — FAIL. **Step 3: Implement.** **Step 4: Run** — PASS.
+- [x] **Step 5: Commit** `work: brief writer that keeps only quoted requirements`.
 
 ### Task 9: Catch orchestrator, persistence and schedule
 
