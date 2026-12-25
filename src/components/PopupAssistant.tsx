@@ -99,7 +99,10 @@ export function PopupAssistant() {
       const response = await fetch("/api/assistant", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: next.map(({ role, content }) => ({ role, content })) }),
+        body: JSON.stringify({
+          messages: next.map(({ role, content }) => ({ role, content })),
+          timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+        }),
       })
       const data = await response.json()
       setMessages((prev) => [

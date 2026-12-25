@@ -27,7 +27,8 @@ async function gather<T>(name: string, read: () => Promise<T>, count: (v: T) => 
 export async function POST(req: NextRequest) {
   const { userId } = auth()
   if (!userId) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-  const { messages } = (await req.json().catch(() => ({}))) as { messages?: Msg[] }
+  const { messages, timeZone } = (await req.json().catch(() => ({}))) as { messages?: Msg[]; timeZone?: string }
+  const tz = timeZone && /^[A-Za-z_]+\/[A-Za-z_]+/.test(timeZone) ? timeZone : 'UTC'
   const question = messages?.filter((m) => m.role === 'user').at(-1)?.content?.trim()
   if (!question) return NextResponse.json({ error: 'Ask a question' }, { status: 400 })
 
@@ -44,7 +45,8 @@ export async function POST(req: NextRequest) {
 
   const now = new Date()
   const context = {
-    now: now.toString(),
+    now: now.toLocaleString('en-GB', { timeZone: tz, dateStyle: 'full', timeStyle: 'short' }),
+    myTimeZone: tz,
     unreadEmailLast7Days: mail.value?.emails.map(({ from, subject, date, snippet }) => ({ from, subject, date, snippet })) ?? 'not connected',
     calendarToday: today.value?.events ?? 'not connected',
     calendarNext7Days: week.value?.events ?? 'not connected',
@@ -71,11 +73,12 @@ export async function POST(req: NextRequest) {
         'If a source says "not connected", tell them to connect it on the Connections page.',
         'Be brief and concrete: lead with what needs them first, use short bullet points, include times and names.',
         'Leave out automated notices (security or sign-in alerts, verification codes, receipts, newsletters, promotions) unless they ask about them. Never repeat a verification code or password.',
-        'Do not use markdown headings or tables. Plain sentences and "- " bullets only.',
+        'No markdown: no headings, tables, bold or asterisks. Plain sentences and "- " bullets only.',
+        'Give meeting times in my time zone (myTimeZone), without naming the zone. Do not give times for emails. Do not list the notices you left out.',
       ].join(' '),
       prompt: `Data:\n${JSON.stringify(context, null, 1)}\n\nConversation so far:\n${history}\n\nAnswer my last message.`,
     })
-    const content = res.text.trim() || 'I could not produce an answer just now. Try again.'
+    const content = res.text.replace(/\*\*(.+?)\*\*/g, '$1').trim() || 'I could not produce an answer just now. Try again.'
     return NextResponse.json({
       role: 'assistant',
       content,
