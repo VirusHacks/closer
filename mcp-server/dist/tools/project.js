@@ -6,22 +6,24 @@ export function registerProjectTools(server) {
         const projects = await db.project.findMany({
             where: {
                 isArchived: false,
-                OR: [
-                    { ownerId: userId },
-                    { members: { some: { userId } } },
-                ],
+                OR: [{ ownerId: userId }, { members: { some: { userId } } }],
             },
             select: {
-                id: true, name: true, key: true, description: true,
+                id: true,
+                name: true,
+                key: true,
+                description: true,
                 _count: { select: { issues: true, members: true, sprints: true } },
             },
             orderBy: { updatedAt: 'desc' },
         });
         return {
-            content: [{
+            content: [
+                {
                     type: 'text',
                     text: JSON.stringify(projects, null, 2),
-                }],
+                },
+            ],
         };
     });
     // ─── Get full project context ───
@@ -39,7 +41,10 @@ export function registerProjectTools(server) {
             },
         });
         if (!project) {
-            return { content: [{ type: 'text', text: 'Project not found' }], isError: true };
+            return {
+                content: [{ type: 'text', text: 'Project not found' }],
+                isError: true,
+            };
         }
         const context = {
             id: project.id,
@@ -49,17 +54,19 @@ export function registerProjectTools(server) {
             createdAt: project.createdAt.toISOString(),
             totalIssues: project._count.issues,
             totalSprints: project._count.sprints,
-            setup: project.setup ? {
-                startDate: project.setup.startDate?.toISOString() || null,
-                endDate: project.setup.endDate?.toISOString() || null,
-                teamSize: project.setup.teamSize,
-                techStack: project.setup.techStack,
-                vision: project.setup.vision,
-                aiInstructions: project.setup.aiInstructions,
-                githubRepoUrl: project.setup.githubRepoUrl,
-                githubRepoName: project.setup.githubRepoName,
-                githubRepoOwner: project.setup.githubRepoOwner,
-            } : null,
+            setup: project.setup
+                ? {
+                    startDate: project.setup.startDate?.toISOString() || null,
+                    endDate: project.setup.endDate?.toISOString() || null,
+                    teamSize: project.setup.teamSize,
+                    techStack: project.setup.techStack,
+                    vision: project.setup.vision,
+                    aiInstructions: project.setup.aiInstructions,
+                    githubRepoUrl: project.setup.githubRepoUrl,
+                    githubRepoName: project.setup.githubRepoName,
+                    githubRepoOwner: project.setup.githubRepoOwner,
+                }
+                : null,
             members: project.members.map((m) => ({
                 name: m.user.name,
                 email: m.user.email,
@@ -68,7 +75,9 @@ export function registerProjectTools(server) {
             })),
         };
         return {
-            content: [{ type: 'text', text: JSON.stringify(context, null, 2) }],
+            content: [
+                { type: 'text', text: JSON.stringify(context, null, 2) },
+            ],
         };
     });
     // ─── Get project coding standards / AI instructions ───
@@ -76,14 +85,18 @@ export function registerProjectTools(server) {
         const project = await db.project.findUnique({
             where: { id: projectId },
             select: {
-                name: true, key: true,
+                name: true,
+                key: true,
                 setup: {
                     select: { techStack: true, vision: true, aiInstructions: true },
                 },
             },
         });
         if (!project) {
-            return { content: [{ type: 'text', text: 'Project not found' }], isError: true };
+            return {
+                content: [{ type: 'text', text: 'Project not found' }],
+                isError: true,
+            };
         }
         const result = {
             project: `${project.name} (${project.key})`,
@@ -92,7 +105,9 @@ export function registerProjectTools(server) {
             aiInstructions: project.setup?.aiInstructions || 'No specific instructions set',
         };
         return {
-            content: [{ type: 'text', text: JSON.stringify(result, null, 2) }],
+            content: [
+                { type: 'text', text: JSON.stringify(result, null, 2) },
+            ],
         };
     });
     // ─── Get project members ───
@@ -100,7 +115,14 @@ export function registerProjectTools(server) {
         const members = await db.projectMember.findMany({
             where: { projectId },
             include: {
-                user: { select: { clerkId: true, name: true, email: true, profileImage: true } },
+                user: {
+                    select: {
+                        clerkId: true,
+                        name: true,
+                        email: true,
+                        profileImage: true,
+                    },
+                },
             },
             orderBy: { joinedAt: 'asc' },
         });
@@ -113,7 +135,9 @@ export function registerProjectTools(server) {
             joinedAt: m.joinedAt.toISOString(),
         }));
         return {
-            content: [{ type: 'text', text: JSON.stringify(result, null, 2) }],
+            content: [
+                { type: 'text', text: JSON.stringify(result, null, 2) },
+            ],
         };
     });
 }

@@ -9,7 +9,7 @@ export default defineConfig({
     },
   },
   test: {
-    include: ['src/**/*.test.ts'],
+    include: ['src/**/*.test.ts', 'mcp-server/src/**/*.test.ts'],
     environment: 'node',
     // Database tests share one throwaway Postgres connection; run files serially.
     fileParallelism: false,

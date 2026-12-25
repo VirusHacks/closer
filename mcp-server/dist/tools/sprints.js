@@ -30,7 +30,9 @@ export function registerSprintTools(server) {
             },
         }));
         return {
-            content: [{ type: 'text', text: JSON.stringify(result, null, 2) }],
+            content: [
+                { type: 'text', text: JSON.stringify(result, null, 2) },
+            ],
         };
     });
     // ─── Get active sprint details ───
@@ -49,7 +51,9 @@ export function registerSprintTools(server) {
             },
         });
         if (!sprint) {
-            return { content: [{ type: 'text', text: 'No active sprint found' }] };
+            return {
+                content: [{ type: 'text', text: 'No active sprint found' }],
+            };
         }
         const daysRemaining = sprint.endDate
             ? Math.ceil((sprint.endDate.getTime() - Date.now()) / (1000 * 60 * 60 * 24))
@@ -75,12 +79,16 @@ export function registerSprintTools(server) {
                 total: sprint.issues.length,
                 done: sprint.issues.filter((i) => i.status === 'DONE').length,
                 completionRate: sprint.issues.length > 0
-                    ? Math.round((sprint.issues.filter((i) => i.status === 'DONE').length / sprint.issues.length) * 100)
+                    ? Math.round((sprint.issues.filter((i) => i.status === 'DONE').length /
+                        sprint.issues.length) *
+                        100)
                     : 0,
             },
         };
         return {
-            content: [{ type: 'text', text: JSON.stringify(result, null, 2) }],
+            content: [
+                { type: 'text', text: JSON.stringify(result, null, 2) },
+            ],
         };
     });
     // ─── Get backlog (unassigned to sprint) ───
@@ -88,7 +96,12 @@ export function registerSprintTools(server) {
         const issues = await db.issue.findMany({
             where: { projectId, sprintId: null, isArchived: false },
             select: {
-                id: true, number: true, title: true, type: true, status: true, priority: true,
+                id: true,
+                number: true,
+                title: true,
+                type: true,
+                status: true,
+                priority: true,
                 assignee: { select: { name: true } },
                 project: { select: { key: true } },
             },
@@ -104,7 +117,9 @@ export function registerSprintTools(server) {
             assignee: i.assignee?.name || 'Unassigned',
         }));
         return {
-            content: [{ type: 'text', text: JSON.stringify(result, null, 2) }],
+            content: [
+                { type: 'text', text: JSON.stringify(result, null, 2) },
+            ],
         };
     });
 }

@@ -293,10 +293,10 @@
   - `collectDiff(cwd: string, base?: string): Promise<{ diff: string; base: string }>` — base defaults to the merge-base with `origin/HEAD` (fallback `HEAD~1`); includes uncommitted changes (`git diff <base>` against the working tree).
   - `runTests(cwd: string, command: string, timeoutMs = 180_000): Promise<string>` — last 20,000 chars of combined output plus the exit code line.
   - Tools: `list_my_work`, `get_brief { id }` (returns `briefText`), `start_work { id, branch? }` (if `branch` given and the repo has no such branch, creates it with `git switch -c`), `suggest_tests { id, language? }`, `check_my_work { id, base?, testCommand? }`, `close_the_loop { id, confirm?, steps? }` (Task 17).
-- [ ] **Step 1: Tests** (`git.test.ts`, temp git repo via `node:child_process` in `os.tmpdir()`): `collectDiff` returns a diff containing an uncommitted change; `runTests(cwd, 'node -e "process.exit(1)"')` output ends with `exit code 1`.
-- [ ] **Step 2: Run** `npm test -- mcp-server/src/git.test.ts` — FAIL. **Step 3: Implement.** **Step 4: Run** — PASS; `cd mcp-server && npm run build`.
-- [ ] **Step 5: Manual check** — VS Code (Copilot agent mode) with the config from Task 3 (`localPath` variant): ask "list my work", "get the brief for <id>", "check my work" in a repo with a change; record the outputs in the commit message.
-- [ ] **Step 6: Commit** `work: MCP tools for briefs over the token API`.
+- [x] **Step 1: Tests** (`git.test.ts`, temp git repo via `node:child_process` in `os.tmpdir()`): `collectDiff` returns a diff containing an uncommitted change; `runTests(cwd, 'node -e "process.exit(1)"')` output ends with `exit code 1`.
+- [x] **Step 2: Run** `npm test -- mcp-server/src/git.test.ts` — FAIL. **Step 3: Implement.** **Step 4: Run** — PASS; `cd mcp-server && npm run build`.
+- [x] **Step 5: Manual check** — VS Code (Copilot agent mode) with the config from Task 3 (`localPath` variant): ask "list my work", "get the brief for <id>", "check my work" in a repo with a change; record the outputs in the commit message.
+- [x] **Step 6: Commit** `work: MCP tools for briefs over the token API`.
 
 ## Phase D — Close the loop
 

@@ -18,14 +18,20 @@ export function registerAITools(server) {
                 parent: { select: { title: true, description: true, type: true } },
                 project: {
                     select: {
-                        name: true, key: true,
-                        setup: { select: { techStack: true, vision: true, aiInstructions: true } },
+                        name: true,
+                        key: true,
+                        setup: {
+                            select: { techStack: true, vision: true, aiInstructions: true },
+                        },
                     },
                 },
             },
         });
         if (!issue) {
-            return { content: [{ type: 'text', text: 'Task not found' }], isError: true };
+            return {
+                content: [{ type: 'text', text: 'Task not found' }],
+                isError: true,
+            };
         }
         const ai = getGemini();
         const systemPrompt = `You are a senior software engineer generating an implementation plan for a developer.
@@ -89,19 +95,34 @@ ${issue.parent ? `**Parent ${issue.parent.type}:** ${issue.parent.title}\n${issu
                     plan = JSON.parse(text.slice(start, end + 1));
                 }
                 else {
-                    return { content: [{ type: 'text', text: `AI response could not be parsed:\n${text}` }], isError: true };
+                    return {
+                        content: [
+                            {
+                                type: 'text',
+                                text: `AI response could not be parsed:\n${text}`,
+                            },
+                        ],
+                        isError: true,
+                    };
                 }
             }
         }
         return {
-            content: [{ type: 'text', text: JSON.stringify(plan, null, 2) }],
+            content: [
+                { type: 'text', text: JSON.stringify(plan, null, 2) },
+            ],
         };
     });
     // ─── Ask about the codebase / project ───
     server.tool('ask_project_question', 'Ask a question about the project, its architecture, or a specific task. The AI uses project context, tech stack, and coding standards to answer. Great for "how should I implement X?" questions.', {
         projectId: z.string().describe('Project ID'),
-        question: z.string().describe('Your question about the project or implementation'),
-        issueId: z.string().optional().describe('Optional: related issue ID for more context'),
+        question: z
+            .string()
+            .describe('Your question about the project or implementation'),
+        issueId: z
+            .string()
+            .optional()
+            .describe('Optional: related issue ID for more context'),
     }, async ({ projectId, question, issueId }) => {
         const project = await db.project.findUnique({
             where: { id: projectId },
@@ -111,7 +132,10 @@ ${issue.parent ? `**Parent ${issue.parent.type}:** ${issue.parent.title}\n${issu
             },
         });
         if (!project) {
-            return { content: [{ type: 'text', text: 'Project not found' }], isError: true };
+            return {
+                content: [{ type: 'text', text: 'Project not found' }],
+                isError: true,
+            };
         }
         let issueContext = '';
         if (issueId) {
@@ -119,7 +143,10 @@ ${issue.parent ? `**Parent ${issue.parent.type}:** ${issue.parent.title}\n${issu
                 where: { id: issueId },
                 include: {
                     parent: { select: { title: true, description: true } },
-                    children: { where: { isArchived: false }, select: { title: true, status: true } },
+                    children: {
+                        where: { isArchived: false },
+                        select: { title: true, status: true },
+                    },
                 },
             });
             if (issue) {
@@ -147,7 +174,12 @@ Answer concisely and specifically for this project's tech stack. Give code examp
             config: { systemInstruction: systemPrompt, temperature: 0.5 },
         });
         return {
-            content: [{ type: 'text', text: response.text || 'No response generated' }],
+            content: [
+                {
+                    type: 'text',
+                    text: response.text || 'No response generated',
+                },
+            ],
         };
     });
     // ─── Generate test cases for a task ───
@@ -158,14 +190,18 @@ Answer concisely and specifically for this project's tech stack. Give code examp
                 parent: { select: { title: true, description: true } },
                 project: {
                     select: {
-                        name: true, key: true,
+                        name: true,
+                        key: true,
                         setup: { select: { techStack: true } },
                     },
                 },
             },
         });
         if (!issue) {
-            return { content: [{ type: 'text', text: 'Task not found' }], isError: true };
+            return {
+                content: [{ type: 'text', text: 'Task not found' }],
+                isError: true,
+            };
         }
         const ai = getGemini();
         const prompt = `Generate test cases for this ${issue.type} in a ${issue.project.setup?.techStack || 'web'} project:
@@ -202,7 +238,9 @@ Include positive cases, negative cases, and edge cases. No markdown fences, just
             testCases = match ? JSON.parse(match[0]) : text;
         }
         return {
-            content: [{ type: 'text', text: JSON.stringify(testCases, null, 2) }],
+            content: [
+                { type: 'text', text: JSON.stringify(testCases, null, 2) },
+            ],
         };
     });
     // ─── Review code against acceptance criteria ───
@@ -224,7 +262,10 @@ Include positive cases, negative cases, and edge cases. No markdown fences, just
             },
         });
         if (!issue) {
-            return { content: [{ type: 'text', text: 'Task not found' }], isError: true };
+            return {
+                content: [{ type: 'text', text: 'Task not found' }],
+                isError: true,
+            };
         }
         const ai = getGemini();
         const prompt = `Generate an acceptance criteria checklist for this ${issue.type}:
@@ -257,10 +298,15 @@ Return JSON (no fences):
         catch {
             const start = text.indexOf('{');
             const end = text.lastIndexOf('}');
-            checklist = start !== -1 && end !== -1 ? JSON.parse(text.slice(start, end + 1)) : text;
+            checklist =
+                start !== -1 && end !== -1
+                    ? JSON.parse(text.slice(start, end + 1))
+                    : text;
         }
         return {
-            content: [{ type: 'text', text: JSON.stringify(checklist, null, 2) }],
+            content: [
+                { type: 'text', text: JSON.stringify(checklist, null, 2) },
+            ],
         };
     });
 }

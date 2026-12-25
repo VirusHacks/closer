@@ -1,122 +1,69 @@
 # Commando-AI MCP Server
 
-Connect your IDE assistant (Claude Code, GitHub Copilot, Cursor) directly to your Commando-AI project management data.
+Thin MCP client for Commando's **Request → Done** loop. Connects VS Code, Cursor, or Claude Code to your personal work briefs over Commando's token-authenticated `/api/v1` API — no direct database access required.
 
-## 26 Tools Available
+## Request → Done Tools
 
-### Project Context (4 tools)
-- `list_projects` — List all your projects
-- `get_project_context` — Full project details, tech stack, vision, team
-- `get_coding_standards` — AI instructions, tech stack, vision
-- `get_team_members` — Project members with roles
-
-### Task Management (8 tools)
-- `get_my_tasks` — Your assigned tasks (filterable by status/priority)
-- `get_task_details` — Full task details with subtasks, parent, tech context
-- `find_task_by_key` — Find task by key like `PROJ-42`
-- `update_task_status` — Move task between TODO/IN_PROGRESS/IN_REVIEW/DONE
-- `update_task_description` — Add implementation notes to a task
-- `search_tasks` — Search tasks by title/description
-- `create_task` — Create new task, bug, subtask
-- `get_all_tasks` — All tasks grouped by status
-
-### Sprint Management (3 tools)
-- `get_sprints` — All sprints with progress
-- `get_active_sprint` — Current sprint tasks and deadline
-- `get_backlog` — Unplanned tasks
-
-### Workflow (2 tools)
-- `get_allowed_transitions` — Valid status transitions from current status
-- `get_workflow` — Full workflow definition
-
-### AI-Powered (4 tools)
-- `generate_implementation_plan` — Step-by-step plan for a task (architecture, files, DB, testing)
-- `ask_project_question` — Ask anything about the project/codebase
-- `generate_test_cases` — Generate test scenarios for a task
-- `check_acceptance_criteria` — Generate verification checklist
-
-### Productivity (5 tools)
-- `get_my_stats` — Personal dashboard stats
-- `generate_standup` — Auto-generate daily standup summary
-- `get_branch_name` — Git branch name for a task (`feature/PROJ-123-add-auth`)
-- `get_commit_message` — Conventional commit message with task key
-- `get_next_task` — Smartly suggest next task (overdue → critical → sprint → priority)
+- `list_my_work` — List your open work briefs (title, requester, due, Done-when progress).
+- `get_brief` — Read the full plain-text brief for a work item (the ask, quoted Done-when points, decisions, sources).
+- `start_work` — Mark a brief `in_progress`, record the repo/branch, and optionally create/switch to a local git branch.
+- `suggest_tests` — Suggest unit tests derived from the brief's Done-when points.
+- `check_my_work` — Collect the local `git diff` (and optional test run) and verify each Done-when point with evidence.
+- `close_the_loop` — Without `confirm: true`, returns drafts for the PR, Jira transition + comment, and threaded reply. With `confirm: true`, sends the chosen steps.
 
 ## Setup
 
-### Build
-```bash
-cd mcp-server
-npm install
-npx prisma generate
-npm run build
-```
+1. In Commando, open **Settings → Connect your editor** (`/settings/editor`) and create a personal access token (`cmd_…`).
+2. Copy one of the snippets below (the page generates ready-to-paste snippets with your token).
 
-### VS Code / GitHub Copilot
-Add to `.vscode/mcp.json`:
+### VS Code (`.vscode/mcp.json`)
 ```json
 {
   "servers": {
-    "commando-ai": {
+    "commando": {
       "type": "stdio",
-      "command": "node",
-      "args": ["${workspaceFolder}/mcp-server/dist/index.js"]
+      "command": "npx",
+      "args": ["-y", "commando-ai-mcp"],
+      "env": {
+        "COMMANDO_URL": "https://localhost:3000",
+        "COMMANDO_TOKEN": "cmd_..."
+      }
     }
   }
 }
 ```
 
-### Claude Desktop
-Add to `%APPDATA%\Claude\claude_desktop_config.json`:
+### Cursor (`~/.cursor/mcp.json`)
 ```json
 {
   "mcpServers": {
-    "commando-ai": {
-      "command": "node",
-      "args": ["C:\\path\\to\\Commando-AI\\mcp-server\\dist\\index.js"]
+    "commando": {
+      "command": "npx",
+      "args": ["-y", "commando-ai-mcp"],
+      "env": {
+        "COMMANDO_URL": "https://localhost:3000",
+        "COMMANDO_TOKEN": "cmd_..."
+      }
     }
   }
 }
 ```
 
-### Claude Code (CLI)
+### Claude Code
 ```bash
-claude mcp add commando-ai node /path/to/Commando-AI/mcp-server/dist/index.js
+claude mcp add commando --env COMMANDO_URL=https://localhost:3000 --env COMMANDO_TOKEN=cmd_... -- npx -y commando-ai-mcp
 ```
 
-### Cursor
-Add to Cursor Settings → MCP Servers:
-```json
-{
-  "commando-ai": {
-    "command": "node",
-    "args": ["/path/to/Commando-AI/mcp-server/dist/index.js"]
-  }
-}
+## Local Development
+
+```bash
+cd mcp-server
+npm install
+npm run build
 ```
 
-## Example Workflows
+Point your editor config to `node /abs/path/to/commando-build/mcp-server/dist/index.js`.
 
-### Start working on a task
-```
-"What tasks are assigned to me?" → get_my_tasks
-"Show details for PROJ-42" → find_task_by_key → get_task_details
-"Generate implementation plan" → generate_implementation_plan
-"Create a branch" → get_branch_name
-"Move to in progress" → update_task_status
-```
+## Legacy DB-direct tools
 
-### Daily standup
-```
-"Generate my standup" → generate_standup
-```
-
-### Find what to work on next
-```
-"What should I work on next?" → get_next_task
-```
-
-### Create a commit
-```
-"Generate commit message for adding user auth" → get_commit_message
-```
+The older Prisma-based project/task/sprint tools remain available only when `COMMANDO_LEGACY_DB=1` is set in the environment.

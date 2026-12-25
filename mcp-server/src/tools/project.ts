@@ -85,7 +85,7 @@ export function registerProjectTools(server: McpServer) {
         members: project.members.map(
           (m: {
             role: string;
-            departmentRole: string;
+            departmentRole: string | null;
             user: { name: string | null; email: string | null };
           }) => ({
             name: m.user.name,
@@ -168,7 +168,7 @@ export function registerProjectTools(server: McpServer) {
       const result = members.map(
         (m: {
           role: string;
-          departmentRole: string;
+          departmentRole: string | null;
           joinedAt: Date;
           user: { clerkId: string; name: string | null; email: string | null };
         }) => ({

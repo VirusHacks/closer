@@ -46,7 +46,7 @@ export function registerWorkflowTools(server: McpServer) {
           (t: {
             fromStatus: { status: string };
             toStatus: { status: string; displayName: string };
-            name: string;
+            name: string | null;
             requiresAssignee: boolean;
             requiresComment: boolean;
           }) => ({
@@ -119,7 +119,7 @@ export function registerWorkflowTools(server: McpServer) {
           (t: {
             fromStatus: { status: string };
             toStatus: { status: string };
-            name: string;
+            name: string | null;
             requiresAssignee: boolean;
             requiresComment: boolean;
           }) => ({

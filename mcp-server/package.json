@@ -3,6 +3,9 @@
   "version": "1.0.0",
   "description": "MCP server for Commando-AI - connect your IDE assistant to your project management",
   "type": "module",
+  "bin": {
+    "commando-ai-mcp": "dist/index.js"
+  },
   "scripts": {
     "start": "tsx src/index.ts",
     "build": "tsc",

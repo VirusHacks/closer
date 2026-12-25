@@ -6,18 +6,71 @@ export function registerProductivityTools(server) {
         projectId: z.string().describe('Project ID'),
         userId: z.string().describe('Clerk user ID'),
     }, async ({ projectId, userId }) => {
-        const [total, todo, inProgress, inReview, done, critical, high, bugs, overdue] = await Promise.all([
-            db.issue.count({ where: { projectId, assigneeId: userId, isArchived: false } }),
-            db.issue.count({ where: { projectId, assigneeId: userId, isArchived: false, status: 'TODO' } }),
-            db.issue.count({ where: { projectId, assigneeId: userId, isArchived: false, status: 'IN_PROGRESS' } }),
-            db.issue.count({ where: { projectId, assigneeId: userId, isArchived: false, status: 'IN_REVIEW' } }),
-            db.issue.count({ where: { projectId, assigneeId: userId, isArchived: false, status: 'DONE' } }),
-            db.issue.count({ where: { projectId, assigneeId: userId, isArchived: false, priority: 'CRITICAL' } }),
-            db.issue.count({ where: { projectId, assigneeId: userId, isArchived: false, priority: 'HIGH' } }),
-            db.issue.count({ where: { projectId, assigneeId: userId, isArchived: false, type: 'BUG' } }),
+        const [total, todo, inProgress, inReview, done, critical, high, bugs, overdue,] = await Promise.all([
+            db.issue.count({
+                where: { projectId, assigneeId: userId, isArchived: false },
+            }),
             db.issue.count({
                 where: {
-                    projectId, assigneeId: userId, isArchived: false,
+                    projectId,
+                    assigneeId: userId,
+                    isArchived: false,
+                    status: 'TODO',
+                },
+            }),
+            db.issue.count({
+                where: {
+                    projectId,
+                    assigneeId: userId,
+                    isArchived: false,
+                    status: 'IN_PROGRESS',
+                },
+            }),
+            db.issue.count({
+                where: {
+                    projectId,
+                    assigneeId: userId,
+                    isArchived: false,
+                    status: 'IN_REVIEW',
+                },
+            }),
+            db.issue.count({
+                where: {
+                    projectId,
+                    assigneeId: userId,
+                    isArchived: false,
+                    status: 'DONE',
+                },
+            }),
+            db.issue.count({
+                where: {
+                    projectId,
+                    assigneeId: userId,
+                    isArchived: false,
+                    priority: 'CRITICAL',
+                },
+            }),
+            db.issue.count({
+                where: {
+                    projectId,
+                    assigneeId: userId,
+                    isArchived: false,
+                    priority: 'HIGH',
+                },
+            }),
+            db.issue.count({
+                where: {
+                    projectId,
+                    assigneeId: userId,
+                    isArchived: false,
+                    type: 'BUG',
+                },
+            }),
+            db.issue.count({
+                where: {
+                    projectId,
+                    assigneeId: userId,
+                    isArchived: false,
                     status: { not: 'DONE' },
                     dueDate: { lt: new Date() },
                 },
@@ -26,23 +79,31 @@ export function registerProductivityTools(server) {
         const activeSprint = await db.sprint.findFirst({
             where: { projectId, status: 'ACTIVE' },
             select: {
-                name: true, endDate: true,
-                _count: { select: { issues: { where: { assigneeId: userId, isArchived: false } } } },
+                name: true,
+                endDate: true,
+                _count: {
+                    select: {
+                        issues: { where: { assigneeId: userId, isArchived: false } },
+                    },
+                },
                 issues: {
                     where: { assigneeId: userId, isArchived: false },
                     select: { status: true },
                 },
             },
         });
-        const sprintInfo = activeSprint ? {
-            name: activeSprint.name,
-            endDate: activeSprint.endDate?.toISOString() || null,
-            daysRemaining: activeSprint.endDate
-                ? Math.ceil((activeSprint.endDate.getTime() - Date.now()) / (1000 * 60 * 60 * 24))
-                : null,
-            myTasks: activeSprint._count.issues,
-            myDone: activeSprint.issues.filter((i) => i.status === 'DONE').length,
-        } : null;
+        const sprintInfo = activeSprint
+            ? {
+                name: activeSprint.name,
+                endDate: activeSprint.endDate?.toISOString() || null,
+                daysRemaining: activeSprint.endDate
+                    ? Math.ceil((activeSprint.endDate.getTime() - Date.now()) /
+                        (1000 * 60 * 60 * 24))
+                    : null,
+                myTasks: activeSprint._count.issues,
+                myDone: activeSprint.issues.filter((i) => i.status === 'DONE').length,
+            }
+            : null;
         const result = {
             total,
             byStatus: { todo, inProgress, inReview, done },
@@ -51,7 +112,9 @@ export function registerProductivityTools(server) {
             activeSprint: sprintInfo,
         };
         return {
-            content: [{ type: 'text', text: JSON.stringify(result, null, 2) }],
+            content: [
+                { type: 'text', text: JSON.stringify(result, null, 2) },
+            ],
         };
     });
     // ─── Generate standup summary ───
@@ -64,56 +127,78 @@ export function registerProductivityTools(server) {
         // Recently completed (done within last 24h)
         const recentlyDone = await db.issue.findMany({
             where: {
-                projectId, assigneeId: userId, isArchived: false,
-                status: 'DONE', updatedAt: { gte: oneDayAgo },
+                projectId,
+                assigneeId: userId,
+                isArchived: false,
+                status: 'DONE',
+                updatedAt: { gte: oneDayAgo },
             },
             select: {
-                number: true, title: true, type: true,
+                number: true,
+                title: true,
+                type: true,
                 project: { select: { key: true } },
             },
         });
         // Currently in progress
         const inProgress = await db.issue.findMany({
             where: {
-                projectId, assigneeId: userId, isArchived: false,
+                projectId,
+                assigneeId: userId,
+                isArchived: false,
                 status: 'IN_PROGRESS',
             },
             select: {
-                number: true, title: true, type: true, priority: true,
+                number: true,
+                title: true,
+                type: true,
+                priority: true,
                 project: { select: { key: true } },
             },
         });
         // In review
         const inReview = await db.issue.findMany({
             where: {
-                projectId, assigneeId: userId, isArchived: false,
+                projectId,
+                assigneeId: userId,
+                isArchived: false,
                 status: 'IN_REVIEW',
             },
             select: {
-                number: true, title: true, type: true,
+                number: true,
+                title: true,
+                type: true,
                 project: { select: { key: true } },
             },
         });
         // Blocked / overdue
         const overdue = await db.issue.findMany({
             where: {
-                projectId, assigneeId: userId, isArchived: false,
+                projectId,
+                assigneeId: userId,
+                isArchived: false,
                 status: { not: 'DONE' },
                 dueDate: { lt: now },
             },
             select: {
-                number: true, title: true, dueDate: true,
+                number: true,
+                title: true,
+                dueDate: true,
                 project: { select: { key: true } },
             },
         });
         // Critical items
         const critical = await db.issue.findMany({
             where: {
-                projectId, assigneeId: userId, isArchived: false,
-                status: { not: 'DONE' }, priority: 'CRITICAL',
+                projectId,
+                assigneeId: userId,
+                isArchived: false,
+                status: { not: 'DONE' },
+                priority: 'CRITICAL',
             },
             select: {
-                number: true, title: true,
+                number: true,
+                title: true,
                 project: { select: { key: true } },
             },
         });
@@ -154,15 +239,22 @@ export function registerProductivityTools(server) {
         const issue = await db.issue.findUnique({
             where: { id: issueId },
             select: {
-                number: true, title: true, type: true,
+                number: true,
+                title: true,
+                type: true,
                 project: { select: { key: true } },
             },
         });
         if (!issue) {
-            return { content: [{ type: 'text', text: 'Task not found' }], isError: true };
+            return {
+                content: [{ type: 'text', text: 'Task not found' }],
+                isError: true,
+            };
         }
-        const prefix = issue.type === 'BUG' ? 'bugfix'
-            : issue.type === 'EPIC' ? 'epic'
+        const prefix = issue.type === 'BUG'
+            ? 'bugfix'
+            : issue.type === 'EPIC'
+                ? 'epic'
                 : 'feature';
         const slug = issue.title
             .toLowerCase()
@@ -172,44 +264,67 @@ export function registerProductivityTools(server) {
             .replace(/-$/, '');
         const branch = `${prefix}/${issue.project.key}-${issue.number}-${slug}`;
         return {
-            content: [{
+            content: [
+                {
                     type: 'text',
                     text: JSON.stringify({
                         branch,
                         gitCommand: `git checkout -b ${branch}`,
                         task: `${issue.project.key}-${issue.number}: ${issue.title}`,
                     }, null, 2),
-                }],
+                },
+            ],
         };
     });
     // ─── Get commit message template ───
     server.tool('get_commit_message', 'Generate a conventional commit message for a task. Includes the task key in the format: type(scope): description [PROJ-123]', {
         issueId: z.string().describe('Issue/task ID'),
-        changeDescription: z.string().describe('Brief description of what changed'),
-        commitType: z.enum(['feat', 'fix', 'refactor', 'docs', 'test', 'chore', 'style', 'perf']).default('feat').describe('Conventional commit type'),
+        changeDescription: z
+            .string()
+            .describe('Brief description of what changed'),
+        commitType: z
+            .enum([
+            'feat',
+            'fix',
+            'refactor',
+            'docs',
+            'test',
+            'chore',
+            'style',
+            'perf',
+        ])
+            .default('feat')
+            .describe('Conventional commit type'),
     }, async ({ issueId, changeDescription, commitType }) => {
         const issue = await db.issue.findUnique({
             where: { id: issueId },
             select: {
-                number: true, title: true, type: true,
+                number: true,
+                title: true,
+                type: true,
                 project: { select: { key: true } },
             },
         });
         if (!issue) {
-            return { content: [{ type: 'text', text: 'Task not found' }], isError: true };
+            return {
+                content: [{ type: 'text', text: 'Task not found' }],
+                isError: true,
+            };
         }
         const key = `${issue.project.key}-${issue.number}`;
         const message = `${commitType}: ${changeDescription} [${key}]`;
         const fullMessage = `${commitType}: ${changeDescription} [${key}]\n\nResolves: ${key}\nTask: ${issue.title}`;
         return {
-            content: [{
+            content: [
+                {
                     type: 'text',
                     text: JSON.stringify({
                         short: message,
                         full: fullMessage,
                         gitCommand: `git commit -m "${message}"`,
                     }, null, 2),
-                }],
+                },
+            ],
         };
     });
     // ─── Get urgent/next tasks to work on ───
@@ -220,16 +335,22 @@ export function registerProductivityTools(server) {
         // Check for overdue tasks first
         const overdue = await db.issue.findFirst({
             where: {
-                projectId, assigneeId: userId, isArchived: false,
+                projectId,
+                assigneeId: userId,
+                isArchived: false,
                 status: { in: ['TODO', 'IN_PROGRESS'] },
                 dueDate: { lt: new Date() },
             },
-            include: { project: { select: { key: true } }, sprint: { select: { name: true } } },
+            include: {
+                project: { select: { key: true } },
+                sprint: { select: { name: true } },
+            },
             orderBy: { dueDate: 'asc' },
         });
         if (overdue) {
             return {
-                content: [{
+                content: [
+                    {
                         type: 'text',
                         text: JSON.stringify({
                             reason: '⚠️ OVERDUE — This task is past its due date!',
@@ -244,23 +365,30 @@ export function registerProductivityTools(server) {
                                 sprint: overdue.sprint?.name || null,
                             },
                         }, null, 2),
-                    }],
+                    },
+                ],
             };
         }
         // Then critical/high priority in active sprint
         const urgent = await db.issue.findFirst({
             where: {
-                projectId, assigneeId: userId, isArchived: false,
+                projectId,
+                assigneeId: userId,
+                isArchived: false,
                 status: { in: ['TODO', 'IN_PROGRESS'] },
                 priority: { in: ['CRITICAL', 'HIGH'] },
                 sprint: { status: 'ACTIVE' },
             },
-            include: { project: { select: { key: true } }, sprint: { select: { name: true } } },
+            include: {
+                project: { select: { key: true } },
+                sprint: { select: { name: true } },
+            },
             orderBy: [{ priority: 'desc' }, { createdAt: 'asc' }],
         });
         if (urgent) {
             return {
-                content: [{
+                content: [
+                    {
                         type: 'text',
                         text: JSON.stringify({
                             reason: `🔴 ${urgent.priority} priority in active sprint`,
@@ -274,22 +402,29 @@ export function registerProductivityTools(server) {
                                 sprint: urgent.sprint?.name || null,
                             },
                         }, null, 2),
-                    }],
+                    },
+                ],
             };
         }
         // Then any task in active sprint
         const sprintTask = await db.issue.findFirst({
             where: {
-                projectId, assigneeId: userId, isArchived: false,
+                projectId,
+                assigneeId: userId,
+                isArchived: false,
                 status: 'TODO',
                 sprint: { status: 'ACTIVE' },
             },
-            include: { project: { select: { key: true } }, sprint: { select: { name: true } } },
+            include: {
+                project: { select: { key: true } },
+                sprint: { select: { name: true } },
+            },
             orderBy: [{ priority: 'desc' }, { createdAt: 'asc' }],
         });
         if (sprintTask) {
             return {
-                content: [{
+                content: [
+                    {
                         type: 'text',
                         text: JSON.stringify({
                             reason: '📋 Next TODO in active sprint',
@@ -303,13 +438,16 @@ export function registerProductivityTools(server) {
                                 sprint: sprintTask.sprint?.name || null,
                             },
                         }, null, 2),
-                    }],
+                    },
+                ],
             };
         }
         // Finally, any TODO task
         const anyTask = await db.issue.findFirst({
             where: {
-                projectId, assigneeId: userId, isArchived: false,
+                projectId,
+                assigneeId: userId,
+                isArchived: false,
                 status: 'TODO',
             },
             include: { project: { select: { key: true } } },
@@ -317,7 +455,8 @@ export function registerProductivityTools(server) {
         });
         if (anyTask) {
             return {
-                content: [{
+                content: [
+                    {
                         type: 'text',
                         text: JSON.stringify({
                             reason: '📌 Next TODO task by priority',
@@ -329,11 +468,17 @@ export function registerProductivityTools(server) {
                                 priority: anyTask.priority,
                             },
                         }, null, 2),
-                    }],
+                    },
+                ],
             };
         }
         return {
-            content: [{ type: 'text', text: '🎉 All tasks are done or in review! No pending TODO tasks.' }],
+            content: [
+                {
+                    type: 'text',
+                    text: '🎉 All tasks are done or in review! No pending TODO tasks.',
+                },
+            ],
         };
     });
 }

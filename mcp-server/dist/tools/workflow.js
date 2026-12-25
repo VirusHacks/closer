@@ -4,7 +4,9 @@ export function registerWorkflowTools(server) {
     // ─── Get allowed status transitions ───
     server.tool('get_allowed_transitions', 'Get the allowed status transitions from a given status in a project workflow. Use this before changing task status to know which transitions are valid.', {
         projectId: z.string().describe('Project ID'),
-        currentStatus: z.string().describe('Current issue status (e.g., "TODO", "IN_PROGRESS")'),
+        currentStatus: z
+            .string()
+            .describe('Current issue status (e.g., "TODO", "IN_PROGRESS")'),
     }, async ({ projectId, currentStatus }) => {
         const workflow = await db.projectWorkflow.findFirst({
             where: { projectId, isDefault: true },
@@ -18,7 +20,14 @@ export function registerWorkflowTools(server) {
             },
         });
         if (!workflow) {
-            return { content: [{ type: 'text', text: 'No workflow found. Default transitions: TODO → IN_PROGRESS → IN_REVIEW → DONE' }] };
+            return {
+                content: [
+                    {
+                        type: 'text',
+                        text: 'No workflow found. Default transitions: TODO → IN_PROGRESS → IN_REVIEW → DONE',
+                    },
+                ],
+            };
         }
         const allowed = workflow.transitions
             .filter((t) => t.fromStatus.status === currentStatus)
@@ -30,13 +39,15 @@ export function registerWorkflowTools(server) {
             requiresComment: t.requiresComment,
         }));
         return {
-            content: [{
+            content: [
+                {
                     type: 'text',
                     text: JSON.stringify({
                         currentStatus,
                         allowedTransitions: allowed,
                     }, null, 2),
-                }],
+                },
+            ],
         };
     });
     // ─── Get full workflow definition ───
@@ -54,7 +65,14 @@ export function registerWorkflowTools(server) {
             },
         });
         if (!workflow) {
-            return { content: [{ type: 'text', text: 'No workflow configured. Using default: TODO → IN_PROGRESS → IN_REVIEW → DONE' }] };
+            return {
+                content: [
+                    {
+                        type: 'text',
+                        text: 'No workflow configured. Using default: TODO → IN_PROGRESS → IN_REVIEW → DONE',
+                    },
+                ],
+            };
         }
         const result = {
             name: workflow.name,
@@ -72,7 +90,9 @@ export function registerWorkflowTools(server) {
             })),
         };
         return {
-            content: [{ type: 'text', text: JSON.stringify(result, null, 2) }],
+            content: [
+                { type: 'text', text: JSON.stringify(result, null, 2) },
+            ],
         };
     });
 }
