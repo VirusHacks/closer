@@ -168,9 +168,9 @@
   - `linkScore(item: OpenItemRef, msg: IncomingMessage, cand: RequestCandidate): number` — 1.0 if `msg.threadRef` ∈ `item.threadRefs`; 0.95 if `item.jiraKey` ∈ `cand.jiraKeys`; else if `msg.authorAddress === item.requesterAddress` (case-insensitive) or the requester name matches, `0.4 + 0.6 × jaccard(keywords(ask), keywords(item.ask + ' ' + item.title))` when `updatedAt` is within 14 days, else 0. `keywords` = lowercased words ≥ 4 letters minus a small stopword list.
   - `chooseLink(items: OpenItemRef[], msg, cand, deps?: { tieBreak?: (cands: OpenItemRef[], msg) => Promise<string | null> }): Promise<string | null>` — best ≥ 0.9 → its id; best in [0.5, 0.9) → `tieBreak` over the top 3 (default: LLM yes/no via `generateObjectSafe`); else `null` (new item).
 
-- [ ] **Step 1: Tests** — same Gmail thread → 1.0; Slack message whose candidate has `jiraKeys ['NW-42']` against an item with `jiraKey 'NW-42'` → 0.95; Priya's Slack DM "can we push the launch to the 9th?" against her email item "Move website launch to Jan 9" from the same address → ≥ 0.5 and `chooseLink` calls `tieBreak`; a message from a different person on another topic → 0 and `chooseLink` returns `null` without calling `tieBreak`.
-- [ ] **Step 2: Run** — FAIL. **Step 3: Implement.** **Step 4: Run** — PASS.
-- [ ] **Step 5: Commit** `work: link messages about the same request`.
+- [x] **Step 1: Tests** — same Gmail thread → 1.0; Slack message whose candidate has `jiraKeys ['NW-42']` against an item with `jiraKey 'NW-42'` → 0.95; Priya's Slack DM "can we push the launch to the 9th?" against her email item "Move website launch to Jan 9" from the same address → ≥ 0.5 and `chooseLink` calls `tieBreak`; a message from a different person on another topic → 0 and `chooseLink` returns `null` without calling `tieBreak`.
+- [x] **Step 2: Run** — FAIL. **Step 3: Implement.** **Step 4: Run** — PASS.
+- [x] **Step 5: Commit** `work: link messages about the same request`.
 
 ### Task 8: Brief writer with the quote guard
 
