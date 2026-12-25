@@ -151,7 +151,7 @@ export async function catchRequests(
   }
 
   // Advance cursors for every provider that returned messages
-  for (const [provider, newest] of newestByProvider.entries()) {
+  for (const [provider, newest] of Array.from(newestByProvider.entries())) {
     const prev = cursorMap.get(provider)
     if (!prev || newest.getTime() > prev.getTime()) {
       await db.catchCursor.upsert({

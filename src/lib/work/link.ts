@@ -70,7 +70,7 @@ export function keywords(text: string): Set<string> {
 function jaccard(a: Set<string>, b: Set<string>): number {
   if (a.size === 0 || b.size === 0) return 0
   let intersection = 0
-  for (const w of a) {
+  for (const w of Array.from(a)) {
     if (b.has(w)) intersection++
   }
   const union = a.size + b.size - intersection

@@ -360,9 +360,9 @@
 - Create: `scripts/work-demo.ts` (seeds the Priya scenario for the signed-in user: places a demo email via `users.messages.insert` (nothing sent; made-up sender on a `.example` domain), creates a demo Jira-sourced `Issue` `NW-42` in a demo project, and prints instructions to post the Slack DM from a second test Slack account), `scripts/work-demo-clean.ts` (removes exactly what the demo created, by saved ids in `.local/work-demo.json`), `docs/REQUEST_TO_DONE.md` (what it does, setup: Slack scopes and reconnect, editor setup, the five steps, product rules, troubleshooting)
 - Test: none new; full suite.
 
-- [ ] **Step 1:** `npm test` — all unit tests pass.
-- [ ] **Step 2:** `scripts/test-db.sh` — all integration tests pass (including the new files in its list).
-- [ ] **Step 3:** `npx tsc --noEmit -p .` clean; `npx eslint` on changed files: 0 errors.
+- [x] **Step 1:** `npm test` — all unit tests pass.
+- [x] **Step 2:** `scripts/test-db.sh` — all integration tests pass (including the new files in its list).
+- [x] **Step 3:** `npx tsc --noEmit -p .` clean; `npx eslint` on changed files: 0 errors.
 - [ ] **Step 4:** End-to-end by hand: run `scripts/work-demo.ts`; post the Slack DM; press **Catch now** → one brief with 3 sources and quoted "Done when" points; in VS Code `get_brief`, make a change that meets 2 of 3 points, `check_my_work` → 2 ✓ 1 ✗ with evidence; fix; re-check → 3 ✓; `close_the_loop` (draft) → shows drafts; `close_the_loop confirm: true` against a **test repository and test Jira project** → PR opened, ticket In Review with comment, reply in Priya's thread. Screenshot each step into `docs/request-to-done/`.
 - [ ] **Step 5:** `scripts/work-demo-clean.ts`.
-- [ ] **Step 6: Commit** `work: demo scenario, guide and verification`.
+- [x] **Step 6: Commit** `work: demo scenario, guide and verification`.
