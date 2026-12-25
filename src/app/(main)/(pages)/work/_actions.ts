@@ -5,6 +5,7 @@ import { revalidatePath } from 'next/cache'
 import { db } from '@/lib/db'
 import { catchRequests, type CatchCounts } from '@/lib/work/catch'
 import { runAndPersistCheck } from '@/lib/work/check'
+import { suggestTests, type SuggestedTest } from '@/lib/work/tests'
 import type { CheckEvidence, CheckResult, Criterion, Decision } from '@/lib/work/types'
 
 export interface WorkListItem {
@@ -220,4 +221,32 @@ export async function checkWorkAction(
   revalidatePath('/work')
   revalidatePath(`/work/${id}`)
   return result
+}
+
+export async function suggestTestsAction(
+  id: string,
+  language = 'typescript',
+): Promise<SuggestedTest[]> {
+  const { userId } = await auth()
+  if (!userId) throw new Error('Unauthorized')
+
+  const item = await db.workItem.findFirst({
+    where: { id, userId },
+    select: { id: true, title: true, criteria: true },
+  })
+  if (!item) throw new Error('Work item not found')
+
+  const criteria = parseCriteria(item.criteria)
+  const tests = await suggestTests({ title: item.title, criteria }, language)
+
+  await db.workItemEvent.create({
+    data: {
+      workItemId: item.id,
+      type: 'tests_suggested',
+      detail: { language, count: tests.length },
+    },
+  })
+
+  revalidatePath(`/work/${id}`)
+  return tests
 }

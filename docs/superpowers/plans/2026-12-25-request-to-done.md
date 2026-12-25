@@ -276,9 +276,9 @@
 **Interfaces:**
 - Produces: `suggestTests(item: { title: string; criteria: Criterion[] }, language: string, deps?): Promise<{ criterionId: string; testName: string; code: string }[]>` — one test per criterion, names `it('<criterion text, shortened>')`; `POST /api/v1/work/:id/tests` body `{ language?: string }` (default `'typescript'`) → the array; event `tests_suggested`.
 
-- [ ] **Step 1: Test** with a fake generator: one entry per criterion id, unknown ids dropped, missing ones absent (no padding).
-- [ ] **Step 2: Run** — FAIL. **Step 3: Implement.** **Step 4: Run** — PASS.
-- [ ] **Step 5: Commit** `work: suggest tests from the Done-when points`.
+- [x] **Step 1: Test** with a fake generator: one entry per criterion id, unknown ids dropped, missing ones absent (no padding).
+- [x] **Step 2: Run** — FAIL. **Step 3: Implement.** **Step 4: Run** — PASS.
+- [x] **Step 5: Commit** `work: suggest tests from the Done-when points`.
 
 ### Task 14: MCP server as a thin client
 
