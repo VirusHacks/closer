@@ -1,3 +1,5 @@
+> **Design history.** Written while Closer was still part of Commando AI, so it uses the Commando name and paths that have since moved (Jira now connects at `/connections/jira`). Kept as the record of how Request → Done was designed and built.
+
 # Request → Done — design
 
 Date: 2026-12-25 · Status: approved direction, ready to plan · Branch base: `build/agent-network`

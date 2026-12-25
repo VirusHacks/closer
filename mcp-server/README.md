@@ -1,69 +1,44 @@
-# Commando-AI MCP Server
+# Closer MCP server
 
-Thin MCP client for Commando's **Request → Done** loop. Connects VS Code, Cursor, or Claude Code to your personal work briefs over Commando's token-authenticated `/api/v1` API — no direct database access required.
+Gives the AI in your editor (Claude Code, VS Code, Cursor) your Closer work briefs. It runs locally over stdio and talks to Closer's token-authenticated `/api/v1/work` API; it never touches the database. Git commands for `start_work` and `check_my_work` run in your local repository.
 
-## Request → Done Tools
-
-- `list_my_work` — List your open work briefs (title, requester, due, Done-when progress).
-- `get_brief` — Read the full plain-text brief for a work item (the ask, quoted Done-when points, decisions, sources).
-- `start_work` — Mark a brief `in_progress`, record the repo/branch, and optionally create/switch to a local git branch.
-- `suggest_tests` — Suggest unit tests derived from the brief's Done-when points.
-- `check_my_work` — Collect the local `git diff` (and optional test run) and verify each Done-when point with evidence.
-- `close_the_loop` — Without `confirm: true`, returns drafts for the PR, Jira transition + comment, and threaded reply. With `confirm: true`, sends the chosen steps.
-
-## Setup
-
-1. In Commando, open **Settings → Connect your editor** (`/settings/editor`) and create a personal access token (`cmd_…`).
-2. Copy one of the snippets below (the page generates ready-to-paste snippets with your token).
-
-### VS Code (`.vscode/mcp.json`)
-```json
-{
-  "servers": {
-    "commando": {
-      "type": "stdio",
-      "command": "npx",
-      "args": ["-y", "commando-ai-mcp"],
-      "env": {
-        "COMMANDO_URL": "https://localhost:3000",
-        "COMMANDO_TOKEN": "cmd_..."
-      }
-    }
-  }
-}
-```
-
-### Cursor (`~/.cursor/mcp.json`)
-```json
-{
-  "mcpServers": {
-    "commando": {
-      "command": "npx",
-      "args": ["-y", "commando-ai-mcp"],
-      "env": {
-        "COMMANDO_URL": "https://localhost:3000",
-        "COMMANDO_TOKEN": "cmd_..."
-      }
-    }
-  }
-}
-```
-
-### Claude Code
-```bash
-claude mcp add commando --env COMMANDO_URL=https://localhost:3000 --env COMMANDO_TOKEN=cmd_... -- npx -y commando-ai-mcp
-```
-
-## Local Development
+## Build
 
 ```bash
-cd mcp-server
 npm install
-npm run build
+npm run build          # dist/index.js
 ```
 
-Point your editor config to `node /abs/path/to/commando-build/mcp-server/dist/index.js`.
+## Configure
 
-## Legacy DB-direct tools
+| Variable | Value |
+|---|---|
+| `COMMANDO_URL` | Your Closer address, for example `https://localhost:3000` |
+| `COMMANDO_TOKEN` | A personal token (`cmd_…`) from **Settings → Connect your editor** |
 
-The older Prisma-based project/task/sprint tools remain available only when `COMMANDO_LEGACY_DB=1` is set in the environment.
+```bash
+claude mcp add commando --env COMMANDO_URL=https://localhost:3000 --env COMMANDO_TOKEN=cmd_xxx \
+  -- node /absolute/path/to/closer/mcp-server/dist/index.js
+```
+
+VS Code and Cursor snippets: [docs/editor-setup.md](../docs/editor-setup.md). The variable and server names still say `commando` and will change with the npm release.
+
+## Tools
+
+| Tool | What it does |
+|---|---|
+| `list_my_work` | Your open briefs with Done-when progress |
+| `get_brief` | The full brief by item id: the ask, quoted Done-when points, decisions, sources |
+| `start_work` | Mark in progress, record repo and branch, create the local branch if needed |
+| `suggest_tests` | Unit tests suggested from the Done-when points |
+| `check_my_work` | Send the local `git diff` (and optional test output) to be checked; ticks need evidence |
+| `close_the_loop` | Drafts the PR, Jira update and threaded reply; sends only with `confirm: true` |
+
+## Develop
+
+```bash
+npm run dev            # tsx watch
+npx vitest run         # git helper tests
+```
+
+`dist/` is committed so editors can run the server without a build step; rebuild it after changing `src/`.

@@ -1,8 +1,8 @@
-# Request → Done
+# Request → Done, step by step
 
 **From "can you…?" to "done, here's proof", in one place.**
 
-Commando collects real requests sent to you across Gmail, Slack, and Jira, merges messages about the same piece of work into one brief, serves that brief to your editor's AI over MCP, checks your diff and test output against every quoted "Done when" point, and closes the loop (GitHub PR, Jira transition + comment, threaded reply) only after you confirm.
+Closer collects real requests sent to you across Gmail, Slack, and Jira, merges messages about the same piece of work into one brief, serves that brief to your editor's AI over MCP, checks your diff and test output against every quoted "Done when" point, and closes the loop (GitHub PR, Jira transition + comment, threaded reply) only after you confirm.
 
 ---
 
@@ -30,7 +30,7 @@ Commando collects real requests sent to you across Gmail, Slack, and Jira, merge
 ## Setup
 
 ### 1. Connections (Gmail, Slack, Jira, GitHub)
-Connect your accounts on `/connections` (and configure Jira connections with `writeBack: true` on your project's Jira settings if you want Commando to transition Jira tickets to In Review).
+Connect your accounts on `/connections`. Connect Jira under **Connections → Jira** (`/connections/jira`) and switch on **Update tickets when work is sent** if you want Closer to transition Jira tickets to In Review).
 
 ### 2. Slack OAuth scopes (required for reading DMs and mentions)
 To catch Slack requests, your Slack app must include these **User Token Scopes** in the Slack developer console:
@@ -79,5 +79,5 @@ Ensure `NEXT_PUBLIC_SLACK_REDIRECT` includes these in `user_scope=…`, then **r
 - **MCP returns `401 Invalid or missing token`**: The token may have been revoked or mistyped. Create a new token on `/settings/editor`.
 - **Self-signed cert error against `https://localhost:3000`**: In local development only, add `"NODE_TLS_REJECT_UNAUTHORIZED": "0"` to the MCP server `env` block.
 - **Slack messages not caught**: Confirm the Slack app has the 5 user history/search scopes above and reconnect Slack on `/connections`.
-- **Jira step says "Jira write-back is off for this connection"**: Enable write-back on the project's Jira connection settings before closing the loop.
+- **Jira step says "Jira write-back is off for this connection"**: Open **Connections → Jira**, choose the connection and switch on write-back before closing the loop.
 - **Huge diff truncated during Check**: Diffs over 200,000 characters are truncated per file while preserving every `diff --git` header (`truncated: true`). Any criterion whose evidence was cut is marked `unclear` rather than falsely ticked.

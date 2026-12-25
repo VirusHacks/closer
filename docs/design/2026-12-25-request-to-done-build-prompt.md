@@ -1,3 +1,5 @@
+> **Design history.** Written while Closer was still part of Commando AI, so it uses the Commando name and paths that have since moved (Jira now connects at `/connections/jira`). Kept as the record of how Request → Done was designed and built.
+
 # Kickoff prompt: build "Request → Done"
 
 Paste everything below the line into a fresh coding-agent session opened in this repository.

@@ -1,0 +1,22 @@
+# Closer
+
+> Turn requests from Gmail, Slack and Jira into checked, closed-out work. Closer merges what people ask for into one brief whose Done-when points quote the requester, serves it to your editor's AI over MCP, checks the diff and tests against it with evidence, and opens the PR, moves the Jira ticket and replies in the requester's thread only after you confirm. Next.js 14, Clerk, Prisma/PostgreSQL, Inngest, MCP.
+
+## Docs
+
+- [README](README.md): what Closer does, the five steps with screenshots, proof, architecture, setup, limits
+- [AGENTS.md](AGENTS.md): commands, code map and the product rules code changes must keep
+- [Architecture](docs/architecture.md): layers, the catch → brief → build → check → close flow, security
+- [Request → Done, step by step](docs/request-to-done.md): product rules, setup and the demo scenario
+- [Editor setup (MCP)](docs/editor-setup.md): build the MCP server, create a token, the six tools
+- [Environment variables](docs/environment-variables.md): every variable, OAuth redirects, Slack scopes
+- [Local development](docs/local-development.md) · [Deployment](docs/deployment.md)
+- [Design history](docs/design): the original design, plan and build prompt
+
+## Code
+
+- [Request → Done logic](src/lib/work)
+- [Token API](src/app/api/v1/work)
+- [MCP server](mcp-server/src)
+- [Jira mirror](src/lib/integrations/jira/sync.ts)
+- [Database schema](prisma/schema.prisma)

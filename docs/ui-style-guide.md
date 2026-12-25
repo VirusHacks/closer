@@ -1,4 +1,4 @@
-scrpt UI# Commando AI - UI Style Guide
+# UI style guide
 
 > **Reference Pages:**
 > - Connections: `http://localhost:3000/connections`
