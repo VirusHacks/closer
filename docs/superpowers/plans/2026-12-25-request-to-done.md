@@ -115,9 +115,9 @@
   - `interface CheckResult { criteria: { id: string; status: Criterion['status']; evidence?: string; explanation: string }[]; summary: string; truncated: boolean }`
 - Produces (`noise.ts`): `isAutomatedMessage(m: IncomingMessage): boolean` and `redactCodes(text: string): string` (replaces 4–8 digit codes next to the words code/OTP/verification/passcode with `[code]`).
 
-- [ ] **Step 1: Tests** — `isAutomatedMessage` is `true` for: `fromMe: true`; `authorAddress` matching `no-reply@`, `noreply@`, `notifications@`, `mailer-daemon@`; `headers['list-unsubscribe']` present; `labels` containing `CATEGORY_PROMOTIONS`, `CATEGORY_UPDATES` or `CATEGORY_SOCIAL`; subject matching /security alert|sign-in|verification code|your receipt|invitation:/i; Slack messages with a `bot_id` marker (`labels: ['bot']`). `false` for a plain Gmail message from `priya@northwind.example` with subject "Can we move the website launch to Jan 9?". `redactCodes('Your verification code is 093555')` → `'Your verification code is [code]'`; `redactCodes('Invoice #2047 is overdue')` unchanged.
-- [ ] **Step 2: Run** `npm test -- src/lib/work/noise.test.ts` — FAIL. **Step 3: Implement.** **Step 4: Run** — PASS.
-- [ ] **Step 5: Commit** `work: message types and automated-mail filter`.
+- [x] **Step 1: Tests** — `isAutomatedMessage` is `true` for: `fromMe: true`; `authorAddress` matching `no-reply@`, `noreply@`, `notifications@`, `mailer-daemon@`; `headers['list-unsubscribe']` present; `labels` containing `CATEGORY_PROMOTIONS`, `CATEGORY_UPDATES` or `CATEGORY_SOCIAL`; subject matching /security alert|sign-in|verification code|your receipt|invitation:/i; Slack messages with a `bot_id` marker (`labels: ['bot']`). `false` for a plain Gmail message from `priya@northwind.example` with subject "Can we move the website launch to Jan 9?". `redactCodes('Your verification code is 093555')` → `'Your verification code is [code]'`; `redactCodes('Invoice #2047 is overdue')` unchanged.
+- [x] **Step 2: Run** `npm test -- src/lib/work/noise.test.ts` — FAIL. **Step 3: Implement.** **Step 4: Run** — PASS.
+- [x] **Step 5: Commit** `work: message types and automated-mail filter`.
 
 ### Task 5: Collectors (Gmail, Slack, Jira)
 
