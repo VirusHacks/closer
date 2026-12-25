@@ -32,6 +32,19 @@ export async function googleAuthFor(userId: string) {
   return oauth
 }
 
+/** Gmail snippets arrive HTML-escaped ("we&#39;d"); turn them back into plain text. */
+export function decodeEntities(s: string): string {
+  return s
+    .replace(/&#(\d+);/g, (_, n) => String.fromCharCode(Number(n)))
+    .replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCharCode(parseInt(n, 16)))
+    .replace(/&quot;/g, '"')
+    .replace(/&apos;/g, "'")
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&nbsp;/g, ' ')
+    .replace(/&amp;/g, '&')
+}
+
 function header(headers: { name?: string | null; value?: string | null }[] | undefined, name: string) {
   return headers?.find((h) => h.name?.toLowerCase() === name.toLowerCase())?.value ?? ''
 }
@@ -85,7 +98,7 @@ export async function gmailRead(userId: string, config: GmailReadConfig) {
         from: header(h, 'From'),
         subject: header(h, 'Subject'),
         date: header(h, 'Date'),
-        snippet: m.data.snippet ?? '',
+        snippet: decodeEntities(m.data.snippet ?? ''),
         unread: (m.data.labelIds ?? []).includes('UNREAD'),
       }
     })

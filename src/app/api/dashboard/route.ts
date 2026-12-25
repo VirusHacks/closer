@@ -1,4 +1,5 @@
 import { auth, clerkClient } from '@clerk/nextjs/server'
+import { decodeEntities } from '@/lib/workflow/live-steps'
 import { NextRequest, NextResponse } from 'next/server'
 import { db } from '@/lib/db'
 import { google } from 'googleapis'
@@ -89,7 +90,7 @@ async function fetchGmailUnread(userId: string) {
             threadId: full.data.threadId,
             subject: getHeader('Subject'),
             from: getHeader('From'),
-            snippet: full.data.snippet || '',
+            snippet: decodeEntities(full.data.snippet || ''),
             date: new Date(parseInt(full.data.internalDate || '0')).toISOString(),
             isUnread: full.data.labelIds?.includes('UNREAD') || false,
           }

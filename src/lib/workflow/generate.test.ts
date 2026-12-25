@@ -46,3 +46,10 @@ describe('normalizeDraft', () => {
     })
   })
 })
+
+import { decodeEntities } from './live-steps'
+describe('decodeEntities', () => {
+  it('turns Gmail snippet entities back into text', () => {
+    expect(decodeEntities('we&#39;d &quot;ship&quot; &amp; done &lt;3')).toBe('we\'d "ship" & done <3')
+  })
+})
