@@ -347,10 +347,10 @@
   - `sendClose(userId: string, itemId: string, choices: { confirm: true; pr?: boolean; jira?: boolean; reply?: boolean; prTitle?: string; prBody?: string; replyBody?: string }, deps?): Promise<{ pr?: { ok: boolean; url?: string; error?: string }; jira?: { ok: boolean; error?: string }; reply?: { ok: boolean; error?: string } }>` — rejects with `Error('confirm must be true')` without it; runs PR first, substitutes `{PR_LINK}` (or removes the sentence when no PR), then Jira (transition + comment with the PR link; local `Issue` → `IN_REVIEW` inside `withStatusChangeContext({ source: 'APP' })`), then reply; every step independent (`try/catch` per step); events `pr_opened` / `jira_moved` / `replied` for successes; item status `done` when every chosen step succeeded.
   - `POST /api/v1/work/:id/close` — body `{ confirm?: boolean, … }`; without `confirm: true` returns the drafts; with it returns the results.
   - MCP `close_the_loop { id, confirm?, steps? }` — without confirm shows drafts and the sentence "Nothing has been sent. Call again with confirm: true to send."
-- [ ] **Step 1: Integration tests** with fake senders: `sendClose` without `confirm` rejects and calls no sender; drafts give `jira.ready false` with the write-back reason when `writeBack` is off; with confirm and a failing Slack sender, PR and Jira still succeed, `reply.ok false`, item status stays not `done`, events contain `pr_opened` and `jira_moved` only; the reply body contains the real PR URL instead of `{PR_LINK}`.
-- [ ] **Step 2: Run** — FAIL. **Step 3: Implement** orchestrator, route, server actions, panel (three toggles, editable drafts, a single "Send" button labelled "Send" that asks "Send these now? This posts to GitHub, Jira and <provider>." before calling `sendCloseAction`), and the MCP tool.
-- [ ] **Step 4: Run** — PASS.
-- [ ] **Step 5: Commit** `work: close the loop on confirm`.
+- [x] **Step 1: Integration tests** with fake senders: `sendClose` without `confirm` rejects and calls no sender; drafts give `jira.ready false` with the write-back reason when `writeBack` is off; with confirm and a failing Slack sender, PR and Jira still succeed, `reply.ok false`, item status stays not `done`, events contain `pr_opened` and `jira_moved` only; the reply body contains the real PR URL instead of `{PR_LINK}`.
+- [x] **Step 2: Run** — FAIL. **Step 3: Implement** orchestrator, route, server actions, panel (three toggles, editable drafts, a single "Send" button labelled "Send" that asks "Send these now? This posts to GitHub, Jira and <provider>." before calling `sendCloseAction`), and the MCP tool.
+- [x] **Step 4: Run** — PASS.
+- [x] **Step 5: Commit** `work: close the loop on confirm`.
 
 ## Phase E — Demo data, docs, full verification
 

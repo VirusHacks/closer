@@ -5,6 +5,13 @@ import { revalidatePath } from 'next/cache'
 import { db } from '@/lib/db'
 import { catchRequests, type CatchCounts } from '@/lib/work/catch'
 import { runAndPersistCheck } from '@/lib/work/check'
+import {
+  draftClose,
+  sendClose,
+  type CloseChoices,
+  type CloseDraft,
+  type CloseResult,
+} from '@/lib/work/close'
 import { suggestTests, type SuggestedTest } from '@/lib/work/tests'
 import type { CheckEvidence, CheckResult, Criterion, Decision } from '@/lib/work/types'
 
@@ -249,4 +256,22 @@ export async function suggestTestsAction(
 
   revalidatePath(`/work/${id}`)
   return tests
+}
+
+export async function draftCloseAction(id: string): Promise<CloseDraft> {
+  const { userId } = await auth()
+  if (!userId) throw new Error('Unauthorized')
+  return draftClose(userId, id)
+}
+
+export async function sendCloseAction(
+  id: string,
+  choices: CloseChoices,
+): Promise<CloseResult> {
+  const { userId } = await auth()
+  if (!userId) throw new Error('Unauthorized')
+  const result = await sendClose(userId, id, choices)
+  revalidatePath('/work')
+  revalidatePath(`/work/${id}`)
+  return result
 }

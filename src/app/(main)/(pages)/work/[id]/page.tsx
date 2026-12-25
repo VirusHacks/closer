@@ -7,6 +7,7 @@ import {
   suggestTestsAction,
 } from '../_actions'
 import BriefView from '../_components/brief-view'
+import ClosePanel from '../_components/close-panel'
 
 export const dynamic = 'force-dynamic'
 
@@ -41,6 +42,13 @@ export default async function WorkBriefPage({
         hasEditorToken={hasToken}
         onCheckWork={onCheckWork}
         onSuggestTests={onSuggestTests}
+        closePanel={
+          <ClosePanel
+            itemId={brief.id}
+            initialPrUrl={brief.prUrl}
+            initialStatus={brief.status}
+          />
+        }
       />
     </div>
   )
