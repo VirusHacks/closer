@@ -46,11 +46,11 @@
 **Interfaces:**
 - Produces: Prisma models exactly as spec §4: `WorkItem`, `WorkItemSource` (`@@unique([provider, externalId])`), `WorkItemEvent`, `PersonalAccessToken` (`tokenHash @unique`), `CatchCursor` (`@@id([userId, provider])`). `WorkItem.userId` references `User.clerkId` (`onDelete: Cascade`); sources and events cascade from `WorkItem`. String enums are plain `String` columns (no Prisma enums), matching `WorkflowRun` style.
 
-- [ ] **Step 1: Write the failing test** — `model.integration.test.ts` (use the `suite = url ? describe : describe.skip` pattern from `src/lib/integrations/jira/sync.integration.test.ts`): create a user, a `WorkItem` with two `WorkItemSource` rows and one event; assert `findUnique({ include: { sources: true, events: true } })` returns 2 sources and 1 event; assert inserting a second source with the same `(provider, externalId)` rejects with Prisma code `P2002`; assert deleting the item deletes its sources.
-- [ ] **Step 2: Run it** — `scripts/test-db.sh` after adding the file to its list. Expected: FAIL (models missing).
-- [ ] **Step 3: Add the models and write the migration SQL** (CREATE TABLE + indexes + FKs, same style as `prisma/migrations/20261224000000_workflow_runs/migration.sql`).
-- [ ] **Step 4: Run** `scripts/test-db.sh` — Expected: PASS. Apply the migration to the local DB and `prisma generate`.
-- [ ] **Step 5: Commit** `work: data model for briefs, sources, events, tokens, cursors`.
+- [x] **Step 1: Write the failing test** — `model.integration.test.ts` (use the `suite = url ? describe : describe.skip` pattern from `src/lib/integrations/jira/sync.integration.test.ts`): create a user, a `WorkItem` with two `WorkItemSource` rows and one event; assert `findUnique({ include: { sources: true, events: true } })` returns 2 sources and 1 event; assert inserting a second source with the same `(provider, externalId)` rejects with Prisma code `P2002`; assert deleting the item deletes its sources.
+- [x] **Step 2: Run it** — `scripts/test-db.sh` after adding the file to its list. Expected: FAIL (models missing).
+- [x] **Step 3: Add the models and write the migration SQL** (CREATE TABLE + indexes + FKs, same style as `prisma/migrations/20261224000000_workflow_runs/migration.sql`).
+- [x] **Step 4: Run** `scripts/test-db.sh` — Expected: PASS. Apply the migration to the local DB and `prisma generate`.
+- [x] **Step 5: Commit** `work: data model for briefs, sources, events, tokens, cursors`.
 
 ### Task 2: Personal access tokens and API auth
 

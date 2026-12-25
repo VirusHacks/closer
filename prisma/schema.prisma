@@ -38,6 +38,8 @@ model User {
   reportedIssues        Issue[]                @relation("IssueReporter")
   projectMemberships    ProjectMember[]
   resourceAllocations   ResourceAllocation[]
+  workItems             WorkItem[]
+  accessTokens          PersonalAccessToken[]
 }
 
 model LocalGoogleCredential {
@@ -1414,4 +1416,92 @@ model JiraConnection {
   lastSyncStats   Json?
   createdAt       DateTime  @default(now())
   updatedAt       DateTime  @updatedAt
+}
+
+// ==========================================
+// REQUEST -> DONE (WORK BRIEFS & TOKENS)
+// ==========================================
+
+/// One piece of work (a brief synthesised from Gmail, Slack and Jira messages).
+model WorkItem {
+  id               String    @id @default(uuid())
+  userId           String
+  user             User      @relation(fields: [userId], references: [clerkId], onDelete: Cascade)
+  title            String
+  ask              String
+  requesterName    String
+  requesterAddress String
+  kind             String    @default("other") // code | doc | reply | other
+  status           String    @default("new") // new | in_progress | checking | done | dismissed
+  dueAt            DateTime?
+  criteria         Json      @default("[]") // [{ id, text, sourceQuote, status, evidence?, explanation? }]
+  decisions        Json      @default("[]") // [{ text, sourceQuote }]
+  repoFullName     String?
+  branch           String?
+  prUrl            String?
+  jiraKey          String?
+  issueId          String?
+  lastCheckedAt    DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  sources WorkItemSource[]
+  events  WorkItemEvent[]
+
+  @@index([userId, status])
+}
+
+/// One incoming message (Gmail, Slack, or Jira) that belongs to a WorkItem.
+model WorkItemSource {
+  id            String   @id @default(uuid())
+  workItemId    String
+  workItem      WorkItem @relation(fields: [workItemId], references: [id], onDelete: Cascade)
+  provider      String   // gmail | slack | jira
+  externalId    String
+  threadRef     String
+  author        String
+  authorAddress String
+  sentAt        DateTime
+  excerpt       String
+  url           String?
+
+  @@unique([provider, externalId])
+  @@index([workItemId])
+}
+
+/// Activity log on a WorkItem brief page.
+model WorkItemEvent {
+  id         String   @id @default(uuid())
+  workItemId String
+  workItem   WorkItem @relation(fields: [workItemId], references: [id], onDelete: Cascade)
+  type       String   // caught|merged|briefed|started|checked|tests_suggested|pr_opened|jira_moved|replied|dismissed
+  detail     Json     @default("{}")
+  createdAt  DateTime @default(now())
+
+  @@index([workItemId, createdAt])
+}
+
+/// Personal access token for authenticating /api/v1 from the user's editor (MCP).
+model PersonalAccessToken {
+  id         String    @id @default(uuid())
+  userId     String
+  user       User      @relation(fields: [userId], references: [clerkId], onDelete: Cascade)
+  name       String
+  prefix     String
+  tokenHash  String    @unique
+  lastUsedAt DateTime?
+  revokedAt  DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@index([userId])
+}
+
+/// Tracks where each collector stopped, per user and provider.
+model CatchCursor {
+  userId    String
+  provider  String
+  cursor    String
+  updatedAt DateTime @updatedAt
+
+  @@id([userId, provider])
 }
