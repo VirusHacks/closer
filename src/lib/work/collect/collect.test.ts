@@ -62,5 +62,12 @@ describe('collectors (pure mappers)', () => {
     const notice = slackToIncoming({ ts: '1798187183.000100', user: 'U0D09366JE8', subtype: 'joiner_notification_for_inviter', text: 'Priya Shah has accepted your invitation' }, { id: 'D9', isIm: true }, 'U_ME', 'T')
     expect(notice.labels).toEqual(['bot'])
   })
+
+  it('slackToIncoming never shows a raw Slack ID as the sender', () => {
+    const dm = slackToIncoming({ ts: '1798190000.000100', user: 'U0D09366JE8', username: 'U0D09366JE8', text: 'Quick follow-up on KAN-1' }, { id: 'D9', isIm: true }, 'U_ME', 'T')
+    expect(dm.author).toBe('Slack DM')
+    const ch = slackToIncoming({ ts: '1798190000.000200', user: 'U0D09366JE8', text: 'hi' }, { id: 'C9', isIm: false }, 'U_ME', 'T')
+    expect(ch.author).toBe('Slack message')
+  })
 })
 

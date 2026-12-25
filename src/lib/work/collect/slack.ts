@@ -28,7 +28,9 @@ export function slackToIncoming(
   const sec = Number(ts.split('.')[0])
   const sentAt = Number.isFinite(sec) ? new Date(sec * 1000) : new Date()
   const authorAddress = m.user ?? m.bot_id ?? ''
-  const author = m.user_profile?.real_name || m.user_profile?.display_name || m.username || m.user || 'Slack user'
+  const named = m.user_profile?.real_name || m.user_profile?.display_name || m.username || m.user || ''
+  // Without the users:read permission Slack only gives an ID (U0…); never show that as a name
+  const author = named && !/^[UWB][A-Z0-9]{6,}$/.test(named) ? named : channel.isIm ? 'Slack DM' : 'Slack message'
   const fromMe = Boolean(me && m.user === me)
 
   return {
