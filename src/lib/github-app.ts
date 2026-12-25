@@ -51,6 +51,9 @@ export function getGitHubClientId(): string {
 export function getGitHubClientSecret(): string {
   return (
     process.env.GITHUB_APP_CLIENT_SECRET ||
+    process.env.GITHUB_CLIENT_SECRET ||
+    // Legacy name, still read so older setups keep working. Never expose a secret
+    // in a NEXT_PUBLIC_ variable from client code.
     process.env.NEXT_PUBLIC_GITHUB_SECRET ||
     ''
   )
@@ -126,7 +129,7 @@ export async function exchangeCodeForToken(code: string) {
   const clientSecret = getGitHubClientSecret()
 
   if (!clientId || !clientSecret) {
-    throw new Error('GitHub OAuth not configured. Set GITHUB_APP_CLIENT_ID/SECRET or NEXT_PUBLIC_GITHUB_CLIENT_ID/SECRET')
+    throw new Error('GitHub OAuth not configured. Set GITHUB_APP_CLIENT_ID/GITHUB_APP_CLIENT_SECRET, or NEXT_PUBLIC_GITHUB_CLIENT_ID/GITHUB_CLIENT_SECRET')
   }
 
   const response = await fetch('https://github.com/login/oauth/access_token', {
