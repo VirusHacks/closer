@@ -242,9 +242,9 @@
   - `GET /api/v1/work/:id` → `BriefJson`; 404 when not the token user's.
   - `POST /api/v1/work/:id/start` body `{ branch?: string; repoFullName?: string }` → status `in_progress`, stores branch/repo, event `started`; returns `BriefJson`.
 
-- [ ] **Step 1: Integration tests** — no header → 401; revoked token → 401; user B's token on user A's item → 404 on GET and on start (and A's item unchanged); A's token → 200 with `briefText` containing "Done when" and each criterion text; start sets `status 'in_progress'` and `branch`.
-- [ ] **Step 2: Run** — FAIL. **Step 3: Implement.** **Step 4: Run** — PASS.
-- [ ] **Step 5: Commit** `work: token-authenticated editor API for briefs`.
+- [x] **Step 1: Integration tests** — no header → 401; revoked token → 401; user B's token on user A's item → 404 on GET and on start (and A's item unchanged); A's token → 200 with `briefText` containing "Done when" and each criterion text; start sets `status 'in_progress'` and `branch`.
+- [x] **Step 2: Run** — FAIL. **Step 3: Implement.** **Step 4: Run** — PASS.
+- [x] **Step 5: Commit** `work: token-authenticated editor API for briefs`.
 
 ### Task 12: Check engine with the evidence guard
 
