@@ -208,7 +208,7 @@ export default function ClosePanel({
               </span>
               {draft.reply.ready ? (
                 <span className="text-xs text-muted-foreground">
-                  {replyProviderLabel} · {draft.reply.draft.to}
+                  {replyProviderLabel} · {/^[UWB][A-Z0-9]{6,}$/.test(draft.reply.draft.to) ? 'direct message' : draft.reply.draft.to}
                 </span>
               ) : (
                 <span className="text-xs text-muted-foreground">{draft.reply.reason}</span>
