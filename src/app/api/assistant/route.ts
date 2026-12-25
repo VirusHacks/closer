@@ -32,7 +32,7 @@ export async function POST(req: NextRequest) {
   if (!question) return NextResponse.json({ error: 'Ask a question' }, { status: 400 })
 
   const [mail, today, week, github] = await Promise.all([
-    gather('Gmail', () => gmailRead(userId, { isUnread: true, newerThanDays: 7, maxResults: 12 }), (v) => v.emailCount),
+    gather('Gmail', () => gmailRead(userId, { isUnread: true, newerThanDays: 7, maxResults: 15, query: '-from:me' }), (v) => v.emailCount),
     gather('Calendar', () => calendarRead(userId, { readAction: 'today' }), (v) => v.eventCount),
     gather('Calendar (next 7 days)', () => calendarRead(userId, { readAction: 'upcoming', maxResults: 20 }), (v) => v.eventCount),
     gather(
@@ -70,6 +70,7 @@ export async function POST(req: NextRequest) {
         'Never invent emails, meetings, people, times or pull requests. If the data does not contain the answer, say so.',
         'If a source says "not connected", tell them to connect it on the Connections page.',
         'Be brief and concrete: lead with what needs them first, use short bullet points, include times and names.',
+        'Leave out automated notices (security or sign-in alerts, verification codes, receipts, newsletters, promotions) unless they ask about them. Never repeat a verification code or password.',
         'Do not use markdown headings or tables. Plain sentences and "- " bullets only.',
       ].join(' '),
       prompt: `Data:\n${JSON.stringify(context, null, 1)}\n\nConversation so far:\n${history}\n\nAnswer my last message.`,

@@ -90,6 +90,8 @@ export function normalizeDraft(draft: Draft, opts: { timeZone?: string } = {}) {
     const spec = STEP_TYPES[step.type!]
     const config = { ...(step.config ?? {}) }
     if (step.type === 'AI' && !config.prompt) config.prompt = DEFAULT_AI_PROMPT
+    // Mail you sent yourself is not something to be reminded of
+    if (step.type === 'Gmail Read' && !config.query) config.query = '-from:me'
     if (step.type === 'AI' && !config.model) config.model = 'auto-smart'
     if (step.type === 'Slack' && !config.message) config.message = '{{previousOutput}}'
     if (step.type === 'Schedule Trigger') {

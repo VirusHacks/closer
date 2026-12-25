@@ -1392,7 +1392,8 @@ async function callAI(
     outputFormat = 'text',
   } = config
 
-  let enhancedSystemPrompt = systemPrompt
+  // Applies to every AI step: automated notices are noise in a summary, and codes must never be copied around.
+  let enhancedSystemPrompt = `${systemPrompt}\n\nWhen summarising mail, leave out automated notices (security or sign-in alerts, verification codes, receipts, newsletters, promotions) unless asked. Never include a verification code or password in your answer.`
   if (outputFormat === 'json') {
     enhancedSystemPrompt += '\n\nIMPORTANT: Return your response as valid JSON only.'
   } else if (outputFormat === 'markdown') {

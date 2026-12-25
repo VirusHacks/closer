@@ -21,7 +21,7 @@ describe('normalizeDraft', () => {
     ])
     expect(out.dropped).toBe(1)
     expect(out.nodes[0].metadata).toEqual({ scheduleConfig: { type: 'daily', timeOfDay: '08:00' } })
-    expect(out.nodes[1].metadata).toEqual({ gmailReadConfig: { isUnread: true } })
+    expect(out.nodes[1].metadata).toEqual({ gmailReadConfig: { isUnread: true, query: '-from:me' } })
   })
 
   it('fills runnable defaults for AI, Slack and Calendar steps', () => {
