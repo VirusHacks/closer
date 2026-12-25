@@ -29,6 +29,7 @@ describe('normalizeDraft', () => {
     expect(out.nodes[0].type).toBe('Trigger')
     expect(out.nodes[1].metadata).toEqual({ calendarConfig: { action: 'read', readAction: 'today' } })
     expect((out.nodes[2].metadata.aiConfig as any).prompt).toContain('{{gathered}}')
+    expect((out.nodes[2].metadata.aiConfig as any).outputFormat).toBe('text')
     expect(out.nodes[3].metadata).toEqual({ slackConfig: { message: '{{previousOutput}}' } })
   })
 

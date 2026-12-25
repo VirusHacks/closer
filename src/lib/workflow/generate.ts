@@ -93,6 +93,12 @@ export function normalizeDraft(draft: Draft, opts: { timeZone?: string } = {}) {
     // Mail you sent yourself is not something to be reminded of
     if (step.type === 'Gmail Read' && !config.query) config.query = '-from:me'
     if (step.type === 'AI' && !config.model) config.model = 'auto-smart'
+    if (step.type === 'AI') {
+      // People read this text (email, Notion, Slack): plain text, short.
+      if (!config.outputFormat || config.outputFormat === 'json') config.outputFormat = 'text'
+      if (!/words/i.test(String(config.prompt))) config.prompt = `${config.prompt}\n\nKeep it under 150 words. Plain text with "- " bullets. Return only the text, never JSON.`
+      if (!config.maxTokens) config.maxTokens = 1500
+    }
     if (step.type === 'Slack' && !config.message) config.message = '{{previousOutput}}'
     if (step.type === 'Schedule Trigger') {
       const days = Array.isArray(config.dayOfWeek) ? (config.dayOfWeek as string[]) : []
@@ -106,7 +112,7 @@ export function normalizeDraft(draft: Draft, opts: { timeZone?: string } = {}) {
       type: step.type!,
       title: (step.title || step.type!).slice(0, 60),
       description: step.description || spec.description,
-      position: { x: 100 + i * 320, y: 200 },
+      position: { x: 300, y: 60 + i * 170 }, // a column: steps connect top to bottom
       metadata: spec.metadataKey ? { [spec.metadataKey]: config } : {},
     }
   })
