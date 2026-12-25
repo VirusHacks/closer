@@ -206,9 +206,9 @@
   - Merge: add the source, re-run `writeBrief` over all of the item's sources, replace `ask`/`criteria` (keeping the status of criteria whose text is unchanged), event `merged`.
 - `POST /api/work/catch` (Clerk session) runs `catchRequests(userId)` and returns its counts.
 
-- [ ] **Step 1: Integration test, "Priya scenario"** with fake collectors and fake LLM deps: Gmail message from `priya@northwind.example` ("Can we move the website launch to Jan 9? … confirm before our 1:30 call"), a Slack DM from Priya mentioning `NW-42`, a Jira-sourced Issue `NW-42` "Make launch date configurable", plus a Google security alert and a newsletter. After `catchRequests`: exactly 1 `WorkItem`, 3 sources (gmail, slack, jira), `jiraKey 'NW-42'`, `skipped ≥ 2`. A second `catchRequests` with the same inputs → `created 0, merged 0`, still 1 item and 3 sources.
-- [ ] **Step 2: Run** `scripts/test-db.sh` — FAIL. **Step 3: Implement** `catch.ts`, the route and the Inngest functions. **Step 4: Run** — PASS.
-- [ ] **Step 5: Commit** `work: catch requests across Gmail, Slack and Jira`.
+- [x] **Step 1: Integration test, "Priya scenario"** with fake collectors and fake LLM deps: Gmail message from `priya@northwind.example` ("Can we move the website launch to Jan 9? … confirm before our 1:30 call"), a Slack DM from Priya mentioning `NW-42`, a Jira-sourced Issue `NW-42` "Make launch date configurable", plus a Google security alert and a newsletter. After `catchRequests`: exactly 1 `WorkItem`, 3 sources (gmail, slack, jira), `jiraKey 'NW-42'`, `skipped ≥ 2`. A second `catchRequests` with the same inputs → `created 0, merged 0`, still 1 item and 3 sources.
+- [x] **Step 2: Run** `scripts/test-db.sh` — FAIL. **Step 3: Implement** `catch.ts`, the route and the Inngest functions. **Step 4: Run** — PASS.
+- [x] **Step 5: Commit** `work: catch requests across Gmail, Slack and Jira`.
 
 ### Task 10: Work list and brief page
 
