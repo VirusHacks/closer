@@ -151,9 +151,9 @@
 - Consumes: `IncomingMessage`, `RequestCandidate` (Task 4); `redactCodes`.
 - Produces: `classifyRequests(msgs: IncomingMessage[], deps?: { generate?: typeof generateObjectSafe; now?: Date }): Promise<RequestCandidate[]>` — batches of 10; zod schema `{ items: { externalId, isRequest, ask, requesterName, dueAt (ISO date or null), kind, jiraKeys } [] }`; message text passed through `redactCodes` and cut to 1500 chars; system prompt says a request is something the recipient is asked to do or answer, and that FYIs, thanks and notices are not requests. Unknown `externalId`s in the answer are dropped; messages the model omitted are returned as `isRequest: false`. `jiraKeys` also filled deterministically by regex `/\b[A-Z][A-Z0-9]+-\d+\b/g` over the text and merged with the model's.
 
-- [ ] **Step 1: Tests** with an injected `generate` fake: returns one request for message A and an unknown id; assert the result has A `isRequest: true`, B `isRequest: false`, no unknown id; message text containing `NW-42` yields `jiraKeys` containing `'NW-42'` even if the fake returns `[]`; the prompt the fake receives does not contain `093555` when the message had "verification code 093555".
-- [ ] **Step 2: Run** — FAIL. **Step 3: Implement.** **Step 4: Run** — PASS.
-- [ ] **Step 5: Commit** `work: classify which messages are requests`.
+- [x] **Step 1: Tests** with an injected `generate` fake: returns one request for message A and an unknown id; assert the result has A `isRequest: true`, B `isRequest: false`, no unknown id; message text containing `NW-42` yields `jiraKeys` containing `'NW-42'` even if the fake returns `[]`; the prompt the fake receives does not contain `093555` when the message had "verification code 093555".
+- [x] **Step 2: Run** — FAIL. **Step 3: Implement.** **Step 4: Run** — PASS.
+- [x] **Step 5: Commit** `work: classify which messages are requests`.
 
 ### Task 7: Linking messages to one item
 
