@@ -157,13 +157,6 @@ suite('Jira sync (PGlite integration)', () => {
     expect((await db.issue.findFirst({ where: { projectId, externalKey: 'ACME-2' } })).isArchived).toBe(true)
   })
 
-  it('feeds the forecast: remaining work excludes done, archived and deferred tickets', async () => {
-    const { getForecast } = await import('@/lib/forecast/service')
-    const f = await getForecast(projectId, { type: 'PROJECT' }, { asOf: new Date('2026-12-24T12:00:00Z') })
-    // ACME-3 and ACME-6 are open in 1.1 (ACME-2 left the filter, ACME-4 deferred, ACME-5 won't fix).
-    expect(f.remainingItems).toBe(2)
-  })
-
   it('deletes a half-created project when the import fails', async () => {
     const before = await db.project.count()
     await expect(

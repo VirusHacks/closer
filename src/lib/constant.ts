@@ -96,13 +96,9 @@ export const products = [
 
 export const menuOptions = [
   { name: 'Work', Component: Logs, href: '/work' },
-  { name: 'Dashboard', Component: Home, href: '/dashboard' },
-  { name: 'Workflows', Component: Workflows, href: '/workflows' },
-  { name: 'Projects', Component: Projects, href: '/projects' },
   { name: 'Settings', Component: Settings, href: '/settings' },
   { name: 'Connections', Component: Category, href: '/connections' },
   { name: 'Billing', Component: Payment, href: '/billing' },
-  {name:"Meet",Component:LucideMousePointerClick,href:"/dashboard/meet-home"},
 ]
 
 export const EditorCanvasDefaultCardTypes = {
