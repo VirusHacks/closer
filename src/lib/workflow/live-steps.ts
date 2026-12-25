@@ -158,8 +158,9 @@ export async function calendarRead(
     timeMin = b.start
     timeMax = b.end
   } else if (action === 'past_week') {
+    // the last 7 days including all of today (a Friday-evening review counts today's meetings)
     timeMin = new Date(Date.now() - 7 * 24 * 3600 * 1000)
-    timeMax = new Date()
+    timeMax = dayBounds(0).end
   } else if (action === 'upcoming' || action === 'week' || action === 'list') {
     timeMin = new Date()
     timeMax = new Date(Date.now() + 7 * 24 * 3600 * 1000)
