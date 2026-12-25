@@ -95,6 +95,7 @@ export const products = [
 ]
 
 export const menuOptions = [
+  { name: 'Work', Component: Logs, href: '/work' },
   { name: 'Dashboard', Component: Home, href: '/dashboard' },
   { name: 'Workflows', Component: Workflows, href: '/workflows' },
   { name: 'Projects', Component: Projects, href: '/projects' },

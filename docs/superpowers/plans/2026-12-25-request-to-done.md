@@ -221,10 +221,10 @@
 - Consumes: models (Task 1), `catchRequests` (Task 9).
 - Produces server actions: `listWork(filter: 'open' | 'done')`, `getWork(id)` (404-safe: only the session user's), `dismissWork(id)`, `catchNow()`; all use Clerk `auth()` and scope by `userId`.
 
-- [ ] **Step 1: Integration test** — `getWork` for another user's id returns `null`; `listWork('open')` excludes `done`/`dismissed`; `dismissWork` sets `dismissed` and writes a `dismissed` event.
-- [ ] **Step 2: Run** — FAIL. **Step 3: Implement** actions and pages per spec §6 (copy exactly: empty state "Connect Gmail, Slack or Jira and Commando will collect what people ask you for."; section titles "The ask", "Done when", "Decisions so far", "Work on it", "Close the loop"; button "Catch now"). "Done when" rows show the quote in muted text; after a check, ✓ / ✗ / ? with the evidence line. "Work on it" has: **Open in editor** (copies `Get my Commando brief <id> and work on it` to the clipboard; when the user has no token yet, links to `/settings/editor`), **Check my work** (a textarea for a pasted diff, wired in Task 12) and **Suggest tests** (wired in Task 13).
-- [ ] **Step 4: Run** tests — PASS. Start the app; with demo data from Task 18 open `/work` and a brief; screenshot both.
-- [ ] **Step 5: Commit** `work: Work page and brief page`.
+- [x] **Step 1: Integration test** — `getWork` for another user's id returns `null`; `listWork('open')` excludes `done`/`dismissed`; `dismissWork` sets `dismissed` and writes a `dismissed` event.
+- [x] **Step 2: Run** — FAIL. **Step 3: Implement** actions and pages per spec §6 (copy exactly: empty state "Connect Gmail, Slack or Jira and Commando will collect what people ask you for."; section titles "The ask", "Done when", "Decisions so far", "Work on it", "Close the loop"; button "Catch now"). "Done when" rows show the quote in muted text; after a check, ✓ / ✗ / ? with the evidence line. "Work on it" has: **Open in editor** (copies `Get my Commando brief <id> and work on it` to the clipboard; when the user has no token yet, links to `/settings/editor`), **Check my work** (a textarea for a pasted diff, wired in Task 12) and **Suggest tests** (wired in Task 13).
+- [x] **Step 4: Run** tests — PASS. Start the app; with demo data from Task 18 open `/work` and a brief; screenshot both.
+- [x] **Step 5: Commit** `work: Work page and brief page`.
 
 ## Phase C — Editor and Check
 
