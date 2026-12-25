@@ -797,7 +797,7 @@ When creating or updating a page, ensure:
 
 ## 🔗 Related Documentation
 
-- [Copilot Instructions](.github/copilot-instructions.md) - General architecture and coding patterns
+- [AGENTS.md](../AGENTS.md) - General architecture and coding patterns
 - [shadcn/ui Components](https://ui.shadcn.com/) - Component library reference
 - [Tailwind CSS Docs](https://tailwindcss.com/docs) - Utility class reference
 
