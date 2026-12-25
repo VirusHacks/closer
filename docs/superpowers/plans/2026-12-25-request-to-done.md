@@ -310,9 +310,9 @@
   - `transitions(issueKey: string): Promise<{ id: string; name: string; to: string }[]>` — `GET /rest/api/{2|3}/issue/{key}/transitions`.
   - `transitionTo(issueKey: string, targetStatus: string): Promise<boolean>` — picks the transition whose `to` (status name) equals `targetStatus` case-insensitively; `POST …/transitions` with `{ transition: { id } }`; returns `false` when none matches.
   - `addComment(issueKey: string, text: string): Promise<void>` — server: `{ body: text }`; cloud: ADF `{ body: { type: 'doc', version: 1, content: [{ type: 'paragraph', content: [{ type: 'text', text }] }] } }`.
-- [ ] **Step 1: Tests** with the existing fetch-mock style in `jira.test.ts`: `transitionTo('NW-42', 'In Review')` posts the matching id; returns `false` with no match; `addComment` sends ADF for cloud and a string for server.
-- [ ] **Step 2: Run** — FAIL. **Step 3: Implement.** **Step 4: Run** — PASS.
-- [ ] **Step 5: Commit** `work: Jira transition and comment`.
+- [x] **Step 1: Tests** with the existing fetch-mock style in `jira.test.ts`: `transitionTo('NW-42', 'In Review')` posts the matching id; returns `false` with no match; `addComment` sends ADF for cloud and a string for server.
+- [x] **Step 2: Run** — FAIL. **Step 3: Implement.** **Step 4: Run** — PASS.
+- [x] **Step 5: Commit** `work: Jira transition and comment`.
 
 ### Task 16: Senders — GitHub PR, Gmail thread reply, Slack thread reply
 

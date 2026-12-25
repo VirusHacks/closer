@@ -352,6 +352,52 @@ export class JiraClient {
     await this.request('PUT', `${this.api}/issue/${encodeURIComponent(issueKey)}`, { update: { fixVersions: ops } })
   }
 
+  /** Lists available workflow transitions for an issue. */
+  async transitions(issueKey: string): Promise<{ id: string; name: string; to: string }[]> {
+    await this.detectDeployment()
+    const res = await this.request<{
+      transitions?: Array<{ id: string; name: string; to?: { name?: string } }>
+    }>('GET', `${this.api}/issue/${encodeURIComponent(issueKey)}/transitions`)
+    return (res.transitions ?? []).map((t) => ({
+      id: t.id,
+      name: t.name,
+      to: t.to?.name ?? '',
+    }))
+  }
+
+  /** Transitions an issue to the first available transition matching `targetStatus` (case-insensitive). */
+  async transitionTo(issueKey: string, targetStatus: string): Promise<boolean> {
+    const list = await this.transitions(issueKey)
+    const wanted = targetStatus.trim().toLowerCase()
+    const match = list.find((t) => t.to.trim().toLowerCase() === wanted)
+    if (!match) return false
+    await this.request('POST', `${this.api}/issue/${encodeURIComponent(issueKey)}/transitions`, {
+      transition: { id: match.id },
+    })
+    return true
+  }
+
+  /** Posts a comment on an issue (ADF for Jira Cloud v3, plain string for Jira Server v2). */
+  async addComment(issueKey: string, text: string): Promise<void> {
+    const deployment = await this.detectDeployment()
+    const payload =
+      deployment === 'cloud'
+        ? {
+            body: {
+              type: 'doc',
+              version: 1,
+              content: [
+                {
+                  type: 'paragraph',
+                  content: [{ type: 'text', text }],
+                },
+              ],
+            },
+          }
+        : { body: text }
+    await this.request('POST', `${this.api}/issue/${encodeURIComponent(issueKey)}/comment`, payload)
+  }
+
   browseUrl(issueKey: string): string {
     return `${this.baseUrl}/browse/${issueKey}`
   }

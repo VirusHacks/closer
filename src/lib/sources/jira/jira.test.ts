@@ -188,6 +188,78 @@ describe('Jira client', () => {
     expect(fetchImpl.mock.calls[0][1]?.method).toBe('PUT')
     expect(bodies[0]).toEqual({ update: { fixVersions: [{ remove: { name: '2.4' } }, { add: { name: 'Next release' } }] } })
   })
+
+  it('transitions an issue by target status name and returns false when no transition matches', async () => {
+    const calls: Array<{ url: string; method: string; body?: unknown }> = []
+    const fetchImpl = vi.fn(async (url: string | URL | Request, init?: Parameters<typeof fetch>[1]) => {
+      const method = init?.method ?? 'GET'
+      const body = init?.body ? JSON.parse(String(init.body)) : undefined
+      calls.push({ url: String(url), method, body })
+      if (method === 'GET') {
+        return jsonResponse({
+          transitions: [
+            { id: '21', name: 'Start Review', to: { name: 'In Review' } },
+            { id: '31', name: 'Close', to: { name: 'Done' } },
+          ],
+        })
+      }
+      return new Response(null, { status: 204 })
+    })
+
+    const client = new JiraClient({
+      baseUrl: 'https://northwind.atlassian.net',
+      deployment: 'cloud',
+      fetchImpl: fetchImpl as unknown as typeof fetch,
+    })
+
+    const moved = await client.transitionTo('NW-42', 'in review')
+    expect(moved).toBe(true)
+    expect(calls[1]).toEqual({
+      url: 'https://northwind.atlassian.net/rest/api/3/issue/NW-42/transitions',
+      method: 'POST',
+      body: { transition: { id: '21' } },
+    })
+
+    const missing = await client.transitionTo('NW-42', 'Archived')
+    expect(missing).toBe(false)
+  })
+
+  it('addComment sends ADF for cloud and plain string body for server', async () => {
+    const bodies: unknown[] = []
+    const fetchImpl = vi.fn(async (_url: string | URL | Request, init?: Parameters<typeof fetch>[1]) => {
+      bodies.push(JSON.parse(String(init?.body)))
+      return jsonResponse({ id: '10001' }, 201)
+    })
+
+    const cloud = new JiraClient({
+      baseUrl: 'https://northwind.atlassian.net',
+      deployment: 'cloud',
+      fetchImpl: fetchImpl as unknown as typeof fetch,
+    })
+    await cloud.addComment('NW-42', 'PR ready: https://github.com/acme/web/pull/7')
+    expect(bodies[0]).toEqual({
+      body: {
+        type: 'doc',
+        version: 1,
+        content: [
+          {
+            type: 'paragraph',
+            content: [{ type: 'text', text: 'PR ready: https://github.com/acme/web/pull/7' }],
+          },
+        ],
+      },
+    })
+
+    const server = new JiraClient({
+      baseUrl: 'https://jira.example.com',
+      deployment: 'server',
+      fetchImpl: fetchImpl as unknown as typeof fetch,
+    })
+    await server.addComment('NW-42', 'PR ready: https://github.com/acme/web/pull/7')
+    expect(bodies[1]).toEqual({
+      body: 'PR ready: https://github.com/acme/web/pull/7',
+    })
+  })
 })
 
 describe('Jira sync planning', () => {
