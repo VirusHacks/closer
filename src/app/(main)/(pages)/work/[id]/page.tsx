@@ -1,6 +1,6 @@
 import React from 'react'
 import { notFound } from 'next/navigation'
-import { getWork, hasActiveEditorToken } from '../_actions'
+import { checkWorkAction, getWork, hasActiveEditorToken } from '../_actions'
 import BriefView from '../_components/brief-view'
 
 export const dynamic = 'force-dynamic'
@@ -19,9 +19,18 @@ export default async function WorkBriefPage({
     notFound()
   }
 
+  async function onCheckWork(id: string, diff: string, testOutput: string) {
+    'use server'
+    return checkWorkAction(id, { diff, testOutput: testOutput || undefined })
+  }
+
   return (
     <div className="p-6">
-      <BriefView brief={brief} hasEditorToken={hasToken} />
+      <BriefView
+        brief={brief}
+        hasEditorToken={hasToken}
+        onCheckWork={onCheckWork}
+      />
     </div>
   )
 }

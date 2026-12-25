@@ -4,7 +4,8 @@ import { auth } from '@clerk/nextjs/server'
 import { revalidatePath } from 'next/cache'
 import { db } from '@/lib/db'
 import { catchRequests, type CatchCounts } from '@/lib/work/catch'
-import type { Criterion, Decision } from '@/lib/work/types'
+import { runAndPersistCheck } from '@/lib/work/check'
+import type { CheckEvidence, CheckResult, Criterion, Decision } from '@/lib/work/types'
 
 export interface WorkListItem {
   id: string
@@ -204,4 +205,19 @@ export async function hasActiveEditorToken(): Promise<boolean> {
     where: { userId, revokedAt: null },
   })
   return count > 0
+}
+
+export async function checkWorkAction(
+  id: string,
+  evidence: CheckEvidence,
+): Promise<CheckResult> {
+  const { userId } = await auth()
+  if (!userId) throw new Error('Unauthorized')
+
+  const result = await runAndPersistCheck(userId, id, evidence)
+  if (!result) throw new Error('Work item not found')
+
+  revalidatePath('/work')
+  revalidatePath(`/work/${id}`)
+  return result
 }

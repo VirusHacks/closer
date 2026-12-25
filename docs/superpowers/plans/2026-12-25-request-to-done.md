@@ -261,10 +261,10 @@
   - `checkWork(criteria: Criterion[], evidence: CheckEvidence, deps?: { generate?: typeof generateObjectSafe }): Promise<CheckResult>` — prompt gives the criteria (id, text, quote) and the prepared evidence; asks per criterion for `met | unmet | unclear`, an `evidence` snippet copied from the diff/test output, and one plain sentence; then `enforceEvidence`; `summary` like "2 of 3 done. Still missing: the banner still says Jan 2."
   - `POST /api/v1/work/:id/check` body `CheckEvidence` → saves statuses/evidence into `criteria`, `lastCheckedAt`, status `checking` (or `in_progress` again if any unmet), event `checked` with the summary; returns `CheckResult`.
 
-- [ ] **Step 1: Unit tests** — a 300,000-char diff with two files → `truncated: true` and both `diff --git` headers present; a binary hunk is removed; `enforceEvidence` downgrades a `met` whose evidence string is absent and keeps a `met` whose evidence appears with different whitespace; `checkWork` with a fake generator returns the guarded result and a summary naming the count.
-- [ ] **Step 2: Integration** — POST check updates the stored criteria; user B gets 404.
-- [ ] **Step 3: Run** — FAIL. **Step 4: Implement.** **Step 5: Run** — PASS.
-- [ ] **Step 6: Commit** `work: check work against the brief, ticks need evidence`.
+- [x] **Step 1: Unit tests** — a 300,000-char diff with two files → `truncated: true` and both `diff --git` headers present; a binary hunk is removed; `enforceEvidence` downgrades a `met` whose evidence string is absent and keeps a `met` whose evidence appears with different whitespace; `checkWork` with a fake generator returns the guarded result and a summary naming the count.
+- [x] **Step 2: Integration** — POST check updates the stored criteria; user B gets 404.
+- [x] **Step 3: Run** — FAIL. **Step 4: Implement.** **Step 5: Run** — PASS.
+- [x] **Step 6: Commit** `work: check work against the brief, ticks need evidence`.
 
 ### Task 13: Suggested tests
 

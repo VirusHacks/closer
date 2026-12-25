@@ -12,6 +12,7 @@ suite('/api/v1 Editor API (PGlite integration)', () => {
   let listRoute: typeof import('./work/route')
   let detailRoute: typeof import('./work/[id]/route')
   let startRoute: typeof import('./work/[id]/start/route')
+  let checkRoute: typeof import('./work/[id]/check/route')
 
   let tokenA = ''
   let revokedTokenA = ''
@@ -25,6 +26,7 @@ suite('/api/v1 Editor API (PGlite integration)', () => {
     listRoute = await import('./work/route')
     detailRoute = await import('./work/[id]/route')
     startRoute = await import('./work/[id]/start/route')
+    checkRoute = await import('./work/[id]/check/route')
 
     await db.user.upsert({
       where: { clerkId: 'v1-user-a' },
@@ -171,5 +173,72 @@ suite('/api/v1 Editor API (PGlite integration)', () => {
     expect(started.status).toBe('in_progress')
     expect(started.branch).toBe('feat/nw-42-launch-date')
     expect(started.repoFullName).toBe('acme/northwind')
+  })
+
+  it('POST /api/v1/work/:id/check persists checked criteria and blocks user B with 404', async () => {
+    const checkB = await checkRoute.POST(
+      new Request(`https://localhost:3000/api/v1/work/${itemAId}/check`, {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${tokenB}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ diff: '+anything' }),
+      }),
+      { params: { id: itemAId } },
+    )
+    expect(checkB.status).toBe(404)
+
+    const fakeGenerate = (async () => ({
+      object: {
+        criteria: [
+          {
+            id: 'c1',
+            status: 'met',
+            evidence: 'LAUNCH_DATE = "2027-01-09"',
+            explanation: 'Launch date changed to Jan 9.',
+          },
+          {
+            id: 'c2',
+            status: 'unmet',
+            evidence: '',
+            explanation: 'Banner still says Jan 2.',
+          },
+        ],
+        summary: '1 of 2 done. Still missing: Banner still says Jan 2.',
+      },
+      provider: 'groq',
+      modelId: 'fake',
+      latencyMs: 1,
+      mode: 'structured',
+    })) as any
+
+    const checkA = await checkRoute.handleCheck(
+      new Request(`https://localhost:3000/api/v1/work/${itemAId}/check`, {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${tokenA}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          diff: 'diff --git a/src/config.ts b/src/config.ts\n+export const LAUNCH_DATE = "2027-01-09"',
+        }),
+      }),
+      { params: { id: itemAId } },
+      { generate: fakeGenerate },
+    )
+    expect(checkA.status).toBe(200)
+    const result = await checkA.json()
+    expect(result.criteria[0].status).toBe('met')
+    expect(result.criteria[1].status).toBe('unmet')
+
+    const updated = await db.workItem.findUnique({
+      where: { id: itemAId },
+      include: { events: true },
+    })
+    expect(updated.lastCheckedAt).not.toBeNull()
+    expect(updated.status).toBe('in_progress')
+    expect(updated.criteria[0].status).toBe('met')
+    expect(updated.events.some((e: any) => e.type === 'checked')).toBe(true)
   })
 })
