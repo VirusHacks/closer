@@ -13,6 +13,7 @@ suite('/api/v1 Editor API (PGlite integration)', () => {
   let detailRoute: typeof import('./work/[id]/route')
   let startRoute: typeof import('./work/[id]/start/route')
   let checkRoute: typeof import('./work/[id]/check/route')
+  let checkHandler: typeof import('@/lib/work/check-handler')
 
   let tokenA = ''
   let revokedTokenA = ''
@@ -27,6 +28,7 @@ suite('/api/v1 Editor API (PGlite integration)', () => {
     detailRoute = await import('./work/[id]/route')
     startRoute = await import('./work/[id]/start/route')
     checkRoute = await import('./work/[id]/check/route')
+    checkHandler = await import('@/lib/work/check-handler')
 
     await db.user.upsert({
       where: { clerkId: 'v1-user-a' },
@@ -213,7 +215,7 @@ suite('/api/v1 Editor API (PGlite integration)', () => {
       mode: 'structured',
     })) as any
 
-    const checkA = await checkRoute.handleCheck(
+    const checkA = await checkHandler.handleCheck(
       new Request(`https://localhost:3000/api/v1/work/${itemAId}/check`, {
         method: 'POST',
         headers: {

@@ -236,4 +236,25 @@ suite('close-the-loop (PGlite integration)', () => {
     const doneItem = await db.workItem.findUnique({ where: { id: itemId } })
     expect(doneItem.status).toBe('done')
   })
+
+  it('a confirmed send without overrides uses the reply text from the last draft shown', async () => {
+    const fakeGenerateText = (async () => ({
+      text: 'Hi Priya, the banner now says Jan 9. Review here: {PR_LINK}',
+      provider: 'groq',
+      modelId: 'fake',
+      latencyMs: 1,
+    })) as any
+    await closeMod.draftClose('close-user', itemId, { generateText: fakeGenerateText })
+
+    let sent = ''
+    const okSlack = vi.fn(async (_uid: string, p: { text: string }) => {
+      sent = p.text
+      return { ts: '1735130000.000100' }
+    })
+    await closeMod.sendClose('close-user', itemId, { confirm: true, pr: false, jira: false, reply: true }, { replyInSlackThread: okSlack })
+
+    expect(sent).toContain('the banner now says Jan 9')
+    expect(sent).toContain('https://github.com/acme/northwind/pull/7')
+    expect(sent).not.toContain('{PR_LINK}')
+  })
 })

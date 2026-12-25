@@ -249,6 +249,19 @@ export async function draftClose(
     }
   }
 
+  // Remember exactly what was shown, so a later confirm sends these words and not a fresh draft
+  await db.workItemEvent.create({
+    data: {
+      workItemId: item.id,
+      type: 'drafted',
+      detail: {
+        prTitle: pr.ready ? pr.draft.title : null,
+        prBody: pr.ready ? pr.draft.body : null,
+        replyBody: reply.ready ? reply.draft.body : null,
+      },
+    },
+  })
+
   return { pr, jira, reply }
 }
 
@@ -272,6 +285,12 @@ export async function sendClose(
   const brief = serializeBrief(item)
   const result: CloseResult = {}
   let prUrl: string | null = item.prUrl
+  // Texts from the last draft the person saw; used when the confirm call carries no edits
+  const lastDraft = await db.workItemEvent.findFirst({
+    where: { workItemId: item.id, type: 'drafted' },
+    orderBy: { createdAt: 'desc' },
+  })
+  const shown = (lastDraft?.detail ?? {}) as { prTitle?: string | null; prBody?: string | null; replyBody?: string | null }
 
   // Step 1: GitHub PR
   if (choices.pr) {
@@ -285,8 +304,9 @@ export async function sendClose(
         head: item.branch,
         title:
           choices.prTitle?.trim() ||
+          shown.prTitle?.trim() ||
           (item.jiraKey ? `${item.jiraKey}: ${item.title}` : item.title),
-        body: choices.prBody?.trim() || prBody(brief),
+        body: choices.prBody?.trim() || shown.prBody?.trim() || prBody(brief),
       })
       prUrl = opened.url
       await db.workItem.update({
@@ -368,6 +388,7 @@ export async function sendClose(
       }
       const rawBody =
         choices.replyBody?.trim() ||
+        shown.replyBody?.trim() ||
         `Hi ${item.requesterName}, this is done and ready for review.${prUrl ? ' {PR_LINK}' : ''}`
       const finalBody = cleanPlain(substitutePrLink(rawBody, prUrl))
 
