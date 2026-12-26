@@ -192,3 +192,56 @@ html:has(.cl), html:has(.cl) body { background: #f3f4f0; scroll-behavior: smooth
 .cl-footer a:hover { color: #fff; }
 .cl-footer p { margin: 0; }
 .cl-footer p a { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
+
+/* ---------- Team product: promise check ---------- */
+.cl { --risk: #c2410c; --risk-soft: #ffedd5; }
+.cl-check { margin-top: clamp(3rem, 6vw, 4.5rem); display: grid; gap: 1.25rem; align-items: start; }
+@media (min-width: 1040px) { .cl-check { grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); } }
+.cl-check > * { min-width: 0; }
+.cl-check__forecast, .cl-check__agents { background: var(--card); border: 1px solid var(--rule); border-radius: 18px; padding: clamp(1.1rem, 2.5vw, 1.6rem); box-shadow: 0 28px 70px -40px rgba(15, 20, 17, 0.5); }
+.cl-check__label { margin: 0 0 0.6rem; font-size: 0.85rem; font-weight: 700; color: var(--ink-3); }
+.cl-check__headline { margin: 0; font-weight: 800; font-size: clamp(1.7rem, 3.4vw, 2.6rem); letter-spacing: -0.035em; line-height: 1.1; }
+.cl-check__sub { margin: 0.5rem 0 0; color: var(--ink-2); font-size: 0.95rem; min-height: 2.9em; }
+.cl-odds { font-variant-numeric: tabular-nums; padding: 0 0.1em; border-radius: 6px; transition: color 0.4s var(--ease), background 0.4s var(--ease); }
+.cl-odds.is-risk { color: var(--risk); background: var(--risk-soft); }
+.cl-odds.is-safe { color: var(--tick); background: var(--tick-soft); }
+.cl-curve { width: 100%; height: auto; margin-top: 0.8rem; overflow: visible; }
+.cl-curve__axis { stroke: var(--rule); stroke-width: 1.5; }
+.cl-curve__line { fill: none; stroke: var(--ink); stroke-width: 2.5; }
+.cl-curve__mark { stroke-width: 2; stroke-dasharray: 4 4; }
+.cl-curve__mark.is-risk { stroke: var(--risk); }
+.cl-curve__mark.is-safe { stroke: var(--tick); }
+.cl-curve__label { font-size: 12px; fill: var(--ink-3); font-family: var(--font-sans), sans-serif; font-weight: 600; }
+.cl-agents { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.55rem; }
+.cl-agent { padding: 0.65rem 0.8rem; border-radius: 12px; background: var(--paper); border-left: 3px solid var(--rule); }
+.cl-agent--backs { border-left-color: var(--tick); }
+.cl-agent--neutral { border-left-color: var(--ink-3); }
+.cl-agent--objects { border-left-color: var(--risk); }
+.cl-agent__head { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; }
+.cl-agent__stance { display: inline-flex; align-items: center; gap: 0.25rem; font-size: 0.78rem; font-weight: 700; }
+.cl-agent--backs .cl-agent__stance { color: var(--tick); }
+.cl-agent--neutral .cl-agent__stance { color: var(--ink-3); }
+.cl-agent--objects .cl-agent__stance { color: var(--risk); }
+.cl-agent p { margin: 0.2rem 0 0; font-size: 0.9rem; color: var(--ink-2); line-height: 1.45; }
+.cl-reco { margin-top: 0.9rem; display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 0.9rem 1rem; border-radius: 12px; background: var(--ink); color: #fff; }
+.cl-reco__label { margin: 0; font-size: 0.8rem; font-weight: 700; color: var(--marker); }
+.cl-reco__plan { margin: 0.15rem 0 0; font-weight: 800; font-size: 1.05rem; }
+.cl-reco__nums { margin: 0.1rem 0 0; font-size: 0.88rem; color: #cfd8d2; }
+.cl-reco__btn { flex: none; display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.5rem 0.9rem; border-radius: 8px; background: #fff; color: var(--ink); font-weight: 800; font-size: 0.9rem; }
+.cl-reco.is-approved .cl-reco__btn { background: var(--tick); color: #fff; }
+.cl-reco.is-approved .cl-reco__label { color: #86efac; }
+
+/* Roles */
+.cl-roles { list-style: none; margin: clamp(2rem, 4vw, 3rem) 0 0; padding: 0; display: grid; gap: 0.75rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); }
+.cl-roles li { background: var(--card); border: 1px solid var(--rule); border-radius: 16px; padding: 1.1rem 1.2rem; display: grid; gap: 0.4rem; }
+.cl-roles span { font-weight: 800; font-size: 0.85rem; color: var(--ink-3); }
+.cl-roles q { font-family: var(--font-serif), Georgia, serif; font-style: italic; font-size: 1.35rem; line-height: 1.25; color: var(--ink); }
+
+/* Plan bars (dark band) */
+.cl-tools .is-pick dt { color: #86efac; }
+.cl-tools dt { color: #fff; font-weight: 700; }
+.cl-tools dd { display: flex; align-items: center; gap: 0.6rem; }
+.cl-tools dd b { color: #fff; font-variant-numeric: tabular-nums; }
+.cl-bar { flex: 0 0 40%; height: 6px; border-radius: 99px; background: rgba(238, 241, 236, 0.12); overflow: hidden; }
+.cl-bar span { display: block; height: 100%; border-radius: 99px; background: var(--marker); }
+.cl-tools .is-pick .cl-bar span { background: #22c55e; }

@@ -3,8 +3,8 @@
 /* eslint-disable @next/next/no-img-element -- static, pre-sized WebP screenshots */
 import { useEffect, useRef, useState } from 'react'
 import { motion, useInView, useReducedMotion } from 'framer-motion'
-import { ArrowRight, Check, Github, Mail, Play, Hash, Ticket, X } from 'lucide-react'
-import { CRITERIA, LINKS, SOURCES, STEPS, TOOLS, type Part } from './content'
+import { ArrowRight, Check, Github, Minus, Play, X } from 'lucide-react'
+import { AGENTS, LINKS, PLANS, PROMISE, ROLES, STEPS, type Stance } from './content'
 import './landing.css'
 
 const EASE = [0.2, 0.7, 0.2, 1] as const
@@ -28,8 +28,7 @@ function Nav() {
         <a href="#top" aria-label="Closer home"><Wordmark /></a>
         <nav aria-label="Sections" className="cl-nav__links">
           <a href="#how">How it works</a>
-          <a href="#editor">In your editor</a>
-          <a href="#proof">Proof</a>
+          <a href="#roles">For every role</a>
           <a href={LINKS.repo}>GitHub</a>
         </nav>
         <div className="cl-nav__cta">
@@ -41,98 +40,115 @@ function Nav() {
   )
 }
 
-const ICON = { Gmail: Mail, Slack: Hash, Jira: Ticket }
-
-function Message({ parts, lit }: { parts: Part[]; lit: boolean }) {
+/** Cumulative "finished by" curve; x = day index, y = probability. */
+function Curve({ marker }: { marker: number }) {
+  const pts = Array.from({ length: 41 }, (_, i) => {
+    const x = i / 40
+    const y = 1 / (1 + Math.exp(-(x - 0.52) * 11))
+    return [20 + x * 520, 150 - y * 130]
+  })
+  const d = pts.map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(1)},${y.toFixed(1)}`).join(' ')
+  const promisedX = 20 + 0.5 * 520
+  const safeX = 20 + 0.68 * 520
   return (
-    <p className="cl-src__body">
-      {parts.map((p, i) => (typeof p === 'string' ? <span key={i}>{p}</span> : <mark key={i} className={lit ? 'is-lit' : ''}>{p.q}</mark>))}
-    </p>
+    <svg viewBox="0 0 560 175" className="cl-curve" role="img" aria-label={`Chance of finishing by each date: ${PROMISE.date} ${marker}%, ${PROMISE.safe} ${PROMISE.safeOdds}%`}>
+      <line x1="20" y1="150" x2="540" y2="150" className="cl-curve__axis" />
+      <path d={d} className="cl-curve__line" />
+      <line x1={promisedX} y1="20" x2={promisedX} y2="150" className={`cl-curve__mark ${marker >= 80 ? 'is-safe' : 'is-risk'}`} />
+      <text x={promisedX} y="168" textAnchor="middle" className="cl-curve__label">{PROMISE.date} promised</text>
+      <line x1={safeX} y1="20" x2={safeX} y2="150" className="cl-curve__mark is-safe" />
+      <text x={safeX} y="168" textAnchor="middle" className="cl-curve__label">{PROMISE.safe} safe</text>
+    </svg>
   )
 }
 
-/* ---------------- Hero: three messages become one brief ---------------- */
+const STANCE: Record<Stance, { label: string; Icon: typeof Check }> = {
+  backs: { label: 'Backs the pick', Icon: Check },
+  neutral: { label: 'Neutral', Icon: Minus },
+  objects: { label: 'Objects', Icon: X },
+}
 
-function HeroStage() {
+function PromiseCheck() {
   const reduce = useReducedMotion()
   const ref = useRef<HTMLDivElement>(null)
   const inView = useInView(ref, { once: true })
-  // 0 sources · 1 quotes lit · 2 brief · 3..7 ticks · 8 sent
-  const [stage, setStage] = useState(reduce ? 8 : 0)
+  // 0 start · 1 odds shown · 2..5 agents · 6 recommendation · 7 approved
+  const [stage, setStage] = useState(reduce ? 7 : 0)
+  const [odds, setOdds] = useState(reduce ? PROMISE.after : 0)
 
   useEffect(() => {
     if (!inView || reduce) return
-    const times = [500, 1300, 2300, 2800, 3300, 3800, 4300, 5100]
+    const times = [400, 1700, 2200, 2700, 3200, 3900, 5600]
     const ids = times.map((t, i) => setTimeout(() => setStage(i + 1), t))
     return () => ids.forEach(clearTimeout)
   }, [inView, reduce])
 
-  const met = CRITERIA.filter((c, i) => c.met && stage >= 3 + i).length
-  return (
-    <div ref={ref} className="cl-stage">
-      <ol className="cl-srcs" aria-label="Where the request arrived">
-        {SOURCES.map((s, i) => {
-          const Icon = ICON[s.app]
-          return (
-            <motion.li
-              key={s.app}
-              className={`cl-src cl-src--${s.app.toLowerCase()}`}
-              initial={reduce ? false : { opacity: 0, x: -16 }}
-              animate={inView ? { opacity: 1, x: 0 } : undefined}
-              transition={{ duration: 0.5, delay: reduce ? 0 : i * 0.15, ease: EASE }}
-            >
-              <div className="cl-src__head">
-                <Icon size={15} aria-hidden />
-                <span className="cl-src__app">{s.app}</span>
-                <span className="cl-src__from">{s.from}</span>
-              </div>
-              <p className="cl-src__title">{s.title}</p>
-              <Message parts={s.body} lit={stage >= 1} />
-            </motion.li>
-          )
-        })}
-      </ol>
+  useEffect(() => {
+    if (reduce) return
+    const target = stage >= 7 ? PROMISE.after : stage >= 1 ? PROMISE.before : 0
+    let raf = 0
+    const from = odds
+    const t0 = performance.now()
+    const tick = (t: number) => {
+      const p = Math.min(1, (t - t0) / 900)
+      setOdds(Math.round(from + (target - from) * (1 - Math.pow(1 - p, 3))))
+      if (p < 1) raf = requestAnimationFrame(tick)
+    }
+    raf = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(raf)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [stage, reduce])
 
-      <motion.article
-        className="cl-brief"
-        aria-label="The brief Closer writes"
-        initial={reduce ? false : { opacity: 0, y: 18 }}
-        animate={stage >= 2 ? { opacity: 1, y: 0 } : undefined}
-        transition={{ duration: 0.6, ease: EASE }}
-      >
-        <header className="cl-brief__head">
-          <div>
-            <p className="cl-brief__title">Configure launch date to Jan 9</p>
-            <p className="cl-brief__by">Requested by Priya Shah · from Gmail, Slack and Jira</p>
-          </div>
-          <span className="cl-tag">KAN-1</span>
-        </header>
-        <p className="cl-brief__label">
-          Done when <span>{met} of {CRITERIA.length} met</span>
+  const safe = odds >= 80
+  return (
+    <div ref={ref} className="cl-check">
+      <div className="cl-check__forecast">
+        <p className="cl-check__label">Web app launch · {PROMISE.left} tickets left · {PROMISE.pace}</p>
+        <p className="cl-check__headline">
+          {PROMISE.date} has a <span className={safe ? 'cl-odds is-safe' : 'cl-odds is-risk'}>{odds}%</span> chance.
         </p>
-        <ul className="cl-crit">
-          {CRITERIA.map((c, i) => {
-            const shown = stage >= 3 + i
+        <p className="cl-check__sub">
+          {stage >= 7 ? 'Plan approved. The forecast reran on the same 10,000 futures.' : `Safe date: ${PROMISE.safe} (${PROMISE.safeOdds}%). 10,000 possible futures from this team’s real pace.`}
+        </p>
+        <Curve marker={odds} />
+      </div>
+      <div className="cl-check__agents">
+        <p className="cl-check__label">Agents check every plan</p>
+        <ul className="cl-agents">
+          {AGENTS.map((a, i) => {
+            const S = STANCE[a.stance]
+            const shown = stage >= 2 + i
             return (
-              <li key={c.point} className={shown ? (c.met ? 'is-met' : 'is-open') : ''}>
-                <span className="cl-crit__mark" aria-hidden>{shown ? (c.met ? <Check size={14} strokeWidth={3} /> : <X size={14} strokeWidth={3} />) : null}</span>
-                <span className="cl-crit__point">{c.point}</span>
-                <q className="cl-crit__quote">{c.quote}</q>
-                {shown && <span className="cl-crit__ev">{c.evidence}</span>}
-              </li>
+              <motion.li
+                key={a.name}
+                className={`cl-agent cl-agent--${a.stance}`}
+                initial={reduce ? false : { opacity: 0, x: 12 }}
+                animate={shown ? { opacity: 1, x: 0 } : undefined}
+                transition={{ duration: 0.4, ease: EASE }}
+              >
+                <div className="cl-agent__head">
+                  <strong>{a.name}</strong>
+                  <span className="cl-agent__stance"><S.Icon size={13} strokeWidth={3} aria-hidden /> {S.label}</span>
+                </div>
+                <p>{a.says}</p>
+              </motion.li>
             )
           })}
         </ul>
-        <motion.footer
-          className="cl-brief__sent"
-          initial={reduce ? false : { opacity: 0, y: 8 }}
-          animate={stage >= 8 ? { opacity: 1, y: 0 } : undefined}
-          transition={{ duration: 0.5, ease: EASE }}
+        <motion.div
+          className={`cl-reco ${stage >= 7 ? 'is-approved' : ''}`}
+          initial={reduce ? false : { opacity: 0, y: 10 }}
+          animate={stage >= 6 ? { opacity: 1, y: 0 } : undefined}
+          transition={{ duration: 0.45, ease: EASE }}
         >
-          <span>Sent after you confirmed</span>
-          <strong>PR #2 opened · KAN-1 → In Review · Reply in Priya&apos;s thread</strong>
-        </motion.footer>
-      </motion.article>
+          <div>
+            <p className="cl-reco__label">{stage >= 7 ? 'Approved' : 'Arbiter recommends · 3 agree, 1 objects'}</p>
+            <p className="cl-reco__plan">Move 18 low-priority tickets</p>
+            <p className="cl-reco__nums">89% for {PROMISE.date} · saves $22.2k</p>
+          </div>
+          <span className="cl-reco__btn">{stage >= 7 ? <><Check size={15} strokeWidth={3} aria-hidden /> Approved</> : 'Approve'}</span>
+        </motion.div>
+      </div>
     </div>
   )
 }
@@ -142,74 +158,64 @@ function Hero() {
   return (
     <section id="top" className="cl-hero" aria-labelledby="hero-title">
       <div className="cl-wrap">
-        <p className="cl-kicker">For whoever people ask</p>
+        <p className="cl-kicker">For teams that promised a date</p>
         <h1 id="hero-title" className="cl-display cl-hero__title">
-          <motion.span
-            className="cl-hero__line"
-            initial={reduce ? false : { opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, ease: EASE }}
-          >
-            From <span className="cl-quote">&ldquo;can you&hellip;?&rdquo;</span>
+          <motion.span className="cl-hero__line" initial={reduce ? false : { opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, ease: EASE }}>
+            One honest answer to
           </motion.span>
-          <motion.span
-            className="cl-hero__line"
-            initial={reduce ? false : { opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, delay: 0.1, ease: EASE }}
-          >
-            to done.
+          <motion.span className="cl-hero__line" initial={reduce ? false : { opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: 0.1, ease: EASE }}>
+            <span className="cl-quote">&ldquo;are we on track?&rdquo;</span>
           </motion.span>
         </h1>
         <div className="cl-hero__foot">
           <p className="cl-lede">
-            Closer catches what people ask you for in Gmail, Slack and Jira, turns it into one brief that quotes them,
-            checks your work against it, and tells them when it&apos;s done.
+            Closer reads your team&apos;s Jira, works out the real odds of the date you promised, and lets AI agents for
+            quality, capacity, cost and commitment agree on a plan that managers, developers, finance and sales all see.
           </p>
           <div className="cl-ctas">
-            <a href="/sign-up" className="cl-btn">Catch your requests <ArrowRight size={18} aria-hidden /></a>
-            <a href={LINKS.film} className="cl-btn cl-btn--ghost"><Play size={16} aria-hidden /> Watch the 90-second film</a>
+            <a href="/sign-up" className="cl-btn">Check your project <ArrowRight size={18} aria-hidden /></a>
+            <a href={LINKS.film} className="cl-btn cl-btn--ghost"><Play size={16} aria-hidden /> Watch the film</a>
           </div>
         </div>
       </div>
       <div className="cl-wrap">
-        <HeroStage />
+        <PromiseCheck />
       </div>
     </section>
   )
 }
-
-/* ---------------- Problem ---------------- */
 
 function Problem() {
   return (
     <section className="cl-section" aria-labelledby="problem-title">
       <div className="cl-wrap">
         <div className="cl-head">
-          <h2 id="problem-title" className="cl-display cl-h2">One request. Four apps. Nobody has the whole picture.</h2>
+          <h2 id="problem-title" className="cl-display cl-h2">Everyone has a different answer.</h2>
           <p className="cl-body">
-            The email has the date. The Slack follow-up has the banner. The ticket has half of it, and the calendar is
-            full of meetings about it. You build from the ticket, miss the detail in Slack, and three days later
-            someone asks whether it&apos;s done.
+            &ldquo;It&apos;ll be ready by Friday.&rdquo; Then Friday comes. At work it&apos;s the same story, just bigger: a
+            launch date promised to customers, a company planning around it, and every week someone asks whether
+            you&apos;re on track. The facts are already sitting in Jira. Nobody has put them together.
           </p>
         </div>
-        <figure className="cl-figure">
-          <img src="/landing/closer-the-problem.webp" alt="The same request in Gmail, Slack, Jira still in To Do, and the calendar" width={1400} height={842} loading="lazy" />
-          <figcaption>The real request from the demo: Gmail, Slack, Jira and Calendar.</figcaption>
-        </figure>
+        <ul className="cl-roles">
+          {ROLES.map((r) => (
+            <li key={r.who}>
+              <span>{r.who}</span>
+              <q>{r.says.replace(/[“”]/g, '')}</q>
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   )
 }
-
-/* ---------------- Five steps ---------------- */
 
 function Steps() {
   return (
     <section id="how" className="cl-section" aria-labelledby="steps-title">
       <div className="cl-wrap">
         <div className="cl-head">
-          <h2 id="steps-title" className="cl-display cl-h2">Five steps, one brief the whole way.</h2>
+          <h2 id="steps-title" className="cl-display cl-h2">From Jira to one plan, in five steps.</h2>
         </div>
         <ol className="cl-steps">
           {STEPS.map((s) => (
@@ -220,7 +226,7 @@ function Steps() {
                 <p>{s.text}</p>
               </div>
               <div className="cl-step__shot">
-                <img src={s.img} alt={s.alt} width={s.w} height={s.h} loading="lazy" />
+                <img src={s.img} alt={s.alt} width={1400} height={760} loading="lazy" />
               </div>
             </li>
           ))}
@@ -230,58 +236,26 @@ function Steps() {
   )
 }
 
-/* ---------------- Rules ---------------- */
-
-function Rules() {
+function Plans() {
   return (
-    <section className="cl-section cl-rules" aria-labelledby="rules-title">
-      <div className="cl-wrap">
-        <h2 id="rules-title" className="cl-sr">What Closer will not do</h2>
-        <div className="cl-rule">
-          <p className="cl-rule__big"><mark className="is-lit">Quotes,</mark> not guesses.</p>
-          <p className="cl-rule__text">Every Done-when point carries the requester&apos;s own words, checked against the message they came from.</p>
-        </div>
-        <div className="cl-rule">
-          <p className="cl-rule__big">Ticks need <span className="cl-ev">evidence.</span></p>
-          <p className="cl-rule__text">A point is met only when the diff or the test output shows it. &ldquo;4 of 5&rdquo; means four points had proof.</p>
-        </div>
-        <div className="cl-rule">
-          <p className="cl-rule__big">Nothing is sent without you.</p>
-          <p className="cl-rule__text">Pull requests, ticket moves and replies are drafts until you confirm, in the app or with <code>confirm: true</code>.</p>
-        </div>
-      </div>
-    </section>
-  )
-}
-
-/* ---------------- Editor ---------------- */
-
-function Editor() {
-  return (
-    <section id="editor" className="cl-section cl-pitch" aria-labelledby="editor-title">
+    <section className="cl-section cl-pitch" aria-labelledby="plans-title">
       <div className="cl-wrap cl-editor">
         <div>
-          <p className="cl-kicker cl-kicker--pitch">In your editor</p>
-          <h2 id="editor-title" className="cl-display cl-h2">Your AI, on the same page.</h2>
+          <p className="cl-kicker cl-kicker--pitch">Odds, not opinions</p>
+          <h2 id="plans-title" className="cl-display cl-h2">Every plan, tested on the same 10,000 futures.</h2>
           <p className="cl-body cl-body--pitch">
-            Closer&apos;s MCP server gives Claude Code, VS Code or Cursor the brief you see in Closer. One token, six tools,
-            and the diff never leaves your machine until you ask Closer to check it.
+            Each option is simulated against the same futures, so you compare like with like. The agents only judge
+            the numbers; nothing changes in Jira until you approve.
           </p>
-          <pre className="cl-code" aria-label="Add Closer to Claude Code">
-            <code>
-              <span className="cl-code__dim">$</span> claude mcp add commando \{'\n'}
-              {'    '}--env COMMANDO_URL=https://your-closer \{'\n'}
-              {'    '}--env COMMANDO_TOKEN=cmd_••••{'\n'}
-              {'    '}-- node closer/mcp-server/dist/index.js
-            </code>
-          </pre>
-          <a href={LINKS.editor} className="cl-link cl-link--pitch">Editor setup guide <ArrowRight size={16} aria-hidden /></a>
         </div>
         <dl className="cl-tools">
-          {TOOLS.map(([t, d]) => (
-            <div key={t}>
-              <dt><code>{t}</code></dt>
-              <dd>{d}</dd>
+          {PLANS.map(([plan, pct]) => (
+            <div key={plan} className={pct >= 89 ? 'is-pick' : ''}>
+              <dt>{plan}</dt>
+              <dd>
+                <span className="cl-bar"><span style={{ width: `${pct}%` }} /></span>
+                <b>{pct}%</b> for {PROMISE.date}
+              </dd>
             </div>
           ))}
         </dl>
@@ -290,26 +264,24 @@ function Editor() {
   )
 }
 
-/* ---------------- Proof ---------------- */
-
-function Proof() {
-  const items = [
-    ['/landing/proof-github-pr.webp', 'GitHub', 'The pull request carries Priya’s checklist.', 'GitHub pull request #2 with the Done-when checklist', 960, 900, 'top left'],
-    ['/landing/proof-jira-in-review.webp', 'Jira', 'KAN-1 moved to In Review, with the PR link.', 'Jira ticket KAN-1 in In Review with a comment linking the pull request', 1280, 702, 'top right'],
-    ['/landing/proof-slack-thread.webp', 'Slack', 'Priya hears back in her own thread.', 'Slack thread with the reply to Priya and the pull request link', 1400, 750, 'top right'],
+function Roles() {
+  const views = [
+    ['/landing/developer-view.webp', 'Developers', 'The tickets that moved, and why, without another status meeting.', 'Developer view with changes to your work and the team breakdown'],
+    ['/landing/finance-view.webp', 'Finance', 'Cost of open decisions, budget, and the weekly cost of slipping.', 'Finance dashboard with cost of open decisions and budget overview'],
+    ['/landing/executive-view.webp', 'Executives', 'One line: on track or not, by when, and what was decided.', 'Executive dashboard with one-line status'],
   ] as const
   return (
-    <section id="proof" className="cl-section" aria-labelledby="proof-title">
+    <section id="roles" className="cl-section" aria-labelledby="roles-title">
       <div className="cl-wrap">
         <div className="cl-head">
-          <h2 id="proof-title" className="cl-display cl-h2">It happened, in real accounts.</h2>
-          <p className="cl-body">The demo ran on real GitHub, Jira and Slack test accounts. This is what landed after one confirm.</p>
+          <h2 id="roles-title" className="cl-display cl-h2">Same facts, for every role.</h2>
+          <p className="cl-body">When the plan changes, every view changes with it. Nobody reconciles spreadsheets.</p>
         </div>
         <ul className="cl-proof">
-          {items.map(([src, app, text, alt, w, h, pos]) => (
-            <li key={app}>
-              <img src={src} alt={alt} width={w} height={h} loading="lazy" style={{ objectPosition: pos }} />
-              <p><strong>{app}</strong> {text}</p>
+          {views.map(([src, who, text, alt]) => (
+            <li key={who}>
+              <img src={src} alt={alt} width={1400} height={760} loading="lazy" />
+              <p><strong>{who}</strong> {text}</p>
             </li>
           ))}
         </ul>
@@ -318,22 +290,42 @@ function Proof() {
   )
 }
 
-/* ---------------- Closing ---------------- */
+function Rules() {
+  return (
+    <section className="cl-section cl-rules" aria-labelledby="rules-title">
+      <div className="cl-wrap">
+        <h2 id="rules-title" className="cl-sr">How Closer decides</h2>
+        <div className="cl-rule">
+          <p className="cl-rule__big">Odds, <mark className="is-lit">not promises.</mark></p>
+          <p className="cl-rule__text">Forecasts come from your team&apos;s own completed work, replayed thousands of times, not from a velocity guess.</p>
+        </div>
+        <div className="cl-rule">
+          <p className="cl-rule__big">Agents argue. <span className="cl-ev">You decide.</span></p>
+          <p className="cl-rule__text">Each agent guards one thing. The arbiter explains its pick, and nothing changes until you approve.</p>
+        </div>
+        <div className="cl-rule">
+          <p className="cl-rule__big">Jira stays the source of truth.</p>
+          <p className="cl-rule__text">Closer reads your tickets and their history, and writes back only approved changes, with an undo.</p>
+        </div>
+      </div>
+    </section>
+  )
+}
 
 function Closing() {
   return (
     <section className="cl-closing" aria-labelledby="closing-title">
       <div className="cl-wrap">
         <h2 id="closing-title" className="cl-display cl-closing__title">
-          Close the loop on the next <span className="cl-quote">&ldquo;can you&hellip;?&rdquo;</span>
+          Know before Friday whether it&apos;s <span className="cl-quote">really ready.</span>
         </h2>
         <div className="cl-ctas">
           <a href="/sign-up" className="cl-btn">Start free <ArrowRight size={18} aria-hidden /></a>
           <a href={LINKS.repo} className="cl-btn cl-btn--ghost"><Github size={16} aria-hidden /> Read the code</a>
         </div>
         <ul className="cl-closing__checks">
-          <li><Check size={16} aria-hidden /> Gmail, Slack, Jira, GitHub</li>
-          <li><Check size={16} aria-hidden /> Any MCP editor</li>
+          <li><Check size={16} aria-hidden /> Jira Cloud or Server</li>
+          <li><Check size={16} aria-hidden /> Try it on a public project</li>
           <li><Check size={16} aria-hidden /> Open source</li>
         </ul>
       </div>
@@ -348,12 +340,12 @@ function Footer() {
         <Wordmark />
         <nav aria-label="Footer">
           <a href={LINKS.docs}>Docs</a>
-          <a href={LINKS.film}>Demo film</a>
+          <a href={LINKS.film}>Film</a>
           <a href={LINKS.repo}>GitHub</a>
           <a href="/privacy">Privacy</a>
           <a href="/terms">Terms</a>
         </nav>
-        <p>Sister project: <a href={LINKS.cadence}>Cadence</a>, your day, already read.</p>
+        <p>For your own day: <a href={LINKS.cadence}>Cadence</a>.</p>
       </div>
     </footer>
   )
@@ -368,9 +360,9 @@ export default function Landing({ fontClass }: { fontClass: string }) {
         <Hero />
         <Problem />
         <Steps />
+        <Plans />
+        <Roles />
         <Rules />
-        <Editor />
-        <Proof />
         <Closing />
       </main>
       <Footer />
