@@ -11,8 +11,8 @@ import { BillingProvider } from '@/providers/billing-provider'
 const font = DM_Sans({ subsets: ['latin'] })
 
 export const metadata: Metadata = {
-  title: 'Closer',
-  description: 'Turn requests from Gmail, Slack and Jira into checked, closed-out work.',
+  title: 'Commando AI.',
+  description: 'Automate Your Work With Commando AI.',
 }
 
 

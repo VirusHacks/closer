@@ -1,0 +1,4293 @@
+{
+  "generatedAt": "2026-12-24T05:04:37.629Z",
+  "mode": "milestone",
+  "overall": {
+    "points": 301,
+    "milestones": 133,
+    "coverage": {
+      "p50": 0.26245847176079734,
+      "p85": 0.4485049833887043,
+      "p95": 0.5149501661129569
+    },
+    "medianAbsoluteP50Error": 0.7382334978647433,
+    "pitHistogram": [
+      0.15946843853820597,
+      0.026578073089700997,
+      0.016611295681063124,
+      0.036544850498338874,
+      0.023255813953488372,
+      0.05647840531561462,
+      0.053156146179401995,
+      0.053156146179401995,
+      0.04983388704318937,
+      0.5249169435215947
+    ],
+    "verdict": "OPTIMISTIC"
+  },
+  "withHistory": {
+    "points": 87,
+    "milestones": 54,
+    "coverage": {
+      "p50": 0.27586206896551724,
+      "p85": 0.4367816091954023,
+      "p95": 0.5632183908045977
+    },
+    "medianAbsoluteP50Error": 0.8488995218089245,
+    "pitHistogram": [
+      0.13793103448275862,
+      0.034482758620689655,
+      0.022988505747126436,
+      0.05747126436781609,
+      0.022988505747126436,
+      0.034482758620689655,
+      0.04597701149425287,
+      0.04597701149425287,
+      0.09195402298850575,
+      0.5057471264367817
+    ],
+    "verdict": "OPTIMISTIC"
+  },
+  "steadyOnSameSet": {
+    "points": 131,
+    "milestones": 58,
+    "coverage": {
+      "p50": 0.3282442748091603,
+      "p85": 0.549618320610687,
+      "p95": 0.6030534351145038
+    },
+    "medianAbsoluteP50Error": 0.6643117637889001,
+    "pitHistogram": [
+      0.19083969465648856,
+      0.03816793893129771,
+      0.022900763358778626,
+      0.03816793893129771,
+      0.03816793893129771,
+      0.07633587786259542,
+      0.05343511450381679,
+      0.08396946564885496,
+      0.022900763358778626,
+      0.4351145038167939
+    ],
+    "verdict": "OPTIMISTIC"
+  },
+  "selfCalibrated": {
+    "points": 131,
+    "milestones": 58,
+    "coverage": {
+      "p50": 0.5114503816793893,
+      "p85": 0.8244274809160306,
+      "p95": 0.8778625954198473
+    },
+    "medianAbsoluteP50Error": 0.6963327334459755,
+    "pitHistogram": [
+      0.19083969465648856,
+      0.03816793893129771,
+      0.022900763358778626,
+      0.03816793893129771,
+      0.03816793893129771,
+      0.07633587786259542,
+      0.05343511450381679,
+      0.08396946564885496,
+      0.022900763358778626,
+      0.4351145038167939
+    ],
+    "verdict": "CALIBRATED"
+  },
+  "byRepo": [
+    {
+      "repo": "pandas-dev/pandas",
+      "milestones": 14,
+      "points": 40,
+      "summary": {
+        "points": 40,
+        "milestones": 14,
+        "coverage": {
+          "p50": 0.075,
+          "p85": 0.35,
+          "p95": 0.475
+        },
+        "medianAbsoluteP50Error": 0.6598497512257614,
+        "pitHistogram": [
+          0.075,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0.075,
+          0.15,
+          0.075,
+          0.625
+        ],
+        "verdict": "OPTIMISTIC"
+      }
+    },
+    {
+      "repo": "matplotlib/matplotlib",
+      "milestones": 14,
+      "points": 35,
+      "summary": {
+        "points": 35,
+        "milestones": 14,
+        "coverage": {
+          "p50": 0.11428571428571428,
+          "p85": 0.3142857142857143,
+          "p95": 0.5428571428571428
+        },
+        "medianAbsoluteP50Error": 0.8144977037649789,
+        "pitHistogram": [
+          0.02857142857142857,
+          0.02857142857142857,
+          0.02857142857142857,
+          0,
+          0.02857142857142857,
+          0,
+          0.08571428571428572,
+          0,
+          0.17142857142857143,
+          0.6285714285714286
+        ],
+        "verdict": "OPTIMISTIC"
+      }
+    },
+    {
+      "repo": "scikit-learn/scikit-learn",
+      "milestones": 14,
+      "points": 33,
+      "summary": {
+        "points": 33,
+        "milestones": 14,
+        "coverage": {
+          "p50": 0.5757575757575758,
+          "p85": 0.8181818181818182,
+          "p95": 0.8181818181818182
+        },
+        "medianAbsoluteP50Error": 0.4832708968172704,
+        "pitHistogram": [
+          0.30303030303030304,
+          0.030303030303030304,
+          0.030303030303030304,
+          0.12121212121212122,
+          0.09090909090909091,
+          0.15151515151515152,
+          0.06060606060606061,
+          0.030303030303030304,
+          0,
+          0.18181818181818182
+        ],
+        "verdict": "CALIBRATED"
+      }
+    },
+    {
+      "repo": "napari/napari",
+      "milestones": 12,
+      "points": 24,
+      "summary": {
+        "points": 24,
+        "milestones": 12,
+        "coverage": {
+          "p50": 0.5,
+          "p85": 0.625,
+          "p95": 0.6666666666666666
+        },
+        "medianAbsoluteP50Error": 0.5916392535610029,
+        "pitHistogram": [
+          0.3333333333333333,
+          0.041666666666666664,
+          0,
+          0.08333333333333333,
+          0.041666666666666664,
+          0.041666666666666664,
+          0.041666666666666664,
+          0.041666666666666664,
+          0,
+          0.375
+        ],
+        "verdict": "OPTIMISTIC"
+      }
+    },
+    {
+      "repo": "jupyterlab/jupyterlab",
+      "milestones": 14,
+      "points": 28,
+      "summary": {
+        "points": 28,
+        "milestones": 14,
+        "coverage": {
+          "p50": 0.14285714285714285,
+          "p85": 0.2857142857142857,
+          "p95": 0.35714285714285715
+        },
+        "medianAbsoluteP50Error": 0.7228521369982488,
+        "pitHistogram": [
+          0.03571428571428571,
+          0,
+          0.03571428571428571,
+          0.03571428571428571,
+          0.03571428571428571,
+          0,
+          0.10714285714285714,
+          0.03571428571428571,
+          0.03571428571428571,
+          0.6785714285714286
+        ],
+        "verdict": "OPTIMISTIC"
+      }
+    },
+    {
+      "repo": "grafana/grafana",
+      "milestones": 9,
+      "points": 20,
+      "summary": {
+        "points": 20,
+        "milestones": 9,
+        "coverage": {
+          "p50": 0.55,
+          "p85": 0.55,
+          "p95": 0.55
+        },
+        "medianAbsoluteP50Error": 0.942960806633032,
+        "pitHistogram": [
+          0.4,
+          0.1,
+          0,
+          0.05,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0.45
+        ],
+        "verdict": "OPTIMISTIC"
+      }
+    },
+    {
+      "repo": "home-assistant/frontend",
+      "milestones": 14,
+      "points": 34,
+      "summary": {
+        "points": 34,
+        "milestones": 14,
+        "coverage": {
+          "p50": 0.08823529411764706,
+          "p85": 0.14705882352941177,
+          "p95": 0.20588235294117646
+        },
+        "medianAbsoluteP50Error": 0.9508313669538495,
+        "pitHistogram": [
+          0.058823529411764705,
+          0,
+          0,
+          0.029411764705882353,
+          0,
+          0,
+          0,
+          0.029411764705882353,
+          0.08823529411764706,
+          0.7941176470588235
+        ],
+        "verdict": "OPTIMISTIC"
+      }
+    },
+    {
+      "repo": "astropy/astropy",
+      "milestones": 15,
+      "points": 38,
+      "summary": {
+        "points": 38,
+        "milestones": 15,
+        "coverage": {
+          "p50": 0.05263157894736842,
+          "p85": 0.2894736842105263,
+          "p95": 0.3157894736842105
+        },
+        "medianAbsoluteP50Error": 0.7322175732217574,
+        "pitHistogram": [
+          0.02631578947368421,
+          0,
+          0,
+          0.02631578947368421,
+          0,
+          0.13157894736842105,
+          0.02631578947368421,
+          0.07894736842105263,
+          0.02631578947368421,
+          0.6842105263157895
+        ],
+        "verdict": "OPTIMISTIC"
+      }
+    },
+    {
+      "repo": "nextcloud/server",
+      "milestones": 14,
+      "points": 19,
+      "summary": {
+        "points": 19,
+        "milestones": 14,
+        "coverage": {
+          "p50": 0.15789473684210525,
+          "p85": 0.42105263157894735,
+          "p95": 0.42105263157894735
+        },
+        "medianAbsoluteP50Error": 0.7182079162024348,
+        "pitHistogram": [
+          0.15789473684210525,
+          0,
+          0,
+          0,
+          0,
+          0.15789473684210525,
+          0.05263157894736842,
+          0.05263157894736842,
+          0,
+          0.5789473684210527
+        ],
+        "verdict": "NOT_ENOUGH_DATA"
+      }
+    },
+    {
+      "repo": "mattermost/mattermost-webapp",
+      "milestones": 13,
+      "points": 30,
+      "summary": {
+        "points": 30,
+        "milestones": 13,
+        "coverage": {
+          "p50": 0.6,
+          "p85": 0.8333333333333334,
+          "p95": 0.8666666666666667
+        },
+        "medianAbsoluteP50Error": 0.6194181385988461,
+        "pitHistogram": [
+          0.36666666666666664,
+          0.1,
+          0.06666666666666667,
+          0.03333333333333333,
+          0.03333333333333333,
+          0.1,
+          0.06666666666666667,
+          0.06666666666666667,
+          0.03333333333333333,
+          0.13333333333333333
+        ],
+        "verdict": "CALIBRATED"
+      }
+    }
+  ],
+  "points": [
+    {
+      "label": "pandas-dev/pandas 3.0.6",
+      "checkpoint": "2026-09-30T08:06:50.500Z",
+      "remainingItems": 1,
+      "actualWeeks": 11.772859623015872,
+      "forecastWeeks": {
+        "p50": 0.5,
+        "p85": 1.3333333333333333,
+        "p95": 2
+      },
+      "pit": 1,
+      "historyWeeks": 11
+    },
+    {
+      "label": "pandas-dev/pandas 3.0.6",
+      "checkpoint": "2026-10-27T19:23:39.000Z",
+      "remainingItems": 1,
+      "actualWeeks": 7.848573082010582,
+      "forecastWeeks": {
+        "p50": 0.5,
+        "p85": 1.5,
+        "p95": 3.0555555555555554
+      },
+      "pit": 0.99825,
+      "historyWeeks": 12
+    },
+    {
+      "label": "pandas-dev/pandas 3.0.6",
+      "checkpoint": "2026-11-24T06:40:27.500Z",
+      "remainingItems": 1,
+      "actualWeeks": 3.924286541005291,
+      "forecastWeeks": {
+        "p50": 1.5,
+        "p85": 5.333333333333333,
+        "p95": 10.5
+      },
+      "pit": 0.76275,
+      "historyWeeks": 12
+    },
+    {
+      "label": "pandas-dev/pandas 3.1.1",
+      "checkpoint": "2026-10-29T01:32:37.000Z",
+      "remainingItems": 11,
+      "actualWeeks": 0.9095882936507936,
+      "forecastWeeks": {
+        "p50": 1.5714285714285714,
+        "p85": 1.5714285714285714,
+        "p95": 1.5714285714285714
+      },
+      "pit": 0,
+      "historyWeeks": 1
+    },
+    {
+      "label": "pandas-dev/pandas 3.1.1",
+      "checkpoint": "2026-11-01T07:33:55.500Z",
+      "remainingItems": 12,
+      "actualWeeks": 0.4451727843915344,
+      "forecastWeeks": {
+        "p50": 1.7142857142857144,
+        "p85": 1.7142857142857144,
+        "p95": 1.7142857142857144
+      },
+      "pit": 0,
+      "historyWeeks": 1
+    },
+    {
+      "label": "pandas-dev/pandas 2.3.4",
+      "checkpoint": "2025-12-17T17:23:05.750Z",
+      "remainingItems": 4,
+      "actualWeeks": 33.41216641865079,
+      "forecastWeeks": {
+        "p50": 3,
+        "p85": 6.5,
+        "p95": 9.5
+      },
+      "pit": 0.99975,
+      "historyWeeks": 11
+    },
+    {
+      "label": "pandas-dev/pandas 2.3.4",
+      "checkpoint": "2026-03-05T16:27:58.500Z",
+      "remainingItems": 5,
+      "actualWeeks": 22.274777612433862,
+      "forecastWeeks": {
+        "p50": 8,
+        "p85": 14,
+        "p95": 21
+      },
+      "pit": 0.9595,
+      "historyWeeks": 7
+    },
+    {
+      "label": "pandas-dev/pandas 2.3.4",
+      "checkpoint": "2026-05-22T15:32:51.250Z",
+      "remainingItems": 1,
+      "actualWeeks": 11.137388806216931,
+      "forecastWeeks": {
+        "p50": 3.5,
+        "p85": 15.333333333333334,
+        "p95": 32.333333333333336
+      },
+      "pit": 0.7875,
+      "historyWeeks": 11
+    },
+    {
+      "label": "pandas-dev/pandas 3.0.4",
+      "checkpoint": "2026-06-02T13:17:51.500Z",
+      "remainingItems": 12,
+      "actualWeeks": 9.304957837301588,
+      "forecastWeeks": {
+        "p50": 5,
+        "p85": 6,
+        "p95": 6
+      },
+      "pit": 1,
+      "historyWeeks": 3
+    },
+    {
+      "label": "pandas-dev/pandas 3.0.4",
+      "checkpoint": "2026-06-24T06:22:31.000Z",
+      "remainingItems": 13,
+      "actualWeeks": 6.203305224867725,
+      "forecastWeeks": {
+        "p50": 4.333333333333333,
+        "p85": 5.5,
+        "p95": 6.333333333333333
+      },
+      "pit": 0.94175,
+      "historyWeeks": 6
+    },
+    {
+      "label": "pandas-dev/pandas 3.0.4",
+      "checkpoint": "2026-07-15T23:27:10.500Z",
+      "remainingItems": 2,
+      "actualWeeks": 3.1016526124338624,
+      "forecastWeeks": {
+        "p50": 1,
+        "p85": 1,
+        "p95": 1.5
+      },
+      "pit": 1,
+      "historyWeeks": 9
+    },
+    {
+      "label": "pandas-dev/pandas 3.0.3",
+      "checkpoint": "2026-04-10T03:09:39.000Z",
+      "remainingItems": 18,
+      "actualWeeks": 3.747576058201058,
+      "forecastWeeks": {
+        "p50": 3.6,
+        "p85": 3.6,
+        "p95": 3.6
+      },
+      "pit": 1,
+      "historyWeeks": 1
+    },
+    {
+      "label": "pandas-dev/pandas 3.0.3",
+      "checkpoint": "2026-04-20T15:30:27.000Z",
+      "remainingItems": 15,
+      "actualWeeks": 2.2455125661375663,
+      "forecastWeeks": {
+        "p50": 1.8333333333333335,
+        "p85": 2.6,
+        "p95": 3
+      },
+      "pit": 0.674,
+      "historyWeeks": 3
+    },
+    {
+      "label": "pandas-dev/pandas 3.0.3",
+      "checkpoint": "2026-05-01T03:51:15.000Z",
+      "remainingItems": 5,
+      "actualWeeks": 0.7924768518518519,
+      "forecastWeeks": {
+        "p50": 0.7142857142857143,
+        "p85": 1,
+        "p95": 1
+      },
+      "pit": 0.751,
+      "historyWeeks": 4
+    },
+    {
+      "label": "pandas-dev/pandas 3.0.2",
+      "checkpoint": "2026-02-28T06:59:32.500Z",
+      "remainingItems": 14,
+      "actualWeeks": 4.325202546296296,
+      "forecastWeeks": {
+        "p50": 2.3333333333333335,
+        "p85": 2.3333333333333335,
+        "p95": 2.3333333333333335
+      },
+      "pit": 1,
+      "historyWeeks": 1
+    },
+    {
+      "label": "pandas-dev/pandas 3.0.2",
+      "checkpoint": "2026-03-10T16:00:46.000Z",
+      "remainingItems": 13,
+      "actualWeeks": 2.8429381613756615,
+      "forecastWeeks": {
+        "p50": 2.0454545454545454,
+        "p85": 2.1666666666666665,
+        "p95": 2.1666666666666665
+      },
+      "pit": 1,
+      "historyWeeks": 3
+    },
+    {
+      "label": "pandas-dev/pandas 3.0.2",
+      "checkpoint": "2026-03-21T01:01:59.500Z",
+      "remainingItems": 13,
+      "actualWeeks": 1.368325892857143,
+      "forecastWeeks": {
+        "p50": 0.8666666666666667,
+        "p85": 2.1666666666666665,
+        "p95": 2.1666666666666665
+      },
+      "pit": 0.6045,
+      "historyWeeks": 4
+    },
+    {
+      "label": "pandas-dev/pandas 3.0.1",
+      "checkpoint": "2026-01-28T10:22:15.500Z",
+      "remainingItems": 12,
+      "actualWeeks": 2.917937334656085,
+      "forecastWeeks": {
+        "p50": 1.2,
+        "p85": 1.2,
+        "p95": 1.2
+      },
+      "pit": 1,
+      "historyWeeks": 1
+    },
+    {
+      "label": "pandas-dev/pandas 3.0.1",
+      "checkpoint": "2026-02-04T05:54:50.000Z",
+      "remainingItems": 10,
+      "actualWeeks": 1.9444675925925925,
+      "forecastWeeks": {
+        "p50": 0.4166666666666667,
+        "p85": 1,
+        "p95": 1
+      },
+      "pit": 1,
+      "historyWeeks": 2
+    },
+    {
+      "label": "pandas-dev/pandas 3.0.1",
+      "checkpoint": "2026-02-11T01:27:24.500Z",
+      "remainingItems": 12,
+      "actualWeeks": 0.9709978505291005,
+      "forecastWeeks": {
+        "p50": 0.8,
+        "p85": 1.2,
+        "p95": 1.2
+      },
+      "pit": 0.667,
+      "historyWeeks": 3
+    },
+    {
+      "label": "pandas-dev/pandas 2.1.1",
+      "checkpoint": "2023-09-09T18:52:00.000Z",
+      "remainingItems": 9,
+      "actualWeeks": 1.6759176587301587,
+      "forecastWeeks": {
+        "p50": 0.20930232558139536,
+        "p85": 0.20930232558139536,
+        "p95": 0.20930232558139536
+      },
+      "pit": 1,
+      "historyWeeks": 1
+    },
+    {
+      "label": "pandas-dev/pandas 2.1.1",
+      "checkpoint": "2023-09-15T15:38:37.500Z",
+      "remainingItems": 6,
+      "actualWeeks": 0.8379588293650794,
+      "forecastWeeks": {
+        "p50": 0.13953488372093023,
+        "p85": 0.16216216216216217,
+        "p95": 0.16216216216216217
+      },
+      "pit": 1,
+      "historyWeeks": 2
+    },
+    {
+      "label": "pandas-dev/pandas 1.4.4",
+      "checkpoint": "2022-07-10T01:38:27.750Z",
+      "remainingItems": 19,
+      "actualWeeks": 7.819755704365079,
+      "forecastWeeks": {
+        "p50": 2.625,
+        "p85": 3.1666666666666665,
+        "p95": 3.1666666666666665
+      },
+      "pit": 1,
+      "historyWeeks": 2
+    },
+    {
+      "label": "pandas-dev/pandas 1.4.4",
+      "checkpoint": "2022-07-28T07:32:50.500Z",
+      "remainingItems": 22,
+      "actualWeeks": 5.21317046957672,
+      "forecastWeeks": {
+        "p50": 4.25,
+        "p85": 6,
+        "p95": 8
+      },
+      "pit": 0.745,
+      "historyWeeks": 5
+    },
+    {
+      "label": "pandas-dev/pandas 1.4.4",
+      "checkpoint": "2022-08-15T13:27:13.250Z",
+      "remainingItems": 24,
+      "actualWeeks": 2.60658523478836,
+      "forecastWeeks": {
+        "p50": 4.625,
+        "p85": 6.6,
+        "p95": 8.25
+      },
+      "pit": 0.02275,
+      "historyWeeks": 8
+    },
+    {
+      "label": "pandas-dev/pandas 1.4.3",
+      "checkpoint": "2022-04-23T12:57:26.500Z",
+      "remainingItems": 12,
+      "actualWeeks": 9.333048115079364,
+      "forecastWeeks": {
+        "p50": 2.3,
+        "p85": 4,
+        "p95": 4
+      },
+      "pit": 1,
+      "historyWeeks": 3
+    },
+    {
+      "label": "pandas-dev/pandas 1.4.3",
+      "checkpoint": "2022-05-15T07:36:29.000Z",
+      "remainingItems": 18,
+      "actualWeeks": 6.222032076719577,
+      "forecastWeeks": {
+        "p50": 4.5,
+        "p85": 7.05,
+        "p95": 8.1
+      },
+      "pit": 0.74725,
+      "historyWeeks": 6
+    },
+    {
+      "label": "pandas-dev/pandas 1.4.3",
+      "checkpoint": "2022-06-06T02:15:31.500Z",
+      "remainingItems": 13,
+      "actualWeeks": 3.1110160383597885,
+      "forecastWeeks": {
+        "p50": 1.5,
+        "p85": 3.2,
+        "p95": 4.333333333333333
+      },
+      "pit": 0.84175,
+      "historyWeeks": 10
+    },
+    {
+      "label": "pandas-dev/pandas 1.4.2",
+      "checkpoint": "2022-02-24T11:08:06.250Z",
+      "remainingItems": 14,
+      "actualWeeks": 5.596623263888889,
+      "forecastWeeks": {
+        "p50": 2.2857142857142856,
+        "p85": 4.714285714285714,
+        "p95": 7.6
+      },
+      "pit": 0.88325,
+      "historyWeeks": 3
+    },
+    {
+      "label": "pandas-dev/pandas 1.4.2",
+      "checkpoint": "2022-03-09T12:32:45.500Z",
+      "remainingItems": 7,
+      "actualWeeks": 3.731082175925926,
+      "forecastWeeks": {
+        "p50": 0.875,
+        "p85": 1.75,
+        "p95": 3
+      },
+      "pit": 0.9795,
+      "historyWeeks": 5
+    },
+    {
+      "label": "pandas-dev/pandas 1.4.2",
+      "checkpoint": "2022-03-22T13:57:24.750Z",
+      "remainingItems": 6,
+      "actualWeeks": 1.865541087962963,
+      "forecastWeeks": {
+        "p50": 0.5454545454545454,
+        "p85": 1.2777777777777777,
+        "p95": 2
+      },
+      "pit": 0.9235,
+      "historyWeeks": 7
+    },
+    {
+      "label": "pandas-dev/pandas 1.4.1",
+      "checkpoint": "2022-01-26T19:59:46.000Z",
+      "remainingItems": 18,
+      "actualWeeks": 2.6654464285714288,
+      "forecastWeeks": {
+        "p50": 1.5,
+        "p85": 1.5,
+        "p95": 1.5
+      },
+      "pit": 1,
+      "historyWeeks": 1
+    },
+    {
+      "label": "pandas-dev/pandas 1.4.1",
+      "checkpoint": "2022-02-02T01:15:40.000Z",
+      "remainingItems": 4,
+      "actualWeeks": 1.7769642857142858,
+      "forecastWeeks": {
+        "p50": 0.08163265306122448,
+        "p85": 0.3333333333333333,
+        "p95": 0.3333333333333333
+      },
+      "pit": 1,
+      "historyWeeks": 2
+    },
+    {
+      "label": "pandas-dev/pandas 1.4.1",
+      "checkpoint": "2022-02-08T06:31:34.000Z",
+      "remainingItems": 7,
+      "actualWeeks": 0.8884821428571429,
+      "forecastWeeks": {
+        "p50": 0.2,
+        "p85": 0.5833333333333334,
+        "p95": 0.5833333333333334
+      },
+      "pit": 1,
+      "historyWeeks": 3
+    },
+    {
+      "label": "pandas-dev/pandas 1.3.5",
+      "checkpoint": "2021-10-31T10:17:06.000Z",
+      "remainingItems": 10,
+      "actualWeeks": 6.2997371031746034,
+      "forecastWeeks": {
+        "p50": 2.142857142857143,
+        "p85": 5,
+        "p95": 5
+      },
+      "pit": 1,
+      "historyWeeks": 2
+    },
+    {
+      "label": "pandas-dev/pandas 1.3.5",
+      "checkpoint": "2021-11-15T03:04:13.000Z",
+      "remainingItems": 10,
+      "actualWeeks": 4.199824735449735,
+      "forecastWeeks": {
+        "p50": 1.8,
+        "p85": 3,
+        "p95": 4.666666666666667
+      },
+      "pit": 0.925,
+      "historyWeeks": 5
+    },
+    {
+      "label": "pandas-dev/pandas 1.3.5",
+      "checkpoint": "2021-11-29T19:51:20.000Z",
+      "remainingItems": 3,
+      "actualWeeks": 2.0999123677248677,
+      "forecastWeeks": {
+        "p50": 0.42857142857142855,
+        "p85": 1.2857142857142856,
+        "p95": 2
+      },
+      "pit": 0.969,
+      "historyWeeks": 7
+    },
+    {
+      "label": "pandas-dev/pandas 1.3.4",
+      "checkpoint": "2021-09-20T05:36:52.750Z",
+      "remainingItems": 16,
+      "actualWeeks": 4.0321267361111115,
+      "forecastWeeks": {
+        "p50": 0.7272727272727273,
+        "p85": 5.045454545454546,
+        "p95": 5.333333333333333
+      },
+      "pit": 0.80775,
+      "historyWeeks": 2
+    },
+    {
+      "label": "pandas-dev/pandas 1.3.4",
+      "checkpoint": "2021-09-29T15:24:49.500Z",
+      "remainingItems": 14,
+      "actualWeeks": 2.688084490740741,
+      "forecastWeeks": {
+        "p50": 1.0769230769230769,
+        "p85": 2.3636363636363638,
+        "p95": 4.153846153846154
+      },
+      "pit": 0.905,
+      "historyWeeks": 3
+    },
+    {
+      "label": "pandas-dev/pandas 1.3.4",
+      "checkpoint": "2021-10-09T01:12:46.250Z",
+      "remainingItems": 10,
+      "actualWeeks": 1.3440422453703704,
+      "forecastWeeks": {
+        "p50": 0.7692307692307693,
+        "p85": 1.5384615384615383,
+        "p95": 2.3076923076923075
+      },
+      "pit": 0.799,
+      "historyWeeks": 4
+    },
+    {
+      "label": "matplotlib/matplotlib v3.11.2",
+      "checkpoint": "2026-07-31T19:51:29.250Z",
+      "remainingItems": 12,
+      "actualWeeks": 5.015743634259259,
+      "forecastWeeks": {
+        "p50": 0.8,
+        "p85": 5.133333333333334,
+        "p95": 6
+      },
+      "pit": 0.8405,
+      "historyWeeks": 2
+    },
+    {
+      "label": "matplotlib/matplotlib v3.11.2",
+      "checkpoint": "2026-08-14T20:12:16.500Z",
+      "remainingItems": 12,
+      "actualWeeks": 3.037585152116402,
+      "forecastWeeks": {
+        "p50": 0.8571428571428571,
+        "p85": 1.7142857142857144,
+        "p95": 2.571428571428571
+      },
+      "pit": 0.95375,
+      "historyWeeks": 4
+    },
+    {
+      "label": "matplotlib/matplotlib v3.11.2",
+      "checkpoint": "2026-08-28T20:33:03.750Z",
+      "remainingItems": 13,
+      "actualWeeks": 1.0355229001322752,
+      "forecastWeeks": {
+        "p50": 1.0526315789473684,
+        "p85": 1.9166666666666665,
+        "p95": 3.466666666666667
+      },
+      "pit": 0.49925,
+      "historyWeeks": 6
+    },
+    {
+      "label": "matplotlib/matplotlib v3.11.1",
+      "checkpoint": "2026-06-19T07:19:54.000Z",
+      "remainingItems": 13,
+      "actualWeeks": 3.930663029100529,
+      "forecastWeeks": {
+        "p50": 16,
+        "p85": 28,
+        "p95": 42.5
+      },
+      "pit": 0,
+      "historyWeeks": 5
+    },
+    {
+      "label": "matplotlib/matplotlib v3.11.1",
+      "checkpoint": "2026-06-28T21:22:23.000Z",
+      "remainingItems": 13,
+      "actualWeeks": 2.561369047619048,
+      "forecastWeeks": {
+        "p50": 5.666666666666667,
+        "p85": 15,
+        "p95": 22
+      },
+      "pit": 0.22325,
+      "historyWeeks": 6
+    },
+    {
+      "label": "matplotlib/matplotlib v3.11.1",
+      "checkpoint": "2026-07-08T11:24:52.000Z",
+      "remainingItems": 13,
+      "actualWeeks": 1.192075066137566,
+      "forecastWeeks": {
+        "p50": 2.5454545454545454,
+        "p85": 6.318181818181818,
+        "p95": 10.090909090909092
+      },
+      "pit": 0.1975,
+      "historyWeeks": 8
+    },
+    {
+      "label": "matplotlib/matplotlib v3.10-doc",
+      "checkpoint": "2025-03-23T14:45:43.250Z",
+      "remainingItems": 4,
+      "actualWeeks": 40.75115038029101,
+      "forecastWeeks": {
+        "p50": 1,
+        "p85": 2,
+        "p95": 3
+      },
+      "pit": 1,
+      "historyWeeks": 10
+    },
+    {
+      "label": "matplotlib/matplotlib v3.10-doc",
+      "checkpoint": "2025-07-04T14:50:32.500Z",
+      "remainingItems": 2,
+      "actualWeeks": 26.03638640873016,
+      "forecastWeeks": {
+        "p50": 1,
+        "p85": 2.6666666666666665,
+        "p95": 4.333333333333333
+      },
+      "pit": 1,
+      "historyWeeks": 12
+    },
+    {
+      "label": "matplotlib/matplotlib v3.10-doc",
+      "checkpoint": "2025-10-15T14:55:21.750Z",
+      "remainingItems": 2,
+      "actualWeeks": 11.321622437169312,
+      "forecastWeeks": {
+        "p50": 2.6666666666666665,
+        "p85": 7.666666666666667,
+        "p95": 14
+      },
+      "pit": 0.921,
+      "historyWeeks": 8
+    },
+    {
+      "label": "matplotlib/matplotlib v3.10.9",
+      "checkpoint": "2025-12-23T13:04:40.000Z",
+      "remainingItems": 1,
+      "actualWeeks": 11.169626322751323,
+      "forecastWeeks": {
+        "p50": 1,
+        "p85": 2,
+        "p95": 3
+      },
+      "pit": 0.9985,
+      "historyWeeks": 4
+    },
+    {
+      "label": "matplotlib/matplotlib v3.10.9",
+      "checkpoint": "2026-02-01T23:55:33.000Z",
+      "remainingItems": 1,
+      "actualWeeks": 5.390768849206349,
+      "forecastWeeks": {
+        "p50": 1,
+        "p85": 3,
+        "p95": 5
+      },
+      "pit": 0.96825,
+      "historyWeeks": 9
+    },
+    {
+      "label": "matplotlib/matplotlib v3.10.9",
+      "checkpoint": "2026-03-14T10:46:26.000Z",
+      "remainingItems": 2,
+      "actualWeeks": 5.495502645502645,
+      "forecastWeeks": {
+        "p50": 1.6666666666666665,
+        "p85": 4.333333333333333,
+        "p95": 7
+      },
+      "pit": 0.9015,
+      "historyWeeks": 12
+    },
+    {
+      "label": "matplotlib/matplotlib v3.9-doc",
+      "checkpoint": "2024-07-31T08:30:06.750Z",
+      "remainingItems": 2,
+      "actualWeeks": 12.799535796957672,
+      "forecastWeeks": {
+        "p50": 3,
+        "p85": 17,
+        "p95": 53
+      },
+      "pit": 0.8025,
+      "historyWeeks": 4
+    },
+    {
+      "label": "matplotlib/matplotlib v3.9-doc",
+      "checkpoint": "2024-09-03T20:01:03.500Z",
+      "remainingItems": 2,
+      "actualWeeks": 7.873846726190476,
+      "forecastWeeks": {
+        "p50": 2,
+        "p85": 5,
+        "p95": 10
+      },
+      "pit": 0.91875,
+      "historyWeeks": 9
+    },
+    {
+      "label": "matplotlib/matplotlib v3.9-doc",
+      "checkpoint": "2024-10-08T07:32:00.250Z",
+      "remainingItems": 1,
+      "actualWeeks": 2.9481576554232802,
+      "forecastWeeks": {
+        "p50": 1,
+        "p85": 3.3333333333333335,
+        "p95": 5.5
+      },
+      "pit": 0.815,
+      "historyWeeks": 10
+    },
+    {
+      "label": "matplotlib/matplotlib v3.10.7",
+      "checkpoint": "2025-09-29T14:34:22.750Z",
+      "remainingItems": 3,
+      "actualWeeks": 1.4629534556878308,
+      "forecastWeeks": {
+        "p50": 1.2,
+        "p85": 2,
+        "p95": 2.2
+      },
+      "pit": 0.61225,
+      "historyWeeks": 5
+    },
+    {
+      "label": "matplotlib/matplotlib v3.10.6",
+      "checkpoint": "2025-08-21T03:16:25.250Z",
+      "remainingItems": 4,
+      "actualWeeks": 1.2513669808201058,
+      "forecastWeeks": {
+        "p50": 0.5,
+        "p85": 0.5,
+        "p95": 0.5
+      },
+      "pit": 1,
+      "historyWeeks": 1
+    },
+    {
+      "label": "matplotlib/matplotlib v3.10.5",
+      "checkpoint": "2025-05-24T20:09:29.250Z",
+      "remainingItems": 7,
+      "actualWeeks": 8.704951636904761,
+      "forecastWeeks": {
+        "p50": 3,
+        "p85": 5.666666666666667,
+        "p95": 7
+      },
+      "pit": 1,
+      "historyWeeks": 2
+    },
+    {
+      "label": "matplotlib/matplotlib v3.10.5",
+      "checkpoint": "2025-06-15T22:06:04.500Z",
+      "remainingItems": 8,
+      "actualWeeks": 5.550528273809523,
+      "forecastWeeks": {
+        "p50": 2,
+        "p85": 3.3333333333333335,
+        "p95": 4
+      },
+      "pit": 0.987,
+      "historyWeeks": 5
+    },
+    {
+      "label": "matplotlib/matplotlib v3.10.5",
+      "checkpoint": "2025-07-08T00:02:39.750Z",
+      "remainingItems": 4,
+      "actualWeeks": 2.397083746693122,
+      "forecastWeeks": {
+        "p50": 1.1428571428571428,
+        "p85": 2,
+        "p95": 2.4
+      },
+      "pit": 0.94425,
+      "historyWeeks": 9
+    },
+    {
+      "label": "matplotlib/matplotlib v3.10.3",
+      "checkpoint": "2025-04-14T15:06:03.750Z",
+      "remainingItems": 9,
+      "actualWeeks": 3.2287586805555555,
+      "forecastWeeks": {
+        "p50": 1.5,
+        "p85": 2.7777777777777777,
+        "p95": 4.111111111111111
+      },
+      "pit": 0.893,
+      "historyWeeks": 9
+    },
+    {
+      "label": "matplotlib/matplotlib v3.10.3",
+      "checkpoint": "2025-06-05T11:03:23.500Z",
+      "remainingItems": 1,
+      "actualWeeks": 14.808993882275132,
+      "forecastWeeks": {
+        "p50": 0.2,
+        "p85": 1.125,
+        "p95": 2.111111111111111
+      },
+      "pit": 1,
+      "historyWeeks": 12
+    },
+    {
+      "label": "matplotlib/matplotlib v3.10.3",
+      "checkpoint": "2025-07-27T07:00:43.250Z",
+      "remainingItems": 1,
+      "actualWeeks": 7.404496941137566,
+      "forecastWeeks": {
+        "p50": 4.0588235294117645,
+        "p85": 17.058823529411764,
+        "p95": 39.05882352941177
+      },
+      "pit": 0.68225,
+      "historyWeeks": 12
+    },
+    {
+      "label": "matplotlib/matplotlib v3.10.1",
+      "checkpoint": "2024-12-27T10:13:33.750Z",
+      "remainingItems": 8,
+      "actualWeeks": 8.089206762566137,
+      "forecastWeeks": {
+        "p50": 0.38095238095238093,
+        "p85": 2,
+        "p95": 2
+      },
+      "pit": 1,
+      "historyWeeks": 2
+    },
+    {
+      "label": "matplotlib/matplotlib v3.10.1",
+      "checkpoint": "2025-01-28T19:14:11.500Z",
+      "remainingItems": 6,
+      "actualWeeks": 3.464144345238095,
+      "forecastWeeks": {
+        "p50": 1.1428571428571428,
+        "p85": 2.5,
+        "p95": 4.25
+      },
+      "pit": 0.91275,
+      "historyWeeks": 7
+    },
+    {
+      "label": "matplotlib/matplotlib v3.10.1",
+      "checkpoint": "2025-03-02T04:14:49.250Z",
+      "remainingItems": 1,
+      "actualWeeks": 4.625062417328042,
+      "forecastWeeks": {
+        "p50": 0.09090909090909091,
+        "p85": 1.0714285714285714,
+        "p95": 1.3333333333333333
+      },
+      "pit": 0.99775,
+      "historyWeeks": 11
+    },
+    {
+      "label": "matplotlib/matplotlib v3.9.3",
+      "checkpoint": "2025-01-22T10:36:22.750Z",
+      "remainingItems": 1,
+      "actualWeeks": 71.35670014880952,
+      "forecastWeeks": {
+        "p50": 2,
+        "p85": 5.5,
+        "p95": 9.2
+      },
+      "pit": 0.99975,
+      "historyWeeks": 12
+    },
+    {
+      "label": "matplotlib/matplotlib v3.9.2",
+      "checkpoint": "2024-07-08T15:22:12.750Z",
+      "remainingItems": 4,
+      "actualWeeks": 4.582862516534392,
+      "forecastWeeks": {
+        "p50": 4,
+        "p85": 4,
+        "p95": 4
+      },
+      "pit": 1,
+      "historyWeeks": 1
+    },
+    {
+      "label": "matplotlib/matplotlib v3.9.2",
+      "checkpoint": "2024-07-20T10:51:04.500Z",
+      "remainingItems": 6,
+      "actualWeeks": 3.3747743055555555,
+      "forecastWeeks": {
+        "p50": 0.5,
+        "p85": 5.083333333333333,
+        "p95": 6
+      },
+      "pit": 0.80775,
+      "historyWeeks": 2
+    },
+    {
+      "label": "matplotlib/matplotlib v3.9.2",
+      "checkpoint": "2024-08-01T06:19:56.250Z",
+      "remainingItems": 8,
+      "actualWeeks": 1.6873871527777777,
+      "forecastWeeks": {
+        "p50": 1,
+        "p85": 3.5,
+        "p95": 5
+      },
+      "pit": 0.601,
+      "historyWeeks": 4
+    },
+    {
+      "label": "matplotlib/matplotlib v3.9.1",
+      "checkpoint": "2024-07-15T14:15:59.000Z",
+      "remainingItems": 2,
+      "actualWeeks": 44.68751984126984,
+      "forecastWeeks": {
+        "p50": 0.16666666666666666,
+        "p85": 0.2,
+        "p95": 1.0909090909090908
+      },
+      "pit": 1,
+      "historyWeeks": 9
+    },
+    {
+      "label": "matplotlib/matplotlib v3.9.1",
+      "checkpoint": "2024-10-27T20:46:03.000Z",
+      "remainingItems": 1,
+      "actualWeeks": 29.791679894179893,
+      "forecastWeeks": {
+        "p50": 5,
+        "p85": 24,
+        "p95": 72
+      },
+      "pit": 0.87925,
+      "historyWeeks": 5
+    },
+    {
+      "label": "matplotlib/matplotlib v3.8.4",
+      "checkpoint": "2024-03-08T22:43:55.750Z",
+      "remainingItems": 3,
+      "actualWeeks": 9.823748759920635,
+      "forecastWeeks": {
+        "p50": 1.5,
+        "p85": 3.6,
+        "p95": 7.6
+      },
+      "pit": 0.9675,
+      "historyWeeks": 3
+    },
+    {
+      "label": "matplotlib/matplotlib v3.8.4",
+      "checkpoint": "2024-03-31T20:51:43.500Z",
+      "remainingItems": 5,
+      "actualWeeks": 6.54916583994709,
+      "forecastWeeks": {
+        "p50": 1,
+        "p85": 3.1666666666666665,
+        "p95": 5.5
+      },
+      "pit": 0.971,
+      "historyWeeks": 6
+    },
+    {
+      "label": "matplotlib/matplotlib v3.8.4",
+      "checkpoint": "2024-04-23T18:59:31.250Z",
+      "remainingItems": 2,
+      "actualWeeks": 3.274582919973545,
+      "forecastWeeks": {
+        "p50": 0.4,
+        "p85": 2.3333333333333335,
+        "p95": 4.333333333333333
+      },
+      "pit": 0.90625,
+      "historyWeeks": 10
+    },
+    {
+      "label": "scikit-learn/scikit-learn 1.10",
+      "checkpoint": "2026-08-21T17:34:35.000Z",
+      "remainingItems": 5,
+      "actualWeeks": 14.40572585978836,
+      "forecastWeeks": {
+        "p50": 15,
+        "p85": 60,
+        "p95": 156
+      },
+      "pit": 0.4745,
+      "historyWeeks": 3
+    },
+    {
+      "label": "scikit-learn/scikit-learn 1.10",
+      "checkpoint": "2026-10-15T05:20:55.000Z",
+      "remainingItems": 14,
+      "actualWeeks": 6.621367394179894,
+      "forecastWeeks": {
+        "p50": 26,
+        "p85": 42.5,
+        "p95": 59
+      },
+      "pit": 0,
+      "historyWeeks": 11
+    },
+    {
+      "label": "scikit-learn/scikit-learn 1.9",
+      "checkpoint": "2026-02-21T01:30:41.000Z",
+      "remainingItems": 11,
+      "actualWeeks": 12.752268518518518,
+      "forecastWeeks": {
+        "p50": 37,
+        "p85": 131,
+        "p95": 156
+      },
+      "pit": 0.032,
+      "historyWeeks": 3
+    },
+    {
+      "label": "scikit-learn/scikit-learn 1.9",
+      "checkpoint": "2026-04-12T09:02:00.500Z",
+      "remainingItems": 14,
+      "actualWeeks": 5.56463707010582,
+      "forecastWeeks": {
+        "p50": 20.5,
+        "p85": 33,
+        "p95": 46
+      },
+      "pit": 0,
+      "historyWeeks": 10
+    },
+    {
+      "label": "scikit-learn/scikit-learn 1.8",
+      "checkpoint": "2025-08-13T17:54:57.500Z",
+      "remainingItems": 3,
+      "actualWeeks": 11.975121527777778,
+      "forecastWeeks": {
+        "p50": 10,
+        "p85": 25,
+        "p95": 49
+      },
+      "pit": 0.56725,
+      "historyWeeks": 7
+    },
+    {
+      "label": "scikit-learn/scikit-learn 1.8",
+      "checkpoint": "2025-10-11T15:40:01.250Z",
+      "remainingItems": 4,
+      "actualWeeks": 6.240037615740741,
+      "forecastWeeks": {
+        "p50": 5.666666666666667,
+        "p85": 11,
+        "p95": 17
+      },
+      "pit": 0.569,
+      "historyWeeks": 11
+    },
+    {
+      "label": "scikit-learn/scikit-learn 1.7",
+      "checkpoint": "2024-12-20T00:05:39.750Z",
+      "remainingItems": 2,
+      "actualWeeks": 18.78888599537037,
+      "forecastWeeks": {
+        "p50": 8,
+        "p85": 36,
+        "p95": 123
+      },
+      "pit": 0.733,
+      "historyWeeks": 4
+    },
+    {
+      "label": "scikit-learn/scikit-learn 1.7",
+      "checkpoint": "2025-02-09T14:04:20.500Z",
+      "remainingItems": 2,
+      "actualWeeks": 11.41996941137566,
+      "forecastWeeks": {
+        "p50": 11,
+        "p85": 31,
+        "p95": 65
+      },
+      "pit": 0.53475,
+      "historyWeeks": 11
+    },
+    {
+      "label": "scikit-learn/scikit-learn 1.7",
+      "checkpoint": "2025-04-02T04:03:01.250Z",
+      "remainingItems": 8,
+      "actualWeeks": 5.032063078703704,
+      "forecastWeeks": {
+        "p50": 47,
+        "p85": 116,
+        "p95": 156
+      },
+      "pit": 0,
+      "historyWeeks": 11
+    },
+    {
+      "label": "scikit-learn/scikit-learn 1.6",
+      "checkpoint": "2024-06-16T05:57:13.500Z",
+      "remainingItems": 23,
+      "actualWeeks": 23.1967435515873,
+      "forecastWeeks": {
+        "p50": 15,
+        "p85": 20,
+        "p95": 22
+      },
+      "pit": 1,
+      "historyWeeks": 2
+    },
+    {
+      "label": "scikit-learn/scikit-learn 1.6",
+      "checkpoint": "2024-09-09T21:48:53.750Z",
+      "remainingItems": 15,
+      "actualWeeks": 10.959474619708995,
+      "forecastWeeks": {
+        "p50": 14.25,
+        "p85": 23.5,
+        "p95": 32.5
+      },
+      "pit": 0.2745,
+      "historyWeeks": 12
+    },
+    {
+      "label": "scikit-learn/scikit-learn 1.5",
+      "checkpoint": "2024-02-17T15:08:18.000Z",
+      "remainingItems": 8,
+      "actualWeeks": 13.167314814814814,
+      "forecastWeeks": {
+        "p50": 12,
+        "p85": 22.5,
+        "p95": 35.5
+      },
+      "pit": 0.578,
+      "historyWeeks": 6
+    },
+    {
+      "label": "scikit-learn/scikit-learn 1.5",
+      "checkpoint": "2024-04-04T15:02:07.000Z",
+      "remainingItems": 11,
+      "actualWeeks": 6.453642526455027,
+      "forecastWeeks": {
+        "p50": 20,
+        "p85": 33,
+        "p95": 47
+      },
+      "pit": 0.00025,
+      "historyWeeks": 11
+    },
+    {
+      "label": "scikit-learn/scikit-learn 1.4.1",
+      "checkpoint": "2024-02-05T02:54:53.500Z",
+      "remainingItems": 9,
+      "actualWeeks": 2.644752810846561,
+      "forecastWeeks": {
+        "p50": 0.6923076923076923,
+        "p85": 1.2857142857142856,
+        "p95": 1.2857142857142856
+      },
+      "pit": 1,
+      "historyWeeks": 2
+    },
+    {
+      "label": "scikit-learn/scikit-learn 1.4.1",
+      "checkpoint": "2024-02-14T09:04:26.750Z",
+      "remainingItems": 3,
+      "actualWeeks": 1.3223764054232805,
+      "forecastWeeks": {
+        "p50": 0.42857142857142855,
+        "p85": 0.5,
+        "p95": 0.5
+      },
+      "pit": 1,
+      "historyWeeks": 3
+    },
+    {
+      "label": "scikit-learn/scikit-learn 1.4",
+      "checkpoint": "2023-08-02T15:22:27.000Z",
+      "remainingItems": 9,
+      "actualWeeks": 23.63028935185185,
+      "forecastWeeks": {
+        "p50": 22,
+        "p85": 49,
+        "p95": 91
+      },
+      "pit": 0.53775,
+      "historyWeeks": 5
+    },
+    {
+      "label": "scikit-learn/scikit-learn 1.4",
+      "checkpoint": "2023-09-27T14:35:37.000Z",
+      "remainingItems": 10,
+      "actualWeeks": 15.634935515873016,
+      "forecastWeeks": {
+        "p50": 17.25,
+        "p85": 38,
+        "p95": 63.5
+      },
+      "pit": 0.447,
+      "historyWeeks": 9
+    },
+    {
+      "label": "scikit-learn/scikit-learn 1.4",
+      "checkpoint": "2023-11-22T13:48:47.000Z",
+      "remainingItems": 9,
+      "actualWeeks": 7.874621362433863,
+      "forecastWeeks": {
+        "p50": 8.5,
+        "p85": 15,
+        "p95": 21
+      },
+      "pit": 0.42825,
+      "historyWeeks": 11
+    },
+    {
+      "label": "scikit-learn/scikit-learn 1.3",
+      "checkpoint": "2022-12-18T02:55:41.750Z",
+      "remainingItems": 13,
+      "actualWeeks": 25.51319816468254,
+      "forecastWeeks": {
+        "p50": 6.5,
+        "p85": 6.5,
+        "p95": 6.5
+      },
+      "pit": 1,
+      "historyWeeks": 1
+    },
+    {
+      "label": "scikit-learn/scikit-learn 1.3",
+      "checkpoint": "2023-02-20T14:49:19.500Z",
+      "remainingItems": 13,
+      "actualWeeks": 16.299544477513226,
+      "forecastWeeks": {
+        "p50": 18,
+        "p85": 28,
+        "p95": 38
+      },
+      "pit": 0.3955,
+      "historyWeeks": 11
+    },
+    {
+      "label": "scikit-learn/scikit-learn 1.3",
+      "checkpoint": "2023-04-26T02:42:57.250Z",
+      "remainingItems": 12,
+      "actualWeeks": 7.085890790343916,
+      "forecastWeeks": {
+        "p50": 9,
+        "p85": 14.4,
+        "p95": 19
+      },
+      "pit": 0.33475,
+      "historyWeeks": 12
+    },
+    {
+      "label": "scikit-learn/scikit-learn 1.2.2",
+      "checkpoint": "2023-02-15T15:15:11.000Z",
+      "remainingItems": 3,
+      "actualWeeks": 2.9824074074074076,
+      "forecastWeeks": {
+        "p50": 0.375,
+        "p85": 1.5,
+        "p95": 1.5
+      },
+      "pit": 1,
+      "historyWeeks": 2
+    },
+    {
+      "label": "scikit-learn/scikit-learn 1.2.2",
+      "checkpoint": "2023-02-26T03:11:25.000Z",
+      "remainingItems": 7,
+      "actualWeeks": 1.4827810846560847,
+      "forecastWeeks": {
+        "p50": 2.125,
+        "p85": 3,
+        "p95": 3.5
+      },
+      "pit": 0.3225,
+      "historyWeeks": 3
+    },
+    {
+      "label": "scikit-learn/scikit-learn 1.2.1",
+      "checkpoint": "2022-12-21T01:43:48.250Z",
+      "remainingItems": 2,
+      "actualWeeks": 4.188690062830688,
+      "forecastWeeks": {
+        "p50": 0.2857142857142857,
+        "p85": 1,
+        "p95": 1
+      },
+      "pit": 1,
+      "historyWeeks": 2
+    },
+    {
+      "label": "scikit-learn/scikit-learn 1.2.1",
+      "checkpoint": "2023-01-01T15:14:09.500Z",
+      "remainingItems": 5,
+      "actualWeeks": 2.536869212962963,
+      "forecastWeeks": {
+        "p50": 2.142857142857143,
+        "p85": 5.142857142857143,
+        "p95": 10.5
+      },
+      "pit": 0.663,
+      "historyWeeks": 3
+    },
+    {
+      "label": "scikit-learn/scikit-learn 1.2.1",
+      "checkpoint": "2023-01-13T04:44:30.750Z",
+      "remainingItems": 8,
+      "actualWeeks": 1.077389632936508,
+      "forecastWeeks": {
+        "p50": 3.142857142857143,
+        "p85": 6.571428571428571,
+        "p95": 11
+      },
+      "pit": 0,
+      "historyWeeks": 5
+    },
+    {
+      "label": "scikit-learn/scikit-learn 1.2",
+      "checkpoint": "2022-07-03T03:30:53.500Z",
+      "remainingItems": 8,
+      "actualWeeks": 20.792173445767197,
+      "forecastWeeks": {
+        "p50": 16,
+        "p85": 33,
+        "p95": 54
+      },
+      "pit": 0.638,
+      "historyWeeks": 8
+    },
+    {
+      "label": "scikit-learn/scikit-learn 1.2",
+      "checkpoint": "2022-09-19T22:25:09.750Z",
+      "remainingItems": 15,
+      "actualWeeks": 9.53678943452381,
+      "forecastWeeks": {
+        "p50": 21.5,
+        "p85": 37,
+        "p95": 52
+      },
+      "pit": 0.06825,
+      "historyWeeks": 12
+    },
+    {
+      "label": "scikit-learn/scikit-learn 1.1",
+      "checkpoint": "2021-10-25T07:47:20.250Z",
+      "remainingItems": 22,
+      "actualWeeks": 26.173304811507936,
+      "forecastWeeks": {
+        "p50": 46.5,
+        "p85": 88,
+        "p95": 142.5
+      },
+      "pit": 0.11375,
+      "historyWeeks": 8
+    },
+    {
+      "label": "scikit-learn/scikit-learn 1.1",
+      "checkpoint": "2021-12-30T01:27:40.500Z",
+      "remainingItems": 34,
+      "actualWeeks": 17.6488103505291,
+      "forecastWeeks": {
+        "p50": 46,
+        "p85": 78,
+        "p95": 115
+      },
+      "pit": 0,
+      "historyWeeks": 8
+    },
+    {
+      "label": "scikit-learn/scikit-learn 1.1",
+      "checkpoint": "2022-03-05T19:08:00.750Z",
+      "remainingItems": 32,
+      "actualWeeks": 8.257903852513227,
+      "forecastWeeks": {
+        "p50": 19,
+        "p85": 29,
+        "p95": 38
+      },
+      "pit": 0.04625,
+      "historyWeeks": 11
+    },
+    {
+      "label": "scikit-learn/scikit-learn 1.0.1",
+      "checkpoint": "2021-10-04T23:32:59.000Z",
+      "remainingItems": 10,
+      "actualWeeks": 2.266732804232804,
+      "forecastWeeks": {
+        "p50": 2.6666666666666665,
+        "p85": 3.3333333333333335,
+        "p95": 3.3333333333333335
+      },
+      "pit": 0.32325,
+      "historyWeeks": 2
+    },
+    {
+      "label": "scikit-learn/scikit-learn 1.0.1",
+      "checkpoint": "2021-10-15T04:26:42.000Z",
+      "remainingItems": 6,
+      "actualWeeks": 0.8090228174603175,
+      "forecastWeeks": {
+        "p50": 1.2,
+        "p85": 2,
+        "p95": 2
+      },
+      "pit": 0,
+      "historyWeeks": 3
+    },
+    {
+      "label": "napari/napari 0.10.1",
+      "checkpoint": "2026-11-18T04:09:38.500Z",
+      "remainingItems": 23,
+      "actualWeeks": 3.8983655753968254,
+      "forecastWeeks": {
+        "p50": 0.7419354838709677,
+        "p85": 2.875,
+        "p95": 2.875
+      },
+      "pit": 1,
+      "historyWeeks": 2
+    },
+    {
+      "label": "napari/napari 0.10.1",
+      "checkpoint": "2026-12-01T23:32:04.250Z",
+      "remainingItems": 22,
+      "actualWeeks": 1.9259023644179893,
+      "forecastWeeks": {
+        "p50": 0.7096774193548387,
+        "p85": 2.75,
+        "p95": 3.8
+      },
+      "pit": 0.693,
+      "historyWeeks": 4
+    },
+    {
+      "label": "napari/napari 0.10.0",
+      "checkpoint": "2026-10-09T03:31:31.250Z",
+      "remainingItems": 37,
+      "actualWeeks": 2.457855076058201,
+      "forecastWeeks": {
+        "p50": 5.75,
+        "p85": 22.45,
+        "p95": 47.15
+      },
+      "pit": 0.1725,
+      "historyWeeks": 3
+    },
+    {
+      "label": "napari/napari 0.9.2",
+      "checkpoint": "2026-09-10T07:19:56.750Z",
+      "remainingItems": 23,
+      "actualWeeks": 2.8014174107142855,
+      "forecastWeeks": {
+        "p50": 11.5,
+        "p85": 11.5,
+        "p95": 11.5
+      },
+      "pit": 0,
+      "historyWeeks": 1
+    },
+    {
+      "label": "napari/napari 0.9.2",
+      "checkpoint": "2026-09-16T20:12:42.500Z",
+      "remainingItems": 20,
+      "actualWeeks": 1.8676116071428572,
+      "forecastWeeks": {
+        "p50": 13,
+        "p85": 17.5,
+        "p95": 19
+      },
+      "pit": 0,
+      "historyWeeks": 2
+    },
+    {
+      "label": "napari/napari 0.9.2",
+      "checkpoint": "2026-09-23T09:05:28.250Z",
+      "remainingItems": 17,
+      "actualWeeks": 0.9338058035714286,
+      "forecastWeeks": {
+        "p50": 3.8461538461538463,
+        "p85": 9.307692307692308,
+        "p95": 12.5
+      },
+      "pit": 0,
+      "historyWeeks": 3
+    },
+    {
+      "label": "napari/napari 0.9.0",
+      "checkpoint": "2026-07-23T13:50:01.750Z",
+      "remainingItems": 43,
+      "actualWeeks": 3.5987239583333333,
+      "forecastWeeks": {
+        "p50": 3.5833333333333335,
+        "p85": 3.5833333333333335,
+        "p95": 3.5833333333333335
+      },
+      "pit": 1,
+      "historyWeeks": 1
+    },
+    {
+      "label": "napari/napari 0.9.0",
+      "checkpoint": "2026-08-03T14:36:26.500Z",
+      "remainingItems": 33,
+      "actualWeeks": 2.2658589616402116,
+      "forecastWeeks": {
+        "p50": 2.027027027027027,
+        "p85": 2.4166666666666665,
+        "p95": 2.75
+      },
+      "pit": 0.7305,
+      "historyWeeks": 3
+    },
+    {
+      "label": "napari/napari 0.9.0",
+      "checkpoint": "2026-08-14T15:22:51.250Z",
+      "remainingItems": 11,
+      "actualWeeks": 1.4609288194444445,
+      "forecastWeeks": {
+        "p50": 0.6875,
+        "p85": 0.9166666666666666,
+        "p95": 0.9166666666666666
+      },
+      "pit": 1,
+      "historyWeeks": 4
+    },
+    {
+      "label": "napari/napari 0.7.1",
+      "checkpoint": "2026-04-05T01:54:55.500Z",
+      "remainingItems": 31,
+      "actualWeeks": 9.321879133597884,
+      "forecastWeeks": {
+        "p50": 6.2,
+        "p85": 6.2,
+        "p95": 6.2
+      },
+      "pit": 1,
+      "historyWeeks": 1
+    },
+    {
+      "label": "napari/napari 0.7.1",
+      "checkpoint": "2026-05-09T11:20:15.250Z",
+      "remainingItems": 24,
+      "actualWeeks": 4.40868179563492,
+      "forecastWeeks": {
+        "p50": 2,
+        "p85": 2.8,
+        "p95": 3.4
+      },
+      "pit": 0.9965,
+      "historyWeeks": 6
+    },
+    {
+      "label": "napari/napari 0.7.0",
+      "checkpoint": "2025-12-15T09:31:18.500Z",
+      "remainingItems": 38,
+      "actualWeeks": 12.271748511904763,
+      "forecastWeeks": {
+        "p50": 8.2,
+        "p85": 11,
+        "p95": 13.2
+      },
+      "pit": 0.92325,
+      "historyWeeks": 10
+    },
+    {
+      "label": "napari/napari 0.6.5",
+      "checkpoint": "2025-09-04T17:34:52.000Z",
+      "remainingItems": 14,
+      "actualWeeks": 3.165292658730159,
+      "forecastWeeks": {
+        "p50": 7,
+        "p85": 7,
+        "p95": 7
+      },
+      "pit": 0,
+      "historyWeeks": 3
+    },
+    {
+      "label": "napari/napari 0.6.3",
+      "checkpoint": "2025-07-08T16:19:10.500Z",
+      "remainingItems": 16,
+      "actualWeeks": 2.070291832010582,
+      "forecastWeeks": {
+        "p50": 5.333333333333333,
+        "p85": 5.333333333333333,
+        "p95": 5.333333333333333
+      },
+      "pit": 0,
+      "historyWeeks": 1
+    },
+    {
+      "label": "napari/napari 0.6.3",
+      "checkpoint": "2025-07-19T22:28:41.750Z",
+      "remainingItems": 15,
+      "actualWeeks": 1.6080873842592593,
+      "forecastWeeks": {
+        "p50": 2.090909090909091,
+        "p85": 5,
+        "p95": 5
+      },
+      "pit": 0.33375,
+      "historyWeeks": 2
+    },
+    {
+      "label": "napari/napari 0.6.2",
+      "checkpoint": "2025-05-30T22:36:01.000Z",
+      "remainingItems": 11,
+      "actualWeeks": 4.276005291005291,
+      "forecastWeeks": {
+        "p50": 1.5714285714285714,
+        "p85": 1.5714285714285714,
+        "p95": 1.5714285714285714
+      },
+      "pit": 1,
+      "historyWeeks": 1
+    },
+    {
+      "label": "napari/napari 0.6.2",
+      "checkpoint": "2025-06-15T08:55:43.000Z",
+      "remainingItems": 17,
+      "actualWeeks": 2.0716699735449735,
+      "forecastWeeks": {
+        "p50": 2.4285714285714284,
+        "p85": 2.6666666666666665,
+        "p95": 2.8333333333333335
+      },
+      "pit": 0,
+      "historyWeeks": 3
+    },
+    {
+      "label": "napari/napari 0.5.6",
+      "checkpoint": "2024-12-28T08:40:21.750Z",
+      "remainingItems": 13,
+      "actualWeeks": 2.883029513888889,
+      "forecastWeeks": {
+        "p50": 1.625,
+        "p85": 1.625,
+        "p95": 1.625
+      },
+      "pit": 1,
+      "historyWeeks": 1
+    },
+    {
+      "label": "napari/napari 0.5.5",
+      "checkpoint": "2024-10-12T01:22:53.000Z",
+      "remainingItems": 14,
+      "actualWeeks": 8.570853174603174,
+      "forecastWeeks": {
+        "p50": 3.5,
+        "p85": 3.5,
+        "p95": 3.5
+      },
+      "pit": 1,
+      "historyWeeks": 1
+    },
+    {
+      "label": "napari/napari 0.5.5",
+      "checkpoint": "2024-11-01T01:20:57.000Z",
+      "remainingItems": 17,
+      "actualWeeks": 5.713902116402116,
+      "forecastWeeks": {
+        "p50": 6,
+        "p85": 8,
+        "p95": 10
+      },
+      "pit": 0.438,
+      "historyWeeks": 4
+    },
+    {
+      "label": "napari/napari 0.5.5",
+      "checkpoint": "2024-11-21T01:19:01.000Z",
+      "remainingItems": 11,
+      "actualWeeks": 2.856951058201058,
+      "forecastWeeks": {
+        "p50": 2.6666666666666665,
+        "p85": 4.416666666666667,
+        "p95": 6
+      },
+      "pit": 0.53225,
+      "historyWeeks": 7
+    },
+    {
+      "label": "napari/napari 0.5.4",
+      "checkpoint": "2024-09-05T01:26:03.250Z",
+      "remainingItems": 14,
+      "actualWeeks": 3.060131861772487,
+      "forecastWeeks": {
+        "p50": 7,
+        "p85": 7,
+        "p95": 7
+      },
+      "pit": 0,
+      "historyWeeks": 1
+    },
+    {
+      "label": "napari/napari 0.5.4",
+      "checkpoint": "2024-09-13T10:46:38.500Z",
+      "remainingItems": 12,
+      "actualWeeks": 1.8616608796296297,
+      "forecastWeeks": {
+        "p50": 2.111111111111111,
+        "p85": 6,
+        "p95": 6
+      },
+      "pit": 0.331,
+      "historyWeeks": 2
+    },
+    {
+      "label": "napari/napari 0.5.4",
+      "checkpoint": "2024-09-21T20:07:13.750Z",
+      "remainingItems": 13,
+      "actualWeeks": 0.6634709821428572,
+      "forecastWeeks": {
+        "p50": 2.2222222222222223,
+        "p85": 3.5,
+        "p95": 4.555555555555555
+      },
+      "pit": 0,
+      "historyWeeks": 3
+    },
+    {
+      "label": "jupyterlab/jupyterlab 4.7.0",
+      "checkpoint": "2026-08-01T06:08:07.500Z",
+      "remainingItems": 43,
+      "actualWeeks": 19.365326554232805,
+      "forecastWeeks": {
+        "p50": 7.4,
+        "p85": 10.5,
+        "p95": 12.9
+      },
+      "pit": 0.9995,
+      "historyWeeks": 6
+    },
+    {
+      "label": "jupyterlab/jupyterlab 4.7.0",
+      "checkpoint": "2026-10-08T00:49:22.250Z",
+      "remainingItems": 56,
+      "actualWeeks": 9.682663277116403,
+      "forecastWeeks": {
+        "p50": 11.090909090909092,
+        "p85": 15,
+        "p95": 18.25
+      },
+      "pit": 0.29575,
+      "historyWeeks": 12
+    },
+    {
+      "label": "jupyterlab/jupyterlab 4.2.x",
+      "checkpoint": "2024-11-06T21:16:21.250Z",
+      "remainingItems": 4,
+      "actualWeeks": 84.23322544642858,
+      "forecastWeeks": {
+        "p50": 4.4,
+        "p85": 10.4,
+        "p95": 17
+      },
+      "pit": 0.9995,
+      "historyWeeks": 12
+    },
+    {
+      "label": "jupyterlab/jupyterlab 4.2.x",
+      "checkpoint": "2025-05-22T10:19:59.500Z",
+      "remainingItems": 2,
+      "actualWeeks": 56.15548363095238,
+      "forecastWeeks": {
+        "p50": 8,
+        "p85": 25,
+        "p95": 50.5
+      },
+      "pit": 0.9585,
+      "historyWeeks": 12
+    },
+    {
+      "label": "jupyterlab/jupyterlab 4.1.x",
+      "checkpoint": "2024-09-08T13:31:22.250Z",
+      "remainingItems": 7,
+      "actualWeeks": 92.61341889880953,
+      "forecastWeeks": {
+        "p50": 50,
+        "p85": 156,
+        "p95": 156
+      },
+      "pit": 0.69225,
+      "historyWeeks": 6
+    },
+    {
+      "label": "jupyterlab/jupyterlab 4.1.x",
+      "checkpoint": "2025-04-12T15:52:27.500Z",
+      "remainingItems": 6,
+      "actualWeeks": 61.742279265873016,
+      "forecastWeeks": {
+        "p50": 32,
+        "p85": 80,
+        "p95": 156
+      },
+      "pit": 0.784,
+      "historyWeeks": 10
+    },
+    {
+      "label": "jupyterlab/jupyterlab 4.1.x",
+      "checkpoint": "2025-11-14T18:13:32.750Z",
+      "remainingItems": 4,
+      "actualWeeks": 30.871139632936508,
+      "forecastWeeks": {
+        "p50": 32,
+        "p85": 140,
+        "p95": 156
+      },
+      "pit": 0.48125,
+      "historyWeeks": 7
+    },
+    {
+      "label": "jupyterlab/jupyterlab 3.6.x",
+      "checkpoint": "2023-09-15T05:39:29.750Z",
+      "remainingItems": 12,
+      "actualWeeks": 143.94395213293652,
+      "forecastWeeks": {
+        "p50": 7.5,
+        "p85": 13.25,
+        "p95": 18.625
+      },
+      "pit": 1,
+      "historyWeeks": 12
+    },
+    {
+      "label": "jupyterlab/jupyterlab 3.6.x",
+      "checkpoint": "2024-08-16T02:31:10.500Z",
+      "remainingItems": 10,
+      "actualWeeks": 95.962634755291,
+      "forecastWeeks": {
+        "p50": 14.5,
+        "p85": 38.5,
+        "p95": 78.5
+      },
+      "pit": 0.96575,
+      "historyWeeks": 10
+    },
+    {
+      "label": "jupyterlab/jupyterlab 4.6.0",
+      "checkpoint": "2025-12-28T18:30:56.000Z",
+      "remainingItems": 30,
+      "actualWeeks": 24.58057705026455,
+      "forecastWeeks": {
+        "p50": 7.25,
+        "p85": 10.25,
+        "p95": 13.5
+      },
+      "pit": 0.99925,
+      "historyWeeks": 4
+    },
+    {
+      "label": "jupyterlab/jupyterlab 4.6.0",
+      "checkpoint": "2026-03-24T19:17:02.500Z",
+      "remainingItems": 31,
+      "actualWeeks": 12.290288525132276,
+      "forecastWeeks": {
+        "p50": 3.4285714285714284,
+        "p85": 4.75,
+        "p95": 5.666666666666667
+      },
+      "pit": 1,
+      "historyWeeks": 12
+    },
+    {
+      "label": "jupyterlab/jupyterlab 4.5.0",
+      "checkpoint": "2025-07-21T00:12:57.000Z",
+      "remainingItems": 23,
+      "actualWeeks": 25.905003306878307,
+      "forecastWeeks": {
+        "p50": 12,
+        "p85": 15.5,
+        "p95": 19
+      },
+      "pit": 0.99425,
+      "historyWeeks": 12
+    },
+    {
+      "label": "jupyterlab/jupyterlab 4.5.0",
+      "checkpoint": "2025-10-19T16:14:10.000Z",
+      "remainingItems": 12,
+      "actualWeeks": 12.952501653439153,
+      "forecastWeeks": {
+        "p50": 1.875,
+        "p85": 3.2727272727272725,
+        "p95": 4.5
+      },
+      "pit": 0.99975,
+      "historyWeeks": 10
+    },
+    {
+      "label": "jupyterlab/jupyterlab 4.4.0",
+      "checkpoint": "2024-12-02T04:32:29.500Z",
+      "remainingItems": 14,
+      "actualWeeks": 17.641591435185184,
+      "forecastWeeks": {
+        "p50": 13,
+        "p85": 26,
+        "p95": 38.333333333333336
+      },
+      "pit": 0.69225,
+      "historyWeeks": 8
+    },
+    {
+      "label": "jupyterlab/jupyterlab 4.4.0",
+      "checkpoint": "2025-02-01T22:26:06.750Z",
+      "remainingItems": 17,
+      "actualWeeks": 8.820795717592592,
+      "forecastWeeks": {
+        "p50": 4.5,
+        "p85": 6.5,
+        "p95": 8
+      },
+      "pit": 0.97175,
+      "historyWeeks": 12
+    },
+    {
+      "label": "jupyterlab/jupyterlab 4.3.0",
+      "checkpoint": "2024-06-01T04:13:58.250Z",
+      "remainingItems": 24,
+      "actualWeeks": 21.649093501984126,
+      "forecastWeeks": {
+        "p50": 4.444444444444445,
+        "p85": 12.444444444444445,
+        "p95": 19.555555555555557
+      },
+      "pit": 0.9585,
+      "historyWeeks": 2
+    },
+    {
+      "label": "jupyterlab/jupyterlab 4.3.0",
+      "checkpoint": "2024-07-21T16:34:55.500Z",
+      "remainingItems": 21,
+      "actualWeeks": 14.432729001322752,
+      "forecastWeeks": {
+        "p50": 5,
+        "p85": 8,
+        "p95": 10.5
+      },
+      "pit": 0.9895,
+      "historyWeeks": 9
+    },
+    {
+      "label": "jupyterlab/jupyterlab 4.3.0",
+      "checkpoint": "2024-09-10T04:55:52.750Z",
+      "remainingItems": 14,
+      "actualWeeks": 7.216364500661376,
+      "forecastWeeks": {
+        "p50": 2,
+        "p85": 3.2,
+        "p95": 4.111111111111111
+      },
+      "pit": 0.99875,
+      "historyWeeks": 12
+    },
+    {
+      "label": "jupyterlab/jupyterlab 4.2.0",
+      "checkpoint": "2024-03-17T22:42:47.750Z",
+      "remainingItems": 26,
+      "actualWeeks": 7.202505373677249,
+      "forecastWeeks": {
+        "p50": 8,
+        "p85": 10.75,
+        "p95": 13.666666666666666
+      },
+      "pit": 0.36425,
+      "historyWeeks": 4
+    },
+    {
+      "label": "jupyterlab/jupyterlab 4.1.0",
+      "checkpoint": "2023-06-14T17:17:26.500Z",
+      "remainingItems": 29,
+      "actualWeeks": 69.02176835317461,
+      "forecastWeeks": {
+        "p50": 156,
+        "p85": 156,
+        "p95": 156
+      },
+      "pit": 0.0115,
+      "historyWeeks": 10
+    },
+    {
+      "label": "jupyterlab/jupyterlab 4.1.0",
+      "checkpoint": "2023-11-22T18:30:35.000Z",
+      "remainingItems": 22,
+      "actualWeeks": 46.014512235449736,
+      "forecastWeeks": {
+        "p50": 4,
+        "p85": 5.833333333333333,
+        "p95": 7.4
+      },
+      "pit": 1,
+      "historyWeeks": 12
+    },
+    {
+      "label": "jupyterlab/jupyterlab 4.1.0",
+      "checkpoint": "2024-05-01T19:43:43.500Z",
+      "remainingItems": 1,
+      "actualWeeks": 23.007256117724868,
+      "forecastWeeks": {
+        "p50": 10.25,
+        "p85": 64.25,
+        "p95": 156
+      },
+      "pit": 0.678,
+      "historyWeeks": 12
+    },
+    {
+      "label": "jupyterlab/jupyterlab 3.5.x",
+      "checkpoint": "2022-11-06T03:30:15.000Z",
+      "remainingItems": 1,
+      "actualWeeks": 3.31625,
+      "forecastWeeks": {
+        "p50": 1,
+        "p85": 2.3333333333333335,
+        "p95": 5
+      },
+      "pit": 0.90575,
+      "historyWeeks": 3
+    },
+    {
+      "label": "jupyterlab/jupyterlab 3.4.x",
+      "checkpoint": "2022-06-09T10:46:49.000Z",
+      "remainingItems": 1,
+      "actualWeeks": 33.046190476190475,
+      "forecastWeeks": {
+        "p50": 0.14285714285714285,
+        "p85": 0.5,
+        "p95": 0.5
+      },
+      "pit": 1,
+      "historyWeeks": 5
+    },
+    {
+      "label": "jupyterlab/jupyterlab 3.4.x",
+      "checkpoint": "2022-08-25T13:22:01.000Z",
+      "remainingItems": 4,
+      "actualWeeks": 22.03079365079365,
+      "forecastWeeks": {
+        "p50": 0.8,
+        "p85": 1.3333333333333333,
+        "p95": 2.066666666666667
+      },
+      "pit": 1,
+      "historyWeeks": 12
+    },
+    {
+      "label": "jupyterlab/jupyterlab 3.4.x",
+      "checkpoint": "2022-11-10T15:57:13.000Z",
+      "remainingItems": 1,
+      "actualWeeks": 11.015396825396826,
+      "forecastWeeks": {
+        "p50": 0.3333333333333333,
+        "p85": 1.5,
+        "p95": 3.076923076923077
+      },
+      "pit": 0.99925,
+      "historyWeeks": 12
+    },
+    {
+      "label": "jupyterlab/jupyterlab 3.3.x",
+      "checkpoint": "2022-07-10T11:35:38.000Z",
+      "remainingItems": 1,
+      "actualWeeks": 79.34137896825396,
+      "forecastWeeks": {
+        "p50": 10.052631578947368,
+        "p85": 64.05263157894737,
+        "p95": 156
+      },
+      "pit": 0.876,
+      "historyWeeks": 12
+    },
+    {
+      "label": "jupyterlab/jupyterlab 3.2.x",
+      "checkpoint": "2022-03-16T08:09:09.500Z",
+      "remainingItems": 1,
+      "actualWeeks": 98.73556299603175,
+      "forecastWeeks": {
+        "p50": 1.1666666666666667,
+        "p85": 3.5,
+        "p95": 7.1
+      },
+      "pit": 1,
+      "historyWeeks": 12
+    },
+    {
+      "label": "grafana/grafana 10.0.3",
+      "checkpoint": "2023-07-18T16:10:35.500Z",
+      "remainingItems": 3,
+      "actualWeeks": 0.11822337962962963,
+      "forecastWeeks": {
+        "p50": 2.3333333333333335,
+        "p85": 8.088235294117647,
+        "p95": 15.5
+      },
+      "pit": 0.07525,
+      "historyWeeks": 12
+    },
+    {
+      "label": "grafana/grafana 10.0.3",
+      "checkpoint": "2023-07-19T01:53:30.000Z",
+      "remainingItems": 2,
+      "actualWeeks": 0.08748842592592593,
+      "forecastWeeks": {
+        "p50": 2.08,
+        "p85": 7.0588235294117645,
+        "p95": 14
+      },
+      "pit": 0.157,
+      "historyWeeks": 12
+    },
+    {
+      "label": "grafana/grafana 10.0.3",
+      "checkpoint": "2023-07-19T11:36:24.500Z",
+      "remainingItems": 2,
+      "actualWeeks": 0.029660218253968255,
+      "forecastWeeks": {
+        "p50": 2.08,
+        "p85": 7.0588235294117645,
+        "p95": 14
+      },
+      "pit": 0,
+      "historyWeeks": 12
+    },
+    {
+      "label": "grafana/grafana 8.5.0",
+      "checkpoint": "2022-04-13T10:50:35.500Z",
+      "remainingItems": 31,
+      "actualWeeks": 1.0485061177248678,
+      "forecastWeeks": {
+        "p50": 0.5,
+        "p85": 0.5,
+        "p95": 0.5
+      },
+      "pit": 1,
+      "historyWeeks": 1
+    },
+    {
+      "label": "grafana/grafana 8.5.0",
+      "checkpoint": "2022-04-17T10:22:03.750Z",
+      "remainingItems": 25,
+      "actualWeeks": 0.4799078207671958,
+      "forecastWeeks": {
+        "p50": 0.4032258064516129,
+        "p85": 0.4032258064516129,
+        "p95": 0.4032258064516129
+      },
+      "pit": 1,
+      "historyWeeks": 1
+    },
+    {
+      "label": "grafana/grafana 8.3.7",
+      "checkpoint": "2022-02-14T05:56:01.250Z",
+      "remainingItems": 1,
+      "actualWeeks": 0.1846209490740741,
+      "forecastWeeks": {
+        "p50": 0.07142857142857142,
+        "p85": 0.07142857142857142,
+        "p95": 0.07142857142857142
+      },
+      "pit": 1,
+      "historyWeeks": 1
+    },
+    {
+      "label": "grafana/grafana 8.3.7",
+      "checkpoint": "2022-02-23T23:01:37.750Z",
+      "remainingItems": 1,
+      "actualWeeks": 0.6392993551587302,
+      "forecastWeeks": {
+        "p50": 0.07142857142857142,
+        "p85": 0.16666666666666666,
+        "p95": 0.16666666666666666
+      },
+      "pit": 1,
+      "historyWeeks": 2
+    },
+    {
+      "label": "grafana/grafana 8.3.0",
+      "checkpoint": "2021-11-26T04:31:04.750Z",
+      "remainingItems": 15,
+      "actualWeeks": 0.5056402943121693,
+      "forecastWeeks": {
+        "p50": 15,
+        "p85": 15,
+        "p95": 15
+      },
+      "pit": 0,
+      "historyWeeks": 2
+    },
+    {
+      "label": "grafana/grafana 8.3.0",
+      "checkpoint": "2021-11-27T15:27:53.500Z",
+      "remainingItems": 16,
+      "actualWeeks": 0.3936532738095238,
+      "forecastWeeks": {
+        "p50": 16,
+        "p85": 16,
+        "p95": 16
+      },
+      "pit": 0,
+      "historyWeeks": 2
+    },
+    {
+      "label": "grafana/grafana 8.3.0",
+      "checkpoint": "2021-11-29T02:24:42.250Z",
+      "remainingItems": 17,
+      "actualWeeks": 0.1856361607142857,
+      "forecastWeeks": {
+        "p50": 2.7142857142857144,
+        "p85": 11.285714285714286,
+        "p95": 17
+      },
+      "pit": 0,
+      "historyWeeks": 3
+    },
+    {
+      "label": "grafana/grafana 8.3.0-beta2",
+      "checkpoint": "2021-11-24T10:02:43.000Z",
+      "remainingItems": 31,
+      "actualWeeks": 0.8552099867724867,
+      "forecastWeeks": {
+        "p50": 0.7560975609756098,
+        "p85": 0.7560975609756098,
+        "p95": 0.7560975609756098
+      },
+      "pit": 1,
+      "historyWeeks": 1
+    },
+    {
+      "label": "grafana/grafana 8.3.0-beta2",
+      "checkpoint": "2021-11-27T09:52:58.500Z",
+      "remainingItems": 1,
+      "actualWeeks": 0.42760499338624336,
+      "forecastWeeks": {
+        "p50": 0.024390243902439025,
+        "p85": 0.024390243902439025,
+        "p95": 0.024390243902439025
+      },
+      "pit": 1,
+      "historyWeeks": 1
+    },
+    {
+      "label": "grafana/grafana 8.0.0",
+      "checkpoint": "2021-07-06T00:36:12.750Z",
+      "remainingItems": 2,
+      "actualWeeks": 16.365266617063494,
+      "forecastWeeks": {
+        "p50": 1.005586592178771,
+        "p85": 2.2,
+        "p95": 3.4
+      },
+      "pit": 0.99975,
+      "historyWeeks": 8
+    },
+    {
+      "label": "grafana/grafana 8.0.0",
+      "checkpoint": "2021-08-13T05:03:30.500Z",
+      "remainingItems": 1,
+      "actualWeeks": 10.910177744708994,
+      "forecastWeeks": {
+        "p50": 1,
+        "p85": 3,
+        "p95": 5.005586592178771
+      },
+      "pit": 0.9935,
+      "historyWeeks": 12
+    },
+    {
+      "label": "grafana/grafana 8.0.0",
+      "checkpoint": "2021-09-20T09:30:48.250Z",
+      "remainingItems": 1,
+      "actualWeeks": 5.455088872354497,
+      "forecastWeeks": {
+        "p50": 9.5,
+        "p85": 55.5,
+        "p95": 156
+      },
+      "pit": 0.353,
+      "historyWeeks": 11
+    },
+    {
+      "label": "grafana/grafana 7.3.5",
+      "checkpoint": "2020-12-02T00:43:58.000Z",
+      "remainingItems": 5,
+      "actualWeeks": 0.07126322751322751,
+      "forecastWeeks": {
+        "p50": 0.5555555555555556,
+        "p85": 0.5555555555555556,
+        "p95": 0.5555555555555556
+      },
+      "pit": 0,
+      "historyWeeks": 1
+    },
+    {
+      "label": "grafana/grafana 7.3.5",
+      "checkpoint": "2020-12-05T20:23:28.000Z",
+      "remainingItems": 1,
+      "actualWeeks": 0.3763558201058201,
+      "forecastWeeks": {
+        "p50": 0.1111111111111111,
+        "p85": 0.1111111111111111,
+        "p95": 0.1111111111111111
+      },
+      "pit": 1,
+      "historyWeeks": 1
+    },
+    {
+      "label": "grafana/grafana 7.3.0-beta2",
+      "checkpoint": "2020-10-19T21:21:27.000Z",
+      "remainingItems": 8,
+      "actualWeeks": 0.3441468253968254,
+      "forecastWeeks": {
+        "p50": 0.5333333333333333,
+        "p85": 0.5333333333333333,
+        "p95": 0.5333333333333333
+      },
+      "pit": 0,
+      "historyWeeks": 1
+    },
+    {
+      "label": "grafana/grafana 7.3.0-beta1",
+      "checkpoint": "2020-09-23T22:09:56.500Z",
+      "remainingItems": 41,
+      "actualWeeks": 2.9531506283068785,
+      "forecastWeeks": {
+        "p50": 13.666666666666666,
+        "p85": 13.666666666666666,
+        "p95": 13.666666666666666
+      },
+      "pit": 0,
+      "historyWeeks": 2
+    },
+    {
+      "label": "grafana/grafana 7.3.0-beta1",
+      "checkpoint": "2020-10-04T17:08:24.750Z",
+      "remainingItems": 41,
+      "actualWeeks": 1.5070903604497354,
+      "forecastWeeks": {
+        "p50": 4.333333333333333,
+        "p85": 11.258064516129032,
+        "p95": 13.666666666666666
+      },
+      "pit": 0.17625,
+      "historyWeeks": 3
+    },
+    {
+      "label": "home-assistant/frontend 2026.11",
+      "checkpoint": "2026-11-03T00:29:09.500Z",
+      "remainingItems": 10,
+      "actualWeeks": 3.211307043650794,
+      "forecastWeeks": {
+        "p50": 0.45454545454545453,
+        "p85": 0.45454545454545453,
+        "p95": 0.45454545454545453
+      },
+      "pit": 1,
+      "historyWeeks": 1
+    },
+    {
+      "label": "home-assistant/frontend 2026.11",
+      "checkpoint": "2026-11-10T12:19:09.000Z",
+      "remainingItems": 2,
+      "actualWeeks": 2.1408713624338622,
+      "forecastWeeks": {
+        "p50": 0.045454545454545456,
+        "p85": 0.09090909090909091,
+        "p95": 0.09090909090909091
+      },
+      "pit": 1,
+      "historyWeeks": 2
+    },
+    {
+      "label": "home-assistant/frontend 2026.11",
+      "checkpoint": "2026-11-18T00:09:08.500Z",
+      "remainingItems": 1,
+      "actualWeeks": 1.0704356812169311,
+      "forecastWeeks": {
+        "p50": 0.045454545454545456,
+        "p85": 0.1111111111111111,
+        "p95": 0.1111111111111111
+      },
+      "pit": 1,
+      "historyWeeks": 3
+    },
+    {
+      "label": "home-assistant/frontend 2026.10",
+      "checkpoint": "2026-10-07T00:19:04.250Z",
+      "remainingItems": 4,
+      "actualWeeks": 0.04693245701058201,
+      "forecastWeeks": {
+        "p50": 0.2,
+        "p85": 0.2,
+        "p95": 0.2
+      },
+      "pit": 0,
+      "historyWeeks": 1
+    },
+    {
+      "label": "home-assistant/frontend 2026.10",
+      "checkpoint": "2026-10-14T03:09:30.500Z",
+      "remainingItems": 1,
+      "actualWeeks": 2.0338169642857142,
+      "forecastWeeks": {
+        "p50": 0.0136986301369863,
+        "p85": 0.05,
+        "p95": 0.05
+      },
+      "pit": 1,
+      "historyWeeks": 2
+    },
+    {
+      "label": "home-assistant/frontend 2026.10",
+      "checkpoint": "2026-10-21T05:59:56.750Z",
+      "remainingItems": 1,
+      "actualWeeks": 1.0169084821428571,
+      "forecastWeeks": {
+        "p50": 0.05,
+        "p85": 0.16666666666666666,
+        "p95": 0.16666666666666666
+      },
+      "pit": 1,
+      "historyWeeks": 3
+    },
+    {
+      "label": "home-assistant/frontend 2026.8",
+      "checkpoint": "2026-08-08T02:44:46.750Z",
+      "remainingItems": 1,
+      "actualWeeks": 0.3146862599206349,
+      "forecastWeeks": {
+        "p50": 0.05,
+        "p85": 0.05,
+        "p95": 0.05
+      },
+      "pit": 1,
+      "historyWeeks": 1
+    },
+    {
+      "label": "home-assistant/frontend 2026.7",
+      "checkpoint": "2026-06-30T19:35:50.750Z",
+      "remainingItems": 1,
+      "actualWeeks": 0.09487475198412698,
+      "forecastWeeks": {
+        "p50": 0.06666666666666667,
+        "p85": 0.06666666666666667,
+        "p95": 0.06666666666666667
+      },
+      "pit": 1,
+      "historyWeeks": 1
+    },
+    {
+      "label": "home-assistant/frontend 2026.7",
+      "checkpoint": "2026-07-09T22:45:00.500Z",
+      "remainingItems": 1,
+      "actualWeeks": 1.5173156415343916,
+      "forecastWeeks": {
+        "p50": 0.06666666666666667,
+        "p85": 0.07142857142857142,
+        "p95": 0.07142857142857142
+      },
+      "pit": 1,
+      "historyWeeks": 2
+    },
+    {
+      "label": "home-assistant/frontend 2026.7",
+      "checkpoint": "2026-07-19T01:54:10.250Z",
+      "remainingItems": 2,
+      "actualWeeks": 0.46913814484126987,
+      "forecastWeeks": {
+        "p50": 0.13333333333333333,
+        "p85": 0.14285714285714285,
+        "p95": 0.14285714285714285
+      },
+      "pit": 1,
+      "historyWeeks": 3
+    },
+    {
+      "label": "home-assistant/frontend 2026.6",
+      "checkpoint": "2026-06-01T04:34:11.250Z",
+      "remainingItems": 5,
+      "actualWeeks": 0.16598503637566137,
+      "forecastWeeks": {
+        "p50": 0.2777777777777778,
+        "p85": 0.2777777777777778,
+        "p95": 0.2777777777777778
+      },
+      "pit": 0,
+      "historyWeeks": 1
+    },
+    {
+      "label": "home-assistant/frontend 2026.6",
+      "checkpoint": "2026-06-11T20:53:57.750Z",
+      "remainingItems": 1,
+      "actualWeeks": 0.7628856646825397,
+      "forecastWeeks": {
+        "p50": 0.03333333333333333,
+        "p85": 0.05555555555555555,
+        "p95": 0.05555555555555555
+      },
+      "pit": 1,
+      "historyWeeks": 2
+    },
+    {
+      "label": "home-assistant/frontend 2026.5",
+      "checkpoint": "2026-05-17T05:35:20.500Z",
+      "remainingItems": 2,
+      "actualWeeks": 7.570265376984127,
+      "forecastWeeks": {
+        "p50": 0.05128205128205128,
+        "p85": 0.2222222222222222,
+        "p95": 0.2222222222222222
+      },
+      "pit": 1,
+      "historyWeeks": 2
+    },
+    {
+      "label": "home-assistant/frontend 2026.5",
+      "checkpoint": "2026-06-03T21:31:26.000Z",
+      "remainingItems": 1,
+      "actualWeeks": 5.046843584656084,
+      "forecastWeeks": {
+        "p50": 0.16666666666666666,
+        "p85": 1.1111111111111112,
+        "p95": 2.111111111111111
+      },
+      "pit": 0.9925,
+      "historyWeeks": 5
+    },
+    {
+      "label": "home-assistant/frontend 2026.5",
+      "checkpoint": "2026-06-21T13:27:31.500Z",
+      "remainingItems": 1,
+      "actualWeeks": 2.523421792328042,
+      "forecastWeeks": {
+        "p50": 0.25,
+        "p85": 2.1666666666666665,
+        "p95": 4.25
+      },
+      "pit": 0.881,
+      "historyWeeks": 7
+    },
+    {
+      "label": "home-assistant/frontend 2026.4",
+      "checkpoint": "2026-05-05T17:58:05.250Z",
+      "remainingItems": 1,
+      "actualWeeks": 17.526409970238095,
+      "forecastWeeks": {
+        "p50": 0.08333333333333333,
+        "p85": 1,
+        "p95": 1
+      },
+      "pit": 1,
+      "historyWeeks": 6
+    },
+    {
+      "label": "home-assistant/frontend 2026.4",
+      "checkpoint": "2026-06-15T15:26:49.500Z",
+      "remainingItems": 1,
+      "actualWeeks": 11.684273313492064,
+      "forecastWeeks": {
+        "p50": 1,
+        "p85": 3,
+        "p95": 5.04
+      },
+      "pit": 0.99625,
+      "historyWeeks": 12
+    },
+    {
+      "label": "home-assistant/frontend 2026.4",
+      "checkpoint": "2026-07-26T12:55:33.750Z",
+      "remainingItems": 1,
+      "actualWeeks": 5.842136656746032,
+      "forecastWeeks": {
+        "p50": 11,
+        "p85": 65,
+        "p95": 156
+      },
+      "pit": 0.32775,
+      "historyWeeks": 12
+    },
+    {
+      "label": "home-assistant/frontend 2026.3",
+      "checkpoint": "2026-03-22T04:10:04.750Z",
+      "remainingItems": 2,
+      "actualWeeks": 10.909324156746031,
+      "forecastWeeks": {
+        "p50": 0.06896551724137931,
+        "p85": 0.2,
+        "p95": 0.2
+      },
+      "pit": 1,
+      "historyWeeks": 3
+    },
+    {
+      "label": "home-assistant/frontend 2026.3",
+      "checkpoint": "2026-04-16T15:05:24.500Z",
+      "remainingItems": 1,
+      "actualWeeks": 7.272882771164022,
+      "forecastWeeks": {
+        "p50": 0.1,
+        "p85": 1.1,
+        "p95": 3.033333333333333
+      },
+      "pit": 0.99575,
+      "historyWeeks": 7
+    },
+    {
+      "label": "home-assistant/frontend 2026.3",
+      "checkpoint": "2026-05-12T02:00:44.250Z",
+      "remainingItems": 1,
+      "actualWeeks": 3.636441385582011,
+      "forecastWeeks": {
+        "p50": 1.0344827586206897,
+        "p85": 3.0714285714285716,
+        "p95": 6.0344827586206895
+      },
+      "pit": 0.88375,
+      "historyWeeks": 11
+    },
+    {
+      "label": "home-assistant/frontend 2026.2",
+      "checkpoint": "2026-02-02T22:54:36.750Z",
+      "remainingItems": 3,
+      "actualWeeks": 0.3446812996031746,
+      "forecastWeeks": {
+        "p50": 0.08571428571428572,
+        "p85": 0.08571428571428572,
+        "p95": 0.08571428571428572
+      },
+      "pit": 1,
+      "historyWeeks": 1
+    },
+    {
+      "label": "home-assistant/frontend 2026.2",
+      "checkpoint": "2026-02-08T10:48:36.500Z",
+      "remainingItems": 5,
+      "actualWeeks": 1.5702372685185184,
+      "forecastWeeks": {
+        "p50": 0.14285714285714285,
+        "p85": 0.14285714285714285,
+        "p95": 0.14285714285714285
+      },
+      "pit": 1,
+      "historyWeeks": 1
+    },
+    {
+      "label": "home-assistant/frontend 2026.2",
+      "checkpoint": "2026-02-13T22:42:36.250Z",
+      "remainingItems": 2,
+      "actualWeeks": 0.7851186342592592,
+      "forecastWeeks": {
+        "p50": 0.045454545454545456,
+        "p85": 0.05714285714285714,
+        "p95": 0.05714285714285714
+      },
+      "pit": 1,
+      "historyWeeks": 2
+    },
+    {
+      "label": "home-assistant/frontend 2026.1",
+      "checkpoint": "2026-01-17T11:24:03.000Z",
+      "remainingItems": 1,
+      "actualWeeks": 18.90140376984127,
+      "forecastWeeks": {
+        "p50": 0.025,
+        "p85": 0.07142857142857142,
+        "p95": 0.07142857142857142
+      },
+      "pit": 1,
+      "historyWeeks": 2
+    },
+    {
+      "label": "home-assistant/frontend 2026.1",
+      "checkpoint": "2026-03-02T13:52:46.000Z",
+      "remainingItems": 1,
+      "actualWeeks": 12.600935846560846,
+      "forecastWeeks": {
+        "p50": 1.0769230769230769,
+        "p85": 6.025,
+        "p95": 11.076923076923077
+      },
+      "pit": 0.95925,
+      "historyWeeks": 9
+    },
+    {
+      "label": "home-assistant/frontend 2025.12",
+      "checkpoint": "2025-12-06T17:34:43.500Z",
+      "remainingItems": 3,
+      "actualWeeks": 1.8583936838624338,
+      "forecastWeeks": {
+        "p50": 0.07692307692307693,
+        "p85": 0.07692307692307693,
+        "p95": 0.07692307692307693
+      },
+      "pit": 1,
+      "historyWeeks": 1
+    },
+    {
+      "label": "home-assistant/frontend 2025.12",
+      "checkpoint": "2025-12-13T05:41:01.750Z",
+      "remainingItems": 1,
+      "actualWeeks": 0.9291968419312169,
+      "forecastWeeks": {
+        "p50": 0.013888888888888888,
+        "p85": 0.02564102564102564,
+        "p95": 0.02564102564102564
+      },
+      "pit": 1,
+      "historyWeeks": 2
+    },
+    {
+      "label": "home-assistant/frontend 2025.11",
+      "checkpoint": "2025-11-08T03:10:32.000Z",
+      "remainingItems": 1,
+      "actualWeeks": 0.3386888227513227,
+      "forecastWeeks": {
+        "p50": 0.0625,
+        "p85": 0.0625,
+        "p95": 0.0625
+      },
+      "pit": 1,
+      "historyWeeks": 1
+    },
+    {
+      "label": "home-assistant/frontend 2025.10",
+      "checkpoint": "2025-10-22T21:20:48.500Z",
+      "remainingItems": 1,
+      "actualWeeks": 12.098330853174604,
+      "forecastWeeks": {
+        "p50": 0.05263157894736842,
+        "p85": 0.5,
+        "p95": 0.5
+      },
+      "pit": 1,
+      "historyWeeks": 4
+    },
+    {
+      "label": "home-assistant/frontend 2025.10",
+      "checkpoint": "2025-11-20T02:51:12.000Z",
+      "remainingItems": 1,
+      "actualWeeks": 8.065553902116402,
+      "forecastWeeks": {
+        "p50": 0.5,
+        "p85": 3.0384615384615383,
+        "p95": 5.5
+      },
+      "pit": 0.977,
+      "historyWeeks": 8
+    },
+    {
+      "label": "home-assistant/frontend 2025.10",
+      "checkpoint": "2025-12-18T08:21:35.500Z",
+      "remainingItems": 1,
+      "actualWeeks": 4.032776951058201,
+      "forecastWeeks": {
+        "p50": 1.5,
+        "p85": 5.142857142857143,
+        "p95": 10.5
+      },
+      "pit": 0.76275,
+      "historyWeeks": 12
+    },
+    {
+      "label": "home-assistant/frontend 2025.9",
+      "checkpoint": "2025-10-14T23:55:18.250Z",
+      "remainingItems": 1,
+      "actualWeeks": 20.81379092261905,
+      "forecastWeeks": {
+        "p50": 1,
+        "p85": 2.0588235294117645,
+        "p95": 5
+      },
+      "pit": 0.9995,
+      "historyWeeks": 7
+    },
+    {
+      "label": "home-assistant/frontend 2025.9",
+      "checkpoint": "2025-12-02T13:29:38.500Z",
+      "remainingItems": 1,
+      "actualWeeks": 13.875860615079365,
+      "forecastWeeks": {
+        "p50": 4.0588235294117645,
+        "p85": 16,
+        "p95": 36.05882352941177
+      },
+      "pit": 0.8195,
+      "historyWeeks": 12
+    },
+    {
+      "label": "astropy/astropy v7.2.4",
+      "checkpoint": "2026-10-24T11:43:30.750Z",
+      "remainingItems": 3,
+      "actualWeeks": 3.3090215773809524,
+      "forecastWeeks": {
+        "p50": 3.3,
+        "p85": 10.3,
+        "p95": 21.2
+      },
+      "pit": 0.5295,
+      "historyWeeks": 5
+    },
+    {
+      "label": "astropy/astropy v7.2.4",
+      "checkpoint": "2026-11-01T12:54:35.500Z",
+      "remainingItems": 3,
+      "actualWeeks": 2.15911292989418,
+      "forecastWeeks": {
+        "p50": 1.3,
+        "p85": 6,
+        "p95": 11.3
+      },
+      "pit": 0.579,
+      "historyWeeks": 6
+    },
+    {
+      "label": "astropy/astropy v7.2.4",
+      "checkpoint": "2026-11-09T14:05:40.250Z",
+      "remainingItems": 4,
+      "actualWeeks": 1.0592042824074075,
+      "forecastWeeks": {
+        "p50": 0.8,
+        "p85": 3.2,
+        "p95": 5.6
+      },
+      "pit": 0.50075,
+      "historyWeeks": 8
+    },
+    {
+      "label": "astropy/astropy v8.0.2",
+      "checkpoint": "2026-07-31T21:22:57.750Z",
+      "remainingItems": 1,
+      "actualWeeks": 5.540572503306878,
+      "forecastWeeks": {
+        "p50": 1.5,
+        "p85": 10.5,
+        "p95": 38.5
+      },
+      "pit": 0.76425,
+      "historyWeeks": 3
+    },
+    {
+      "label": "astropy/astropy v8.0.2",
+      "checkpoint": "2026-08-26T03:18:44.500Z",
+      "remainingItems": 2,
+      "actualWeeks": 2.3440633267195765,
+      "forecastWeeks": {
+        "p50": 1.3333333333333333,
+        "p85": 3.6666666666666665,
+        "p95": 6.333333333333333
+      },
+      "pit": 0.73625,
+      "historyWeeks": 7
+    },
+    {
+      "label": "astropy/astropy v8.0.2",
+      "checkpoint": "2026-09-20T09:14:31.250Z",
+      "remainingItems": 1,
+      "actualWeeks": 2.3587644675925925,
+      "forecastWeeks": {
+        "p50": 1,
+        "p85": 2.3333333333333335,
+        "p95": 4.142857142857143
+      },
+      "pit": 0.85975,
+      "historyWeeks": 10
+    },
+    {
+      "label": "astropy/astropy v7.2.3",
+      "checkpoint": "2026-07-31T21:26:24.250Z",
+      "remainingItems": 2,
+      "actualWeeks": 10.724743303571428,
+      "forecastWeeks": {
+        "p50": 0.2,
+        "p85": 0.3333333333333333,
+        "p95": 0.3333333333333333
+      },
+      "pit": 1,
+      "historyWeeks": 3
+    },
+    {
+      "label": "astropy/astropy v8.0.1",
+      "checkpoint": "2026-06-23T03:54:06.000Z",
+      "remainingItems": 3,
+      "actualWeeks": 1.0697453703703703,
+      "forecastWeeks": {
+        "p50": 0.3,
+        "p85": 0.3,
+        "p95": 0.3
+      },
+      "pit": 1,
+      "historyWeeks": 1
+    },
+    {
+      "label": "astropy/astropy v8.0.1",
+      "checkpoint": "2026-06-29T01:07:36.500Z",
+      "remainingItems": 3,
+      "actualWeeks": 0.22911954365079365,
+      "forecastWeeks": {
+        "p50": 0.3,
+        "p85": 0.5,
+        "p95": 0.5
+      },
+      "pit": 0,
+      "historyWeeks": 2
+    },
+    {
+      "label": "astropy/astropy v7.2.2",
+      "checkpoint": "2026-06-26T05:24:36.000Z",
+      "remainingItems": 1,
+      "actualWeeks": 0.5931051587301587,
+      "forecastWeeks": {
+        "p50": 0.09090909090909091,
+        "p85": 0.09090909090909091,
+        "p95": 0.09090909090909091
+      },
+      "pit": 1,
+      "historyWeeks": 1
+    },
+    {
+      "label": "astropy/astropy v7.2.2",
+      "checkpoint": "2026-06-30T13:53:01.000Z",
+      "remainingItems": 1,
+      "actualWeeks": 0.26674107142857145,
+      "forecastWeeks": {
+        "p50": 0.07142857142857142,
+        "p85": 0.09090909090909091,
+        "p95": 0.09090909090909091
+      },
+      "pit": 1,
+      "historyWeeks": 2
+    },
+    {
+      "label": "astropy/astropy v7.2.1",
+      "checkpoint": "2026-01-15T17:10:27.500Z",
+      "remainingItems": 11,
+      "actualWeeks": 21.11569527116402,
+      "forecastWeeks": {
+        "p50": 1.8888888888888888,
+        "p85": 3.125,
+        "p95": 4.111111111111111
+      },
+      "pit": 1,
+      "historyWeeks": 7
+    },
+    {
+      "label": "astropy/astropy v7.2.1",
+      "checkpoint": "2026-03-07T08:10:12.000Z",
+      "remainingItems": 12,
+      "actualWeeks": 13.883578042328041,
+      "forecastWeeks": {
+        "p50": 1.5,
+        "p85": 2.4,
+        "p95": 3.25
+      },
+      "pit": 1,
+      "historyWeeks": 12
+    },
+    {
+      "label": "astropy/astropy v7.2.1",
+      "checkpoint": "2026-04-26T23:09:56.500Z",
+      "remainingItems": 9,
+      "actualWeeks": 6.651460813492063,
+      "forecastWeeks": {
+        "p50": 1,
+        "p85": 1.625,
+        "p95": 2.3076923076923075
+      },
+      "pit": 0.99925,
+      "historyWeeks": 12
+    },
+    {
+      "label": "astropy/astropy v7.2.0",
+      "checkpoint": "2025-06-10T19:09:37.750Z",
+      "remainingItems": 20,
+      "actualWeeks": 20.97787574404762,
+      "forecastWeeks": {
+        "p50": 4.5,
+        "p85": 6.833333333333333,
+        "p95": 8.333333333333334
+      },
+      "pit": 1,
+      "historyWeeks": 7
+    },
+    {
+      "label": "astropy/astropy v7.2.0",
+      "checkpoint": "2025-08-05T19:24:07.500Z",
+      "remainingItems": 28,
+      "actualWeeks": 14.84452628968254,
+      "forecastWeeks": {
+        "p50": 4,
+        "p85": 5.25,
+        "p95": 6.2
+      },
+      "pit": 1,
+      "historyWeeks": 12
+    },
+    {
+      "label": "astropy/astropy v7.2.0",
+      "checkpoint": "2025-09-30T19:38:37.250Z",
+      "remainingItems": 21,
+      "actualWeeks": 6.843088210978836,
+      "forecastWeeks": {
+        "p50": 3.2857142857142856,
+        "p85": 3.8,
+        "p95": 4.142857142857143
+      },
+      "pit": 1,
+      "historyWeeks": 12
+    },
+    {
+      "label": "astropy/astropy v7.1.2",
+      "checkpoint": "2025-10-20T03:04:47.500Z",
+      "remainingItems": 3,
+      "actualWeeks": 0.331432705026455,
+      "forecastWeeks": {
+        "p50": 0.21428571428571427,
+        "p85": 1.5,
+        "p95": 1.5
+      },
+      "pit": 0.5045,
+      "historyWeeks": 2
+    },
+    {
+      "label": "astropy/astropy v7.1.2",
+      "checkpoint": "2025-10-29T16:29:22.000Z",
+      "remainingItems": 2,
+      "actualWeeks": 0.28206349206349207,
+      "forecastWeeks": {
+        "p50": 0.18181818181818182,
+        "p85": 1,
+        "p95": 1
+      },
+      "pit": 0.66675,
+      "historyWeeks": 3
+    },
+    {
+      "label": "astropy/astropy v7.1.1",
+      "checkpoint": "2025-06-19T11:27:38.250Z",
+      "remainingItems": 6,
+      "actualWeeks": 15.598810763888888,
+      "forecastWeeks": {
+        "p50": 1.2,
+        "p85": 2,
+        "p95": 2.5
+      },
+      "pit": 1,
+      "historyWeeks": 5
+    },
+    {
+      "label": "astropy/astropy v7.1.1",
+      "checkpoint": "2025-07-27T06:36:56.500Z",
+      "remainingItems": 10,
+      "actualWeeks": 10.199078207671958,
+      "forecastWeeks": {
+        "p50": 1,
+        "p85": 1.6666666666666665,
+        "p95": 2.5
+      },
+      "pit": 1,
+      "historyWeeks": 10
+    },
+    {
+      "label": "astropy/astropy v7.1.1",
+      "checkpoint": "2025-09-03T01:46:14.750Z",
+      "remainingItems": 6,
+      "actualWeeks": 4.799345651455027,
+      "forecastWeeks": {
+        "p50": 0.6,
+        "p85": 1.3076923076923077,
+        "p95": 1.6666666666666665
+      },
+      "pit": 1,
+      "historyWeeks": 12
+    },
+    {
+      "label": "astropy/astropy v7.1.0",
+      "checkpoint": "2024-11-23T03:03:20.750Z",
+      "remainingItems": 14,
+      "actualWeeks": 20.927513640873016,
+      "forecastWeeks": {
+        "p50": 1.5,
+        "p85": 2,
+        "p95": 2
+      },
+      "pit": 1,
+      "historyWeeks": 3
+    },
+    {
+      "label": "astropy/astropy v7.1.0",
+      "checkpoint": "2025-01-21T14:42:54.500Z",
+      "remainingItems": 14,
+      "actualWeeks": 13.548373842592593,
+      "forecastWeeks": {
+        "p50": 1.6,
+        "p85": 2.2857142857142856,
+        "p95": 2.7142857142857144
+      },
+      "pit": 1,
+      "historyWeeks": 12
+    },
+    {
+      "label": "astropy/astropy v7.1.0",
+      "checkpoint": "2025-03-22T02:22:28.250Z",
+      "remainingItems": 14,
+      "actualWeeks": 5.322691385582011,
+      "forecastWeeks": {
+        "p50": 2,
+        "p85": 3,
+        "p95": 3.8
+      },
+      "pit": 0.99825,
+      "historyWeeks": 12
+    },
+    {
+      "label": "astropy/astropy v7.0.2",
+      "checkpoint": "2025-03-02T12:50:37.250Z",
+      "remainingItems": 4,
+      "actualWeeks": 5.7384122850529105,
+      "forecastWeeks": {
+        "p50": 0.6666666666666666,
+        "p85": 0.8,
+        "p95": 0.8
+      },
+      "pit": 1,
+      "historyWeeks": 3
+    },
+    {
+      "label": "astropy/astropy v7.0.2",
+      "checkpoint": "2025-03-26T07:18:47.500Z",
+      "remainingItems": 4,
+      "actualWeeks": 3.795066964285714,
+      "forecastWeeks": {
+        "p50": 0.6666666666666666,
+        "p85": 0.8,
+        "p95": 0.8
+      },
+      "pit": 1,
+      "historyWeeks": 7
+    },
+    {
+      "label": "astropy/astropy v7.0.2",
+      "checkpoint": "2025-04-19T01:46:57.750Z",
+      "remainingItems": 3,
+      "actualWeeks": 0.3994150958994709,
+      "forecastWeeks": {
+        "p50": 0.5,
+        "p85": 0.75,
+        "p95": 1.1666666666666667
+      },
+      "pit": 0.3035,
+      "historyWeeks": 10
+    },
+    {
+      "label": "astropy/astropy v7.0.1",
+      "checkpoint": "2024-12-16T21:28:31.000Z",
+      "remainingItems": 3,
+      "actualWeeks": 7.416908068783068,
+      "forecastWeeks": {
+        "p50": 0.25,
+        "p85": 1.0833333333333333,
+        "p95": 1.5
+      },
+      "pit": 1,
+      "historyWeeks": 4
+    },
+    {
+      "label": "astropy/astropy v7.0.1",
+      "checkpoint": "2025-01-11T21:23:35.500Z",
+      "remainingItems": 8,
+      "actualWeeks": 3.703110945767196,
+      "forecastWeeks": {
+        "p50": 1.3333333333333333,
+        "p85": 2.5,
+        "p95": 3.6
+      },
+      "pit": 0.9535,
+      "historyWeeks": 7
+    },
+    {
+      "label": "astropy/astropy v6.1.5",
+      "checkpoint": "2024-10-09T03:25:29.750Z",
+      "remainingItems": 4,
+      "actualWeeks": 2.785440228174603,
+      "forecastWeeks": {
+        "p50": 0.5714285714285714,
+        "p85": 1,
+        "p95": 1
+      },
+      "pit": 1,
+      "historyWeeks": 2
+    },
+    {
+      "label": "astropy/astropy v6.1.5",
+      "checkpoint": "2024-10-20T08:17:52.500Z",
+      "remainingItems": 1,
+      "actualWeeks": 1.185005787037037,
+      "forecastWeeks": {
+        "p50": 0.14285714285714285,
+        "p85": 0.25,
+        "p95": 0.25
+      },
+      "pit": 1,
+      "historyWeeks": 3
+    },
+    {
+      "label": "astropy/astropy v6.1.5",
+      "checkpoint": "2024-10-31T13:10:15.250Z",
+      "remainingItems": 3,
+      "actualWeeks": 0.7227492559523809,
+      "forecastWeeks": {
+        "p50": 0.375,
+        "p85": 0.75,
+        "p95": 0.75
+      },
+      "pit": 0.79925,
+      "historyWeeks": 5
+    },
+    {
+      "label": "astropy/astropy v6.1.4",
+      "checkpoint": "2024-09-13T03:33:39.500Z",
+      "remainingItems": 6,
+      "actualWeeks": 1.6786069775132275,
+      "forecastWeeks": {
+        "p50": 0.8571428571428571,
+        "p85": 0.8571428571428571,
+        "p95": 0.8571428571428571
+      },
+      "pit": 1,
+      "historyWeeks": 1
+    },
+    {
+      "label": "astropy/astropy v6.1.4",
+      "checkpoint": "2024-09-19T22:34:38.750Z",
+      "remainingItems": 2,
+      "actualWeeks": 0.926557953042328,
+      "forecastWeeks": {
+        "p50": 0.2857142857142857,
+        "p85": 2,
+        "p95": 2
+      },
+      "pit": 0.50325,
+      "historyWeeks": 2
+    },
+    {
+      "label": "astropy/astropy v6.1.3",
+      "checkpoint": "2024-08-02T06:47:53.000Z",
+      "remainingItems": 2,
+      "actualWeeks": 1.941674933862434,
+      "forecastWeeks": {
+        "p50": 0.15384615384615385,
+        "p85": 0.15384615384615385,
+        "p95": 0.15384615384615385
+      },
+      "pit": 1,
+      "historyWeeks": 1
+    },
+    {
+      "label": "astropy/astropy v6.1.3",
+      "checkpoint": "2024-08-11T16:54:07.000Z",
+      "remainingItems": 4,
+      "actualWeeks": 2.254914021164021,
+      "forecastWeeks": {
+        "p50": 0.3076923076923077,
+        "p85": 0.5,
+        "p95": 0.5
+      },
+      "pit": 1,
+      "historyWeeks": 2
+    },
+    {
+      "label": "astropy/astropy v6.1.3",
+      "checkpoint": "2024-08-21T03:00:21.000Z",
+      "remainingItems": 3,
+      "actualWeeks": 0.9090575396825397,
+      "forecastWeeks": {
+        "p50": 0.375,
+        "p85": 0.75,
+        "p95": 0.75
+      },
+      "pit": 1,
+      "historyWeeks": 4
+    },
+    {
+      "label": "nextcloud/server Nextcloud 33.0.12",
+      "checkpoint": "2026-11-26T12:16:21.750Z",
+      "remainingItems": 5,
+      "actualWeeks": 0.8935453869047619,
+      "forecastWeeks": {
+        "p50": 0.16129032258064516,
+        "p85": 0.38461538461538464,
+        "p95": 0.38461538461538464
+      },
+      "pit": 1,
+      "historyWeeks": 2
+    },
+    {
+      "label": "nextcloud/server Nextcloud 34.0.7",
+      "checkpoint": "2026-11-26T12:08:54.000Z",
+      "remainingItems": 17,
+      "actualWeeks": 0.9207820767195767,
+      "forecastWeeks": {
+        "p50": 0.5,
+        "p85": 1.4166666666666667,
+        "p95": 1.4166666666666667
+      },
+      "pit": 0.5045,
+      "historyWeeks": 2
+    },
+    {
+      "label": "nextcloud/server Nextcloud 35.0.4",
+      "checkpoint": "2026-11-26T11:54:36.500Z",
+      "remainingItems": 10,
+      "actualWeeks": 1.0218030753968255,
+      "forecastWeeks": {
+        "p50": 0.25,
+        "p85": 0.9090909090909091,
+        "p95": 0.9090909090909091
+      },
+      "pit": 1,
+      "historyWeeks": 2
+    },
+    {
+      "label": "nextcloud/server Nextcloud 33.0.11",
+      "checkpoint": "2026-10-27T22:12:29.250Z",
+      "remainingItems": 6,
+      "actualWeeks": 1.1469556051587302,
+      "forecastWeeks": {
+        "p50": 0.17142857142857143,
+        "p85": 0.21428571428571427,
+        "p95": 0.21428571428571427
+      },
+      "pit": 1,
+      "historyWeeks": 2
+    },
+    {
+      "label": "nextcloud/server Nextcloud 34.0.6",
+      "checkpoint": "2026-10-27T20:18:56.000Z",
+      "remainingItems": 11,
+      "actualWeeks": 1.2198710317460317,
+      "forecastWeeks": {
+        "p50": 0.34375,
+        "p85": 0.3548387096774194,
+        "p95": 0.3548387096774194
+      },
+      "pit": 1,
+      "historyWeeks": 2
+    },
+    {
+      "label": "nextcloud/server Nextcloud 35.0.3",
+      "checkpoint": "2026-10-19T01:28:55.500Z",
+      "remainingItems": 20,
+      "actualWeeks": 2.6567766203703704,
+      "forecastWeeks": {
+        "p50": 0.5263157894736842,
+        "p85": 5.394736842105263,
+        "p95": 17.07894736842105
+      },
+      "pit": 0.75375,
+      "historyWeeks": 2
+    },
+    {
+      "label": "nextcloud/server Nextcloud 35.0.3",
+      "checkpoint": "2026-10-31T07:14:44.250Z",
+      "remainingItems": 17,
+      "actualWeeks": 0.9081841104497355,
+      "forecastWeeks": {
+        "p50": 0.4594594594594595,
+        "p85": 2.3947368421052633,
+        "p95": 4.351351351351352
+      },
+      "pit": 0.65425,
+      "historyWeeks": 3
+    },
+    {
+      "label": "nextcloud/server Nextcloud 33.0.10",
+      "checkpoint": "2026-09-14T19:51:28.500Z",
+      "remainingItems": 11,
+      "actualWeeks": 2.938891369047619,
+      "forecastWeeks": {
+        "p50": 0.6470588235294118,
+        "p85": 0.6470588235294118,
+        "p95": 0.6470588235294118
+      },
+      "pit": 1,
+      "historyWeeks": 1
+    },
+    {
+      "label": "nextcloud/server Nextcloud 33.0.10",
+      "checkpoint": "2026-09-30T02:09:55.250Z",
+      "remainingItems": 8,
+      "actualWeeks": 0.8832585152116402,
+      "forecastWeeks": {
+        "p50": 0.3076923076923077,
+        "p85": 0.47058823529411764,
+        "p95": 0.47058823529411764
+      },
+      "pit": 1,
+      "historyWeeks": 3
+    },
+    {
+      "label": "nextcloud/server Nextcloud 34.0.5",
+      "checkpoint": "2026-09-14T19:46:10.000Z",
+      "remainingItems": 11,
+      "actualWeeks": 4.225684523809524,
+      "forecastWeeks": {
+        "p50": 0.5238095238095238,
+        "p85": 0.5238095238095238,
+        "p95": 0.5238095238095238
+      },
+      "pit": 1,
+      "historyWeeks": 1
+    },
+    {
+      "label": "nextcloud/server Nextcloud 34.0.5",
+      "checkpoint": "2026-09-30T02:01:50.500Z",
+      "remainingItems": 4,
+      "actualWeeks": 2.0455580357142855,
+      "forecastWeeks": {
+        "p50": 0.1111111111111111,
+        "p85": 0.19047619047619047,
+        "p95": 0.19047619047619047
+      },
+      "pit": 1,
+      "historyWeeks": 3
+    },
+    {
+      "label": "nextcloud/server Nextcloud 35.0.2",
+      "checkpoint": "2026-09-30T14:51:48.500Z",
+      "remainingItems": 5,
+      "actualWeeks": 0.8141311177248677,
+      "forecastWeeks": {
+        "p50": 0.14285714285714285,
+        "p85": 0.14285714285714285,
+        "p95": 0.14285714285714285
+      },
+      "pit": 1,
+      "historyWeeks": 1
+    },
+    {
+      "label": "nextcloud/server Nextcloud 35.0.2",
+      "checkpoint": "2026-10-07T23:26:06.750Z",
+      "remainingItems": 5,
+      "actualWeeks": 0.07118427579365079,
+      "forecastWeeks": {
+        "p50": 0.125,
+        "p85": 0.14285714285714285,
+        "p95": 0.14285714285714285
+      },
+      "pit": 0,
+      "historyWeeks": 2
+    },
+    {
+      "label": "nextcloud/server Nextcloud 32.0.15",
+      "checkpoint": "2026-08-27T13:26:35.750Z",
+      "remainingItems": 11,
+      "actualWeeks": 0.8841984953703703,
+      "forecastWeeks": {
+        "p50": 1,
+        "p85": 2.75,
+        "p95": 2.75
+      },
+      "pit": 0,
+      "historyWeeks": 2
+    },
+    {
+      "label": "nextcloud/server Nextcloud 33.0.9",
+      "checkpoint": "2026-08-17T01:03:34.500Z",
+      "remainingItems": 7,
+      "actualWeeks": 2.386444279100529,
+      "forecastWeeks": {
+        "p50": 0.875,
+        "p85": 0.875,
+        "p95": 0.875
+      },
+      "pit": 1,
+      "historyWeeks": 1
+    },
+    {
+      "label": "nextcloud/server Nextcloud 33.0.9",
+      "checkpoint": "2026-08-29T07:11:04.250Z",
+      "remainingItems": 20,
+      "actualWeeks": 0.6357006448412699,
+      "forecastWeeks": {
+        "p50": 1.8,
+        "p85": 2.5,
+        "p95": 2.5
+      },
+      "pit": 0,
+      "historyWeeks": 2
+    },
+    {
+      "label": "nextcloud/server Nextcloud 34.0.4",
+      "checkpoint": "2026-08-28T09:39:24.000Z",
+      "remainingItems": 22,
+      "actualWeeks": 0.9295667989417989,
+      "forecastWeeks": {
+        "p50": 0.8461538461538461,
+        "p85": 2.2,
+        "p95": 2.2
+      },
+      "pit": 0.50925,
+      "historyWeeks": 2
+    },
+    {
+      "label": "nextcloud/server Nextcloud 32.0.14",
+      "checkpoint": "2026-08-01T05:26:57.500Z",
+      "remainingItems": 10,
+      "actualWeeks": 1.3097809193121692,
+      "forecastWeeks": {
+        "p50": 0.6666666666666666,
+        "p85": 0.6666666666666666,
+        "p95": 0.6666666666666666
+      },
+      "pit": 1,
+      "historyWeeks": 1
+    },
+    {
+      "label": "nextcloud/server Nextcloud 33.0.8",
+      "checkpoint": "2026-08-01T05:19:19.250Z",
+      "remainingItems": 17,
+      "actualWeeks": 1.4677277612433863,
+      "forecastWeeks": {
+        "p50": 0.6538461538461539,
+        "p85": 5.461538461538462,
+        "p95": 17
+      },
+      "pit": 0.51425,
+      "historyWeeks": 2
+    },
+    {
+      "label": "mattermost/mattermost-webapp v7.9.0",
+      "checkpoint": "2023-02-06T23:42:04.000Z",
+      "remainingItems": 5,
+      "actualWeeks": 3.5258945105820105,
+      "forecastWeeks": {
+        "p50": 3,
+        "p85": 4,
+        "p95": 4.5
+      },
+      "pit": 0.795,
+      "historyWeeks": 3
+    },
+    {
+      "label": "mattermost/mattermost-webapp v7.7.0",
+      "checkpoint": "2022-11-12T22:21:29.500Z",
+      "remainingItems": 3,
+      "actualWeeks": 1.6012607473544973,
+      "forecastWeeks": {
+        "p50": 8,
+        "p85": 16,
+        "p95": 27
+      },
+      "pit": 0,
+      "historyWeeks": 8
+    },
+    {
+      "label": "mattermost/mattermost-webapp v7.7.0",
+      "checkpoint": "2022-12-14T03:24:24.000Z",
+      "remainingItems": 8,
+      "actualWeeks": 2.9649090608465607,
+      "forecastWeeks": {
+        "p50": 4.666666666666667,
+        "p85": 8.333333333333334,
+        "p95": 12
+      },
+      "pit": 0.15225,
+      "historyWeeks": 7
+    },
+    {
+      "label": "mattermost/mattermost-webapp v7.6.0",
+      "checkpoint": "2022-11-27T13:29:30.750Z",
+      "remainingItems": 1,
+      "actualWeeks": 0.1746432705026455,
+      "forecastWeeks": {
+        "p50": 0.16666666666666666,
+        "p85": 0.3333333333333333,
+        "p95": 0.3333333333333333
+      },
+      "pit": 0.5,
+      "historyWeeks": 2
+    },
+    {
+      "label": "mattermost/mattermost-webapp v7.5.0",
+      "checkpoint": "2022-10-14T03:55:10.500Z",
+      "remainingItems": 6,
+      "actualWeeks": 2.482057705026455,
+      "forecastWeeks": {
+        "p50": 1,
+        "p85": 3,
+        "p95": 3
+      },
+      "pit": 0.7545,
+      "historyWeeks": 2
+    },
+    {
+      "label": "mattermost/mattermost-webapp v7.5.0",
+      "checkpoint": "2022-10-28T11:24:01.250Z",
+      "remainingItems": 3,
+      "actualWeeks": 0.8407370205026455,
+      "forecastWeeks": {
+        "p50": 0.75,
+        "p85": 2,
+        "p95": 2.5
+      },
+      "pit": 0.50475,
+      "historyWeeks": 4
+    },
+    {
+      "label": "mattermost/mattermost-webapp v7.4.0",
+      "checkpoint": "2022-09-06T18:49:14.750Z",
+      "remainingItems": 3,
+      "actualWeeks": 1.3461313657407408,
+      "forecastWeeks": {
+        "p50": 1.5,
+        "p85": 1.5,
+        "p95": 1.5
+      },
+      "pit": 0,
+      "historyWeeks": 2
+    },
+    {
+      "label": "mattermost/mattermost-webapp v7.4.0",
+      "checkpoint": "2022-09-18T18:53:34.500Z",
+      "remainingItems": 1,
+      "actualWeeks": 2.137674437830688,
+      "forecastWeeks": {
+        "p50": 0.5,
+        "p85": 1,
+        "p95": 1
+      },
+      "pit": 1,
+      "historyWeeks": 3
+    },
+    {
+      "label": "mattermost/mattermost-webapp v7.4.0",
+      "checkpoint": "2022-09-30T18:57:54.250Z",
+      "remainingItems": 2,
+      "actualWeeks": 0.42295924272486773,
+      "forecastWeeks": {
+        "p50": 1,
+        "p85": 2,
+        "p95": 3
+      },
+      "pit": 0,
+      "historyWeeks": 5
+    },
+    {
+      "label": "mattermost/mattermost-webapp v7.3.0",
+      "checkpoint": "2022-08-23T09:40:36.750Z",
+      "remainingItems": 5,
+      "actualWeeks": 1.2116307043650794,
+      "forecastWeeks": {
+        "p50": 2.5,
+        "p85": 7,
+        "p95": 13
+      },
+      "pit": 0.3285,
+      "historyWeeks": 3
+    },
+    {
+      "label": "mattermost/mattermost-webapp v7.3.0",
+      "checkpoint": "2022-09-06T02:44:27.500Z",
+      "remainingItems": 2,
+      "actualWeeks": 0.0973735119047619,
+      "forecastWeeks": {
+        "p50": 0.5,
+        "p85": 2,
+        "p95": 3.2857142857142856
+      },
+      "pit": 0,
+      "historyWeeks": 5
+    },
+    {
+      "label": "mattermost/mattermost-webapp v7.2.0",
+      "checkpoint": "2022-07-08T03:54:48.250Z",
+      "remainingItems": 4,
+      "actualWeeks": 1.9158940972222223,
+      "forecastWeeks": {
+        "p50": 4,
+        "p85": 4,
+        "p95": 4
+      },
+      "pit": 0,
+      "historyWeeks": 2
+    },
+    {
+      "label": "mattermost/mattermost-webapp v7.2.0",
+      "checkpoint": "2022-07-19T00:21:08.500Z",
+      "remainingItems": 6,
+      "actualWeeks": 1.0019039351851853,
+      "forecastWeeks": {
+        "p50": 4,
+        "p85": 5,
+        "p95": 6
+      },
+      "pit": 0,
+      "historyWeeks": 4
+    },
+    {
+      "label": "mattermost/mattermost-webapp v7.2.0",
+      "checkpoint": "2022-07-29T20:47:28.750Z",
+      "remainingItems": 2,
+      "actualWeeks": 0.4819481646825397,
+      "forecastWeeks": {
+        "p50": 1,
+        "p85": 2,
+        "p95": 2
+      },
+      "pit": 0.188,
+      "historyWeeks": 5
+    },
+    {
+      "label": "mattermost/mattermost-webapp v7.0.0",
+      "checkpoint": "2022-05-02T23:05:25.000Z",
+      "remainingItems": 9,
+      "actualWeeks": 5.2561739417989415,
+      "forecastWeeks": {
+        "p50": 9,
+        "p85": 9,
+        "p95": 9
+      },
+      "pit": 0,
+      "historyWeeks": 2
+    },
+    {
+      "label": "mattermost/mattermost-webapp v7.0.0",
+      "checkpoint": "2022-05-22T05:36:06.000Z",
+      "remainingItems": 10,
+      "actualWeeks": 2.50312996031746,
+      "forecastWeeks": {
+        "p50": 6.8,
+        "p85": 13,
+        "p95": 20
+      },
+      "pit": 0.096,
+      "historyWeeks": 4
+    },
+    {
+      "label": "mattermost/mattermost-webapp v6.7.0",
+      "checkpoint": "2022-03-30T07:24:19.750Z",
+      "remainingItems": 6,
+      "actualWeeks": 2.212831101190476,
+      "forecastWeeks": {
+        "p50": 3,
+        "p85": 3,
+        "p95": 3
+      },
+      "pit": 0,
+      "historyWeeks": 1
+    },
+    {
+      "label": "mattermost/mattermost-webapp v6.7.0",
+      "checkpoint": "2022-04-13T02:00:09.500Z",
+      "remainingItems": 1,
+      "actualWeeks": 0.2449909060846561,
+      "forecastWeeks": {
+        "p50": 0.5,
+        "p85": 0.5,
+        "p95": 0.5
+      },
+      "pit": 0,
+      "historyWeeks": 3
+    },
+    {
+      "label": "mattermost/mattermost-webapp v6.7.0",
+      "checkpoint": "2022-04-26T20:35:59.250Z",
+      "remainingItems": 1,
+      "actualWeeks": 0.3890356316137566,
+      "forecastWeeks": {
+        "p50": 0.5,
+        "p85": 1,
+        "p95": 1
+      },
+      "pit": 0.2,
+      "historyWeeks": 5
+    },
+    {
+      "label": "mattermost/mattermost-webapp v6.6.0",
+      "checkpoint": "2022-03-02T03:21:52.250Z",
+      "remainingItems": 6,
+      "actualWeeks": 2.9631278935185184,
+      "forecastWeeks": {
+        "p50": 1,
+        "p85": 1,
+        "p95": 1
+      },
+      "pit": 1,
+      "historyWeeks": 1
+    },
+    {
+      "label": "mattermost/mattermost-webapp v6.6.0",
+      "checkpoint": "2022-03-15T15:53:36.500Z",
+      "remainingItems": 3,
+      "actualWeeks": 1.0314079034391535,
+      "forecastWeeks": {
+        "p50": 1,
+        "p85": 1.5,
+        "p95": 1.5
+      },
+      "pit": 0.6585,
+      "historyWeeks": 3
+    },
+    {
+      "label": "mattermost/mattermost-webapp v6.6.0",
+      "checkpoint": "2022-03-29T04:25:20.750Z",
+      "remainingItems": 3,
+      "actualWeeks": 0.9551359953703704,
+      "forecastWeeks": {
+        "p50": 1,
+        "p85": 1.25,
+        "p95": 1.5
+      },
+      "pit": 0.4165,
+      "historyWeeks": 5
+    },
+    {
+      "label": "mattermost/mattermost-webapp v6.5.0",
+      "checkpoint": "2022-02-06T10:00:48.750Z",
+      "remainingItems": 10,
+      "actualWeeks": 2.766953125,
+      "forecastWeeks": {
+        "p50": 2,
+        "p85": 2,
+        "p95": 2
+      },
+      "pit": 1,
+      "historyWeeks": 1
+    },
+    {
+      "label": "mattermost/mattermost-webapp v6.5.0",
+      "checkpoint": "2022-02-18T19:20:49.500Z",
+      "remainingItems": 4,
+      "actualWeeks": 1.4365897817460318,
+      "forecastWeeks": {
+        "p50": 0.5,
+        "p85": 0.8,
+        "p95": 0.8
+      },
+      "pit": 1,
+      "historyWeeks": 3
+    },
+    {
+      "label": "mattermost/mattermost-webapp v6.5.0",
+      "checkpoint": "2022-03-03T04:40:50.250Z",
+      "remainingItems": 5,
+      "actualWeeks": 0.9190604332010582,
+      "forecastWeeks": {
+        "p50": 0.7142857142857143,
+        "p85": 1,
+        "p95": 1
+      },
+      "pit": 0.59175,
+      "historyWeeks": 5
+    },
+    {
+      "label": "mattermost/mattermost-webapp v6.4.0",
+      "checkpoint": "2022-01-05T04:38:30.250Z",
+      "remainingItems": 21,
+      "actualWeeks": 5.225368303571429,
+      "forecastWeeks": {
+        "p50": 10,
+        "p85": 14.5,
+        "p95": 19.5
+      },
+      "pit": 0.035,
+      "historyWeeks": 5
+    },
+    {
+      "label": "mattermost/mattermost-webapp v6.4.0",
+      "checkpoint": "2022-01-19T19:17:12.500Z",
+      "remainingItems": 16,
+      "actualWeeks": 3.138195271164021,
+      "forecastWeeks": {
+        "p50": 4.333333333333333,
+        "p85": 7,
+        "p95": 9.2
+      },
+      "pit": 0.23625,
+      "historyWeeks": 7
+    },
+    {
+      "label": "mattermost/mattermost-webapp v6.4.0",
+      "checkpoint": "2022-02-03T09:55:54.750Z",
+      "remainingItems": 2,
+      "actualWeeks": 1.0510222387566137,
+      "forecastWeeks": {
+        "p50": 0.4,
+        "p85": 1,
+        "p95": 2
+      },
+      "pit": 0.89725,
+      "historyWeeks": 9
+    },
+    {
+      "label": "mattermost/mattermost-webapp v6.3.0",
+      "checkpoint": "2021-12-09T04:44:26.500Z",
+      "remainingItems": 10,
+      "actualWeeks": 1.8233093584656084,
+      "forecastWeeks": {
+        "p50": 2.5,
+        "p85": 3.6666666666666665,
+        "p95": 5
+      },
+      "pit": 0.16475,
+      "historyWeeks": 3
+    },
+    {
+      "label": "mattermost/mattermost-webapp v6.3.0",
+      "checkpoint": "2022-01-01T19:28:08.000Z",
+      "remainingItems": 3,
+      "actualWeeks": 0.5894229497354497,
+      "forecastWeeks": {
+        "p50": 0.42857142857142855,
+        "p85": 1.1111111111111112,
+        "p95": 1.25
+      },
+      "pit": 0.66525,
+      "historyWeeks": 6
+    }
+  ]
+}

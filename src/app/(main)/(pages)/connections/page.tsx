@@ -1,7 +1,6 @@
 import { CONNECTIONS } from '@/lib/constant'
 import React from 'react'
 import ConnectionCard from './_components/connection-card'
-import JiraCard from './_components/jira-card'
 import { currentUser } from '@clerk/nextjs/server'
 import { clerkClient } from '@clerk/nextjs/server'
 import { getUserData } from './_actions/get-user'
@@ -95,7 +94,6 @@ const Connections = async (props: Props) => {
               connected={connections}
             />
           ))}
-          <JiraCard userId={user.id} />
         </section>
       </div>
     </div>

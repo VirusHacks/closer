@@ -83,10 +83,8 @@ export default function WorkList({ openItems, doneItems }: WorkListProps) {
         </div>
 
         <div className="flex items-center gap-3">
-          {(isPending || statusMessage) && (
-            <span className="text-xs text-muted-foreground" aria-live="polite">
-              {isPending ? 'Reading Gmail, Slack and Jira… this can take up to a minute.' : statusMessage}
-            </span>
+          {statusMessage && (
+            <span className="text-xs text-muted-foreground">{statusMessage}</span>
           )}
           <Button type="button" onClick={handleCatch} disabled={isPending} className="gap-2">
             <RefreshCw className={`h-4 w-4 ${isPending ? 'animate-spin' : ''}`} />

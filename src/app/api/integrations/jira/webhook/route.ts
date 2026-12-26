@@ -3,6 +3,7 @@ import { NextResponse, type NextRequest } from 'next/server'
 import { db } from '@/lib/db'
 import { inngest } from '@/lib/inngest/client'
 import { syncJiraConnection } from '@/lib/integrations/jira/sync'
+import { runChain } from '@/lib/network/runner'
 
 /**
  * Jira webhook receiver. Register this URL (shown in the project's Jira settings) in
@@ -35,7 +36,11 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ status: 'skipped', reason: 'synced moments ago' }, { status: 202 })
   }
   try {
-    const stats = await syncJiraConnection(connectionId)
+    const stats = await syncJiraConnection(connectionId, {
+      afterSync: async (projectId) => {
+        await runChain(projectId, { trigger: 'source_sync', bypassDebounce: true })
+      },
+    })
     return NextResponse.json({ status: 'synced', created: stats.created, updated: stats.updated })
   } catch {
     return NextResponse.json({ status: 'error' }, { status: 502 })

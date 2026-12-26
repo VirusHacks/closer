@@ -28,7 +28,7 @@ import type {
 } from '@prisma/client';
 import { db } from '@/lib/db';
 import { withStatusChangeContext } from '@/lib/issue-status/transitions';
-import { weeklyThroughput, WEEK_MS } from './throughput';
+import { weeklyThroughput, WEEK_MS } from '@/lib/forecast/throughput';
 import { openSecret, sealSecret } from '@/lib/crypto/secret-box';
 import {
   JiraClient,

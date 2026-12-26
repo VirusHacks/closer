@@ -1,0 +1,519 @@
+{
+ "forecast": {
+  "projectId": "8ab3b96a-2b68-40e2-86c5-91ee625190f9",
+  "projectName": "Client portal (replay of mattermost-webapp v7.7.0)",
+  "scope": {
+   "type": "SPRINT",
+   "sprintId": "e2c85a09-ff7e-4961-962d-796769c9c76f",
+   "label": "v7.7.0"
+  },
+  "generatedAt": "2026-12-24T05:09:11.759Z",
+  "status": "OK",
+  "confidence": "MEDIUM",
+  "remainingItems": 61,
+  "dates": {
+   "p10": "2027-01-13T09:46:25.266Z",
+   "p50": "2027-01-31T07:17:56.039Z",
+   "p70": "2027-02-09T19:40:22.482Z",
+   "p85": "2027-02-22T02:16:17.691Z",
+   "p90": "2027-03-03T01:14:30.972Z",
+   "p95": "2027-04-24T11:55:15.174Z"
+  },
+  "weeks": {
+   "p10": 2.8846453502385616,
+   "p50": 5.44134305599126,
+   "p70": 6.8007121751185995,
+   "p85": 8.554275681713367,
+   "p90": 9.833861133666247,
+   "p95": 17.325997711319953
+  },
+  "recommendedCommitDate": "2027-02-22T02:16:17.691Z",
+  "curve": [
+   {
+    "date": "2026-12-24T05:09:11.759Z",
+    "probabilityDone": 0
+   },
+   {
+    "date": "2026-12-31T05:09:11.759Z",
+    "probabilityDone": 0
+   },
+   {
+    "date": "2027-01-07T05:09:11.759Z",
+    "probabilityDone": 0.0535
+   },
+   {
+    "date": "2027-01-14T05:09:11.759Z",
+    "probabilityDone": 0.11075
+   },
+   {
+    "date": "2027-01-21T05:09:11.759Z",
+    "probabilityDone": 0.2405
+   },
+   {
+    "date": "2027-01-28T05:09:11.759Z",
+    "probabilityDone": 0.41775
+   },
+   {
+    "date": "2027-02-04T05:09:11.759Z",
+    "probabilityDone": 0.58475
+   },
+   {
+    "date": "2027-02-11T05:09:11.759Z",
+    "probabilityDone": 0.72125
+   },
+   {
+    "date": "2027-02-18T05:09:11.759Z",
+    "probabilityDone": 0.81375
+   },
+   {
+    "date": "2027-02-25T05:09:11.759Z",
+    "probabilityDone": 0.87175
+   },
+   {
+    "date": "2027-03-04T05:09:11.759Z",
+    "probabilityDone": 0.9045
+   },
+   {
+    "date": "2027-03-11T05:09:11.759Z",
+    "probabilityDone": 0.923
+   },
+   {
+    "date": "2027-03-18T05:09:11.759Z",
+    "probabilityDone": 0.93475
+   },
+   {
+    "date": "2027-03-25T05:09:11.759Z",
+    "probabilityDone": 0.94075
+   },
+   {
+    "date": "2027-04-01T05:09:11.759Z",
+    "probabilityDone": 0.94325
+   },
+   {
+    "date": "2027-04-08T05:09:11.759Z",
+    "probabilityDone": 0.9445
+   },
+   {
+    "date": "2027-04-15T05:09:11.759Z",
+    "probabilityDone": 0.94625
+   },
+   {
+    "date": "2027-04-22T05:09:11.759Z",
+    "probabilityDone": 0.948
+   },
+   {
+    "date": "2027-04-29T05:09:11.759Z",
+    "probabilityDone": 0.95225
+   },
+   {
+    "date": "2027-05-06T05:09:11.759Z",
+    "probabilityDone": 0.95625
+   }
+  ],
+  "target": {
+   "date": "2027-02-09T00:00:00.000Z",
+   "onTimeProbability": 0.682,
+   "itemsLikelyDoneByTarget": 49
+  },
+  "money": {
+   "totalCost": {
+    "p50": 343191.9126068904,
+    "p85": 388640.72894243314,
+    "p95": 516707.8705746893
+   },
+   "overBudgetProbability": 0.31,
+   "budgetVariance": {
+    "p50": 18808.08739310963,
+    "p85": -26640.72894243314
+   },
+   "margin": {
+    "p50": 109808.08739310963,
+    "p85": 64359.27105756686,
+    "p50Percent": 0.24240195892518682,
+    "p85Percent": 0.14207344604319394
+   },
+   "weeksOfBudgetLeft": 6.729568219902879,
+   "weeklyRunRate": 14600,
+   "revenue": 453000,
+   "costToDate": 263748.30398941797,
+   "budget": 362000
+  },
+  "history": {
+   "weeks": 11,
+   "weeklyThroughput": [
+    0,
+    5,
+    17,
+    3,
+    4,
+    9,
+    16,
+    10,
+    3,
+    6,
+    12,
+    24
+   ],
+   "meanPerWeek": 9.909090909090908,
+   "variability": 0.6532470869327669,
+   "backfilledShare": 0
+  },
+  "warnings": [],
+  "sources": {
+   "teamSize": "resource-allocations",
+   "weeklyTeamCost": "resource-allocations",
+   "costToDate": "estimated: team weekly cost x 18.1 weeks since budget start + approved expenses",
+   "budget": "project",
+   "contractValue": "project"
+  },
+  "assumptions": {
+   "method": "bootstrap-weekly-throughput",
+   "runs": 10000,
+   "seed": 782500719,
+   "horizonWeeks": 156,
+   "remainingItems": 61,
+   "scopeGrowthModelled": false,
+   "parameterUncertainty": true
+  },
+  "calibration": {
+   "applied": true,
+   "observations": 19,
+   "typicalStretch": 0.8495625804375804,
+   "source": "completed-sprints"
+  },
+  "steadyPaceDates": {
+   "p50": "2027-02-06T06:33:54.111Z",
+   "p85": "2027-02-22T21:09:11.759Z",
+   "p95": "2027-03-06T16:26:50.582Z"
+  }
+ },
+ "comparison": {
+  "baseline": {
+   "id": "baseline",
+   "name": "Keep going as planned",
+   "summary": "Current plan",
+   "dates": {
+    "p50": "2027-01-31T07:17:56.108Z",
+    "p85": "2027-02-22T02:16:17.760Z"
+   },
+   "onTimeProbability": 0.682,
+   "money": {
+    "totalCost": {
+     "p50": 343191.914272565,
+     "p85": 388640.73060810775,
+     "p95": 516707.8722403639
+    },
+    "overBudgetProbability": 0.31,
+    "budgetVariance": {
+     "p50": 18808.085727435013,
+     "p85": -26640.730608107755
+    },
+    "margin": {
+     "p50": 109808.08572743501,
+     "p85": 64359.269391892245,
+     "p50Percent": 0.2424019552482009,
+     "p85Percent": 0.14207344236620806
+    },
+    "weeksOfBudgetLeft": 6.729568105815576,
+    "weeklyRunRate": 14600,
+    "revenue": 453000,
+    "costToDate": 263748.3056550926,
+    "budget": 362000
+   },
+   "vsBaseline": null,
+   "assumptions": []
+  },
+  "options": [
+   {
+    "id": "cut-to-target",
+    "name": "Move 13 lowest-priority items to a later phase",
+    "summary": "12 days earlier · +25,679 margin · +16 pts on-time chance",
+    "dates": {
+     "p50": "2027-01-23T11:20:37.471Z",
+     "p85": "2027-02-09T18:47:21.587Z"
+    },
+    "onTimeProbability": 0.8415,
+    "money": {
+     "totalCost": {
+      "p50": 326857.7143699071,
+      "p85": 362961.914262628,
+      "p95": 464697.494063953
+     },
+     "overBudgetProbability": 0.15475,
+     "budgetVariance": {
+      "p50": 35142.2856300929,
+      "p85": -961.9142626280081
+     },
+     "margin": {
+      "p50": 126142.2856300929,
+      "p85": 90038.08573737199,
+      "p50Percent": 0.27845979167790924,
+      "p85Percent": 0.19875957116417658
+     },
+     "weeksOfBudgetLeft": 6.729568105815576,
+     "weeklyRunRate": 14600,
+     "revenue": 453000,
+     "costToDate": 263748.3056550926,
+     "budget": 362000
+    },
+    "vsBaseline": {
+     "p85DaysLater": -12.311761261531384,
+     "p50DaysLater": -7.831465706753774,
+     "p85CostDelta": 25678.816345479747,
+     "p85MarginDelta": 25678.816345479747,
+     "onTimeProbabilityDelta": 0.15949999999999998
+    },
+    "assumptions": [
+     "13 item(s) removed from scope."
+    ]
+   },
+   {
+    "id": "add-person",
+    "name": "Add one developer",
+    "summary": "4 days earlier · -14,071 margin · +6 pts on-time chance",
+    "dates": {
+     "p50": "2027-01-28T12:45:54.892Z",
+     "p85": "2027-02-17T17:40:29.086Z"
+    },
+    "onTimeProbability": 0.74375,
+    "money": {
+     "totalCost": {
+      "p50": 352142.12459364923,
+      "p85": 402711.2579959317,
+      "p95": 545206.5943285062
+     },
+     "overBudgetProbability": 0.4065,
+     "budgetVariance": {
+      "p50": 9857.875406350766,
+      "p85": -40711.25799593172
+     },
+     "margin": {
+      "p50": 100857.87540635077,
+      "p85": 50288.74200406828,
+      "p50Percent": 0.22264431657031075,
+      "p85Percent": 0.11101267550566948
+     },
+     "weeksOfBudgetLeft": 6.729568105815576,
+     "weeklyRunRate": 14600,
+     "revenue": 453000,
+     "costToDate": 263748.3056550926,
+     "budget": 362000
+    },
+    "vsBaseline": {
+     "p85DaysLater": -4.3582022385532655,
+     "p50DaysLater": -2.7722362909173253,
+     "p85CostDelta": -14070.527387823968,
+     "p85MarginDelta": -14070.527387823968,
+     "onTimeProbabilityDelta": 0.06174999999999997
+    },
+    "assumptions": [
+     "Adding 1 person(s): reach 90% of an average teammate's output after 4 weeks; existing team loses up to 10% capacity to onboarding at first."
+    ]
+   },
+   {
+    "id": "overtime",
+    "name": "Short push: +20% hours for 3 weeks",
+    "summary": "3 days earlier · -2,395 margin · +4 pts on-time chance",
+    "dates": {
+     "p50": "2027-01-29T08:42:31.743Z",
+     "p85": "2027-02-19T01:01:40.127Z"
+    },
+    "onTimeProbability": 0.7255,
+    "money": {
+     "totalCost": {
+      "p50": 347903.01259972434,
+      "p85": 391035.49673822825,
+      "p95": 512575.6027408778
+     },
+     "overBudgetProbability": 0.349,
+     "budgetVariance": {
+      "p50": 14096.987400275655,
+      "p85": -29035.49673822825
+     },
+     "margin": {
+      "p50": 105096.98740027566,
+      "p85": 61964.50326177175,
+      "p50Percent": 0.23200217969155773,
+      "p85Percent": 0.13678698291781843
+     },
+     "weeksOfBudgetLeft": 6.729568105815576,
+     "weeklyRunRate": 14600,
+     "revenue": 453000,
+     "costToDate": 263748.3056550926,
+     "budget": 362000
+    },
+    "vsBaseline": {
+     "p85DaysLater": -3.0518244581614145,
+     "p50DaysLater": -1.941254226704415,
+     "p85CostDelta": -2394.7661301204935,
+     "p85MarginDelta": -2394.7661301204935,
+     "onTimeProbabilityDelta": 0.04349999999999998
+    },
+    "assumptions": [
+     "Overtime of +20% for 3 week(s) converts to output at 60% efficiency."
+    ]
+   },
+   {
+    "id": "change-order",
+    "name": "Ask the client for a change order of $27,673",
+    "summary": "same date · +27,673 margin · +0 pts on-time chance",
+    "dates": {
+     "p50": "2027-01-31T07:17:56.108Z",
+     "p85": "2027-02-22T02:16:17.760Z"
+    },
+    "onTimeProbability": 0.682,
+    "money": {
+     "totalCost": {
+      "p50": 343191.914272565,
+      "p85": 388640.73060810775,
+      "p95": 516707.8722403639
+     },
+     "overBudgetProbability": 0.31,
+     "budgetVariance": {
+      "p50": 18808.085727435013,
+      "p85": -26640.730608107755
+     },
+     "margin": {
+      "p50": 137481.085727435,
+      "p85": 92032.26939189225,
+      "p50Percent": 0.28601790765746155,
+      "p85Percent": 0.19146544405841862
+     },
+     "weeksOfBudgetLeft": 6.729568105815576,
+     "weeklyRunRate": 14600,
+     "revenue": 480673,
+     "costToDate": 263748.3056550926,
+     "budget": 362000
+    },
+    "vsBaseline": {
+     "p85DaysLater": 0,
+     "p50DaysLater": 0,
+     "p85CostDelta": 0,
+     "p85MarginDelta": 27673,
+     "onTimeProbabilityDelta": 0
+    },
+    "assumptions": [
+     "Change order adds 0 item(s) and 27673 in revenue."
+    ]
+   },
+   {
+    "id": "risk-key-person-out",
+    "name": "Risk check: one person out for 2 weeks",
+    "summary": "4 days later · -7,310 margin · -5 pts on-time chance",
+    "dates": {
+     "p50": "2027-02-02T12:48:07.447Z",
+     "p85": "2027-02-25T14:22:59.932Z"
+    },
+    "onTimeProbability": 0.631,
+    "money": {
+     "totalCost": {
+      "p50": 347841.5927675829,
+      "p85": 395950.4391246335,
+      "p95": 531513.0992098991
+     },
+     "overBudgetProbability": 0.36275,
+     "budgetVariance": {
+      "p50": 14158.407232417085,
+      "p85": -33950.4391246335
+     },
+     "margin": {
+      "p50": 105158.40723241708,
+      "p85": 57049.5608753665,
+      "p50Percent": 0.2321377643099715,
+      "p85Percent": 0.12593722047542275
+     },
+     "weeksOfBudgetLeft": 6.729568105815576,
+     "weeklyRunRate": 14600,
+     "revenue": 453000,
+     "costToDate": 263748.3056550926,
+     "budget": 362000
+    },
+    "vsBaseline": {
+     "p85DaysLater": 3.504654768197282,
+     "p50DaysLater": 2.229297908570249,
+     "p85CostDelta": -7309.708516525745,
+     "p85MarginDelta": -7309.708516525745,
+     "onTimeProbabilityDelta": -0.051000000000000045
+    },
+    "assumptions": [
+     "Capacity at 80% of normal for 2 week(s), starting week 1."
+    ]
+   }
+  ],
+  "ranking": [
+   "change-order",
+   "cut-to-target",
+   "baseline",
+   "overtime",
+   "risk-key-person-out",
+   "add-person"
+  ],
+  "bestOptionId": "cut-to-target"
+ },
+ "replay": {
+  "repo": "mattermost/mattermost-webapp",
+  "releases": [
+   "v7.3.0",
+   "v7.4.0",
+   "v7.5.0",
+   "v7.6.0",
+   "v7.7.0"
+  ],
+  "currentRelease": "v7.7.0",
+  "projectId": "8ab3b96a-2b68-40e2-86c5-91ee625190f9",
+  "projectKey": "MM6592",
+  "replayPoint": "2026-12-24T05:02:06.591Z",
+  "originalReplayPoint": "2022-12-14T03:24:24.000Z",
+  "shiftDays": 1471,
+  "importedItems": 218,
+  "remainingInCurrentRelease": 61,
+  "paceAtReplay": {
+   "weekly": [
+    0,
+    5,
+    17,
+    3,
+    4,
+    9,
+    16,
+    10,
+    3,
+    6,
+    12,
+    24
+   ],
+   "mean": 9.083333333333334
+  },
+  "spreadsheetPromise": "2027-02-09T05:15:19.251Z",
+  "actualFinishOfCurrentRelease": "2027-02-24T15:07:55.591Z",
+  "actualDaysAfterPromise": 15,
+  "illustrative": {
+   "weeklyTeamCost": 14600,
+   "budget": 362000,
+   "contractValue": 453000,
+   "team": [
+    {
+     "id": "demo-owner",
+     "rate": 95
+    },
+    {
+     "id": "demo-dev-1",
+     "rate": 75
+    },
+    {
+     "id": "demo-dev-2",
+     "rate": 70
+    },
+    {
+     "id": "demo-dev-3",
+     "rate": 65
+    },
+    {
+     "id": "demo-dev-4",
+     "rate": 60
+    }
+   ]
+  },
+  "lastFullWeek": "2026-12-21T00:00:00.000Z"
+ }
+}
