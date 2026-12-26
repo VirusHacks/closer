@@ -6,9 +6,7 @@ Run Closer on your machine against a local PostgreSQL that never touches a share
 
 - **Node.js 22.** Node 26 breaks a dependency. With Homebrew: `export PATH="/opt/homebrew/opt/node@22/bin:$PATH"`.
 - A **Clerk** application (development keys are fine).
-- At least one **AI provider key**: Groq, OpenRouter, Gemini or OpenAI.
-- OAuth apps for the sources you want to catch from and send to: **Google** (Gmail), **Slack** (with the user scopes in [Environment variables](environment-variables.md#connections)) and **GitHub**. Jira needs no app: you add a site URL and API token in Closer.
-- Use **test accounts, a test repository and a test Jira project** while you try sends.
+- Optional: an **AI provider key** (Groq, OpenRouter, Gemini or OpenAI) for "Why this plan?". Everything else works without one.
 
 ## 2. Install and configure
 
@@ -18,11 +16,11 @@ cp .env.example .env.local
 chmod 600 .env.local
 ```
 
-For the local database:
+Add your Clerk keys. The defaults point at the local database:
 
 ```env
 DATABASE_URL="postgresql://postgres:postgres@127.0.0.1:54330/postgres?sslmode=disable&connection_limit=5&pgbouncer=true"
-NEXT_PUBLIC_URL="https://localhost:3000"
+NEXT_PUBLIC_URL="http://localhost:3000"
 ```
 
 ## 3. Database and app
@@ -30,41 +28,44 @@ NEXT_PUBLIC_URL="https://localhost:3000"
 ```bash
 scripts/dev-db.sh          # terminal 1: PGlite on :54330, data in .local/pgdata
 npx prisma db push         # once, on a fresh database
-npm run dev:https          # terminal 2: https://localhost:3000
+npm run dev                # terminal 2: http://localhost:3000
 ```
 
-HTTPS matters: Google and Slack only redirect back to `https` URLs.
+## 4. Your first project
 
-## 4. Connect and catch
+1. Sign up. You land on **Projects**.
+2. **Import from Jira → Try with Apache Kafka** fills in a public project that needs no sign-in. Press **Check connection**.
+3. Choose **Replay a past release** (for example 3.6), set an average hourly cost and, optionally, a budget, then import.
+4. Open the project: **Delivery forecast** shows the odds; **Agent network → Run check now** runs the agents; approve a plan and open the developer, finance and executive views.
 
-1. **Connections:** connect Google, Slack and GitHub. Under **Jira**, add the site (for example `https://your-site.atlassian.net`), project key, your email and an [API token](https://id.atlassian.com/manage-profile/security/api-tokens); switch on **Update tickets when work is sent** if you want Closer to move tickets.
-2. **Work → Catch now.**
-3. **Settings → Connect your editor:** build the MCP server once, then create a token and copy the snippet. See [Editor setup](editor-setup.md).
+For your own team, choose Jira Cloud (email and API token) or Server (personal access token) and **Keep in sync**.
+
+### From the command line
 
 ```bash
-cd mcp-server && npm install && npm run build && cd ..
+# Jira, into the local database only
+npx tsx --env-file=.env.local scripts/import-jira.ts --url https://issues.apache.org/jira --project KAFKA --mode replay --current 3.6.0 --owner <your-clerk-user-id>
+
+# A GitHub repository's milestones instead of Jira
+GITHUB_TOKEN=$(gh auth token) npx tsx --env-file=.env.local scripts/import-github-demo.ts \
+  --repo org/repo --from v1.0.0 --current v1.4.0 --owner <your-clerk-user-id> --name "My release"
+
+# Seed, reset or verify the agent chain on a demo project
+npx tsx --env-file=.env.local scripts/network-demo.ts [--reset | --verify-3x]
+
+# Rerun the calibration backtest (writes docs/forecast-calibration.md)
+GITHUB_TOKEN=$(gh auth token) npx tsx scripts/backtest-github.ts
 ```
 
 ## 5. Background jobs (optional)
 
-**Catch now** works without them. To run the 10-minute catch and the 15-minute Jira sync locally:
+Imports, checks and approvals work without them. To run the 15-minute Jira sync, the daily forecast refresh and the agent heartbeat locally:
 
 ```bash
-npx inngest-cli@latest dev -u https://localhost:3000/api/inngest
+npx inngest-cli@latest dev -u http://localhost:3000/api/inngest
 ```
 
-## 6. Demo data (optional)
-
-The "Priya" scenario from the film: a demo email inserted into your own Gmail (nothing is sent over SMTP) and a Jira-sourced issue assigned to you.
-
-```bash
-npx tsx --env-file=.env.local scripts/work-demo.ts
-npx tsx --env-file=.env.local scripts/work-demo-clean.ts   # removes exactly what it created
-```
-
-Then DM yourself from a second Slack account: *"Quick follow-up on NW-42: please make sure the homepage banner says Jan 9 too."* and press **Catch now**.
-
-## 7. Checks
+## 6. Checks
 
 ```bash
 npm test                   # unit tests
@@ -79,6 +80,6 @@ npm run build
 | Symptom | Fix |
 |---|---|
 | Crypto or `buffer-equal-constant-time` errors | Use Node 22, not 26. |
-| Slack messages are never caught | The Slack app lacks the user scopes (`im:history` and others), or Slack was connected before they were added. Reconnect Slack. |
-| The MCP server can't reach `https://localhost:3000` | Local certificates are self-signed: add `"NODE_TLS_REJECT_UNAUTHORIZED": "0"` to the MCP `env` block, in development only. |
-| "Jira write-back is off for this connection" | Connections → Jira → your connection → switch on write-back. |
+| "Not yet calibrated" on the forecast | Expected until the project has two or more finished sprints. |
+| Jira import stops with 429 | Jira is rate limiting; the client retries with `Retry-After`. Narrow the JQL filter for very large projects. |
+| Approving a scope cut doesn't move tickets in Jira | Write-back is off for this connection, or the token lacks edit rights. |

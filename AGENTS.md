@@ -1,10 +1,10 @@
 # AGENTS.md: working on Closer
 
-Closer turns requests from Gmail, Slack and Jira into one brief whose Done-when points quote the requester, serves the brief to the AI in your editor over MCP, checks the work against the brief with evidence, and closes the loop (GitHub PR, Jira In Review, threaded reply) only after confirmation. Read [README.md](README.md) for the product, [docs/architecture.md](docs/architecture.md) for the flow, then this file before changing code.
+Closer is project delivery for teams. It mirrors a Jira project, forecasts the release with a seeded Monte Carlo simulation of the team's real weekly pace, lets rule-based agents (quality, capacity, cost, commitment) critique every plan and an arbiter recommend one, and applies a plan only when the project manager approves. Every role view (PM, developer, finance, sales, executive) reads the same stored events. Read [README.md](README.md) for the product, [docs/architecture.md](docs/architecture.md) for the flow, then this file before changing code.
 
 ## Stack
 
-Next.js 14.2 (App Router) · React 18 · TypeScript · Tailwind CSS + shadcn/ui · Clerk v5 · Prisma 6 on PostgreSQL · Inngest 3 · Vercel AI SDK 4 behind `src/lib/llm` · Model Context Protocol SDK (`mcp-server/`) · Vitest.
+Next.js 14.2 (App Router) · React 18 · TypeScript · Tailwind CSS + shadcn/ui · Clerk v5 · Prisma 6 on PostgreSQL · Inngest 3 · Vercel AI SDK 4 behind `src/lib/llm` · Vitest.
 
 ## Commands
 
@@ -12,12 +12,11 @@ Next.js 14.2 (App Router) · React 18 · TypeScript · Tailwind CSS + shadcn/ui 
 npm install
 scripts/dev-db.sh              # local PostgreSQL (PGlite) on :54330
 npx prisma db push             # fresh database
-npm run dev:https              # https://localhost:3000
+npm run dev                    # http://localhost:3000
 npm test                       # unit tests
-scripts/test-db.sh             # integration tests on a throwaway PGlite (catch, close, Jira sync, API)
+scripts/test-db.sh             # integration tests on a throwaway PGlite (forecast jobs, network, Jira sync)
 npx tsc --noEmit               # type check, keep at 0 errors
 npm run build
-cd mcp-server && npm run build # rebuild dist/ after changing the MCP server (dist is committed)
 ```
 
 Use **Node.js 22**.
@@ -26,31 +25,36 @@ Use **Node.js 22**.
 
 | You want to change | Look in |
 |---|---|
-| Which messages count as requests | `src/lib/work/noise.ts` (automated mail), `classify.ts` (AI decision) |
-| How messages merge into one item | `src/lib/work/link.ts`, `catch.ts` |
-| What a brief says | `src/lib/work/brief.ts` |
-| How work is checked | `src/lib/work/check.ts`, `check-handler.ts` |
-| What closing sends | `src/lib/work/close.ts`, `src/lib/work/send/{github,gmail,slack}.ts` |
-| Reading sources | `src/lib/work/collect/{gmail,slack,jira}.ts` |
-| The token API used by editors | `src/app/api/v1/work/**` and `src/lib/pat.ts` |
-| MCP tools | `mcp-server/src/tools/work.ts` |
-| Jira connection and mirror | `src/app/(main)/(pages)/connections/jira`, `src/lib/integrations/jira/sync.ts` |
+| The simulation (throughput, futures, interventions, money) | `src/lib/forecast/{throughput,simulate,interventions,money,scenarios}.ts` (pure, seeded) |
+| Forecasts and plan comparison from the database | `src/lib/forecast/service.ts` (`getForecast`, `compareDeliveryOptions`, `compareCustomOption`) |
+| Self-calibration and the backtest | `src/lib/forecast/{calibration,self-calibration}.ts`, `scripts/backtest-github.ts` |
+| The agent chain (delivery, options, cost, commitment, status, developer) | `src/lib/network/agents/*`, `src/lib/network/runner.ts` (`runChain`) |
+| Router, experts, counter-plans, arbiter | `src/lib/network/negotiation/negotiate.ts`, `run.ts` |
+| Approve, undo, reject | `src/lib/network/decisions.ts` |
+| "Why this plan?" | `src/lib/network/explain.ts`, numbers checked by `number-guard.ts` |
+| Event types and payloads | `src/lib/network/events.ts` (Zod schemas) |
+| Jira import, sync and replay | `src/lib/sources/jira/*`, `src/lib/integrations/jira/sync.ts`, page `projects/import-jira` |
+| Jira write-back | `src/lib/integrations/jira/writeback.ts` |
+| Forecast and network pages | `src/app/(main)/(pages)/projects/[projectId]/project-manager/{delivery-engine,network}`, actions in `../_actions/` |
+| Role views | `projects/[projectId]/{developer,finance,sales,executives,qa-tester}` |
 | Schedules | `src/lib/inngest/functions.ts` |
 
 ## Rules (these are product guarantees; tests cover them)
 
-- **Nothing is sent without confirmation.** Closing returns drafts unless `confirm: true` (API/MCP) or the UI confirmation was given. Sending reuses the last shown drafts.
-- **No invented requirements.** A Done-when point or decision survives only if its `sourceQuote` appears verbatim in a source excerpt.
-- **No unearned ticks.** A point stays `met` only if its evidence appears in the submitted diff or test output.
-- **Automated mail is not work.** Keep `noise.ts` filtering alerts, codes, newsletters, receipts, invites, bots and self-sent mail, and redacting codes.
-- **Per-user access only.** Every `/api/v1` handler resolves the owner from the token; another user's item id returns `404`. Tokens are stored hashed.
-- **Plain language.** Briefs, summaries and replies are plain text, no markdown asterisks.
-- **AI only through `src/lib/llm`.** Secrets never in `NEXT_PUBLIC_` variables or logs; Jira tokens go through `src/lib/crypto/secret-box.ts`.
+- **Math first, never chat.** Every number shown comes from the forecast engine or the project's own data. Agents are deterministic rules; no language model decides anything.
+- **Same futures for every plan.** Plans are compared on one seeded set of 10,000 futures. Re-running with the same inputs gives the same numbers and the same arbiter pick.
+- **AI only writes words, and is checked.** Text from `src/lib/llm` passes `verifyNoInventedNumbers()` and `verifyNoOverclaiming()`; on failure, or with no AI key, fall back to the deterministic template.
+- **Nothing changes without approval.** A plan is applied only by `approveAndApplyDecision`, and every applied change can be undone by `undoAppliedDecision`.
+- **Jira stays the source of truth.** Write-back is opt-in per connection, moves only fixVersions, and a failed write-back never undoes the change in Closer; it is reported on the decision.
+- **Project access.** Check membership with `requireProjectAccess` (`src/lib/auth/project-access.ts`) in every new project action or route; some older pages still check ownership in their own way. Jira tokens are encrypted with `src/lib/crypto/secret-box.ts` and never sent to the browser.
+- **AI only through `src/lib/llm`.** Secrets never in `NEXT_PUBLIC_` variables or logs.
 
 ## Gotchas
 
-- Route files may only export HTTP handlers and Next.js config; shared logic lives in `src/lib` (for example `check-handler.ts`).
-- The Gmail and GitHub token helpers live in `src/lib/workflow/live-steps.ts` (shared with Cadence, the sister project).
-- Jira issues are mirrored into `Project`/`Issue` rows; Closer reads `Issue` with `externalSource = 'jira'`. The sync still contains unused forecasting code paths (release replay, allocations); don't extend them.
+- Route files may only export HTTP handlers and Next.js config; shared logic lives in `src/lib`.
+- Throughput comes from `IssueStatusChange` rows. Jira imports rebuild them from the changelog with Jira's timestamps (`source = JIRA`); don't recompute them from `updatedAt`.
+- Replay mode shifts every timestamp by one offset so "today" is halfway through the release. Keep that offset when adding fields that hold dates.
+- `src/lib/delivery-engine` and `src/lib/agents` are an older engine and agent system still used by some dashboard widgets; new work goes in `src/lib/forecast` and `src/lib/network`.
+- `/dev/*` pages are capture and preview pages that return 404 outside `next dev`.
 - Integration tests need `TEST_DATABASE_URL`, which `scripts/test-db.sh` sets; plain `npm test` skips them.
-- The UI, MCP tool descriptions and the generated `claude mcp add commando` command still use the Commando name.
+- Some screens and the Inngest app id still use the Commando name.

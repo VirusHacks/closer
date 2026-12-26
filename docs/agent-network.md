@@ -1,4 +1,4 @@
-# Commando Agent Network
+# Agent network
 
 A deterministic network of role agents that turns one project change into synchronized, math-backed updates for every role: PM, Developers, Finance, Sales/Account, and Leadership.
 
@@ -117,7 +117,7 @@ DATABASE_URL="$DB_URL" npx prisma generate
 
 ## 7. Getting started for a real team
 
-1. **Start the app locally** (see `docs/LOCAL_DEV.md`):
+1. **Start the app locally** (see `docs/local-development.md`):
    ```bash
    scripts/dev-db.sh
    PATH="/opt/homebrew/opt/node@22/bin:$PATH" NEXT_TELEMETRY_DISABLED=1 node node_modules/.bin/next dev -p 3010
@@ -142,7 +142,7 @@ DATABASE_URL="$DB_URL" npx prisma generate
 
 ## 8. Jira connector (`src/lib/sources/jira/`, `src/lib/integrations/jira/`)
 
-Commando sits on top of Jira: teams keep working in Jira; Commando reads tickets and their full status history and forecasts on top. Nothing to migrate.
+Closer sits on top of Jira: teams keep working in Jira; Closer reads tickets and their full status history and forecasts on top. Nothing to migrate.
 
 **Connect:** Projects → *Import from Jira* (`/projects/import-jira`). Paste the Jira address (a pasted `browse/ABC-1` link works), the project key, and optionally a JQL filter.
 
@@ -160,7 +160,7 @@ Tokens are stored encrypted (`src/lib/crypto/secret-box.ts`, AES-256-GCM, key `C
 - *Keep in sync (live):* every 15 minutes (Inngest `jira-sync-fan-out`), on *Sync now*, or instantly via a Jira admin webhook (`/api/integrations/jira/webhook?connection=…&secret=…`, shown in project settings → Jira). Syncs pull only issues updated since the last good sync; a full pass every 6 hours archives issues that left the filter. A changed sync re-runs the Agent network.
 - *Replay a past release:* rebuilds a finished release as if today were halfway through it (between the previous release and the ship date), shifting every timestamp by one offset, then the real ship date is the known outcome. Read-only.
 
-**Write-back (opt-in, live, token with edit rights):** approving a scope cut in the Agent network moves those tickets to a "Next release" fixVersion in Jira (created if missing); Undo moves them back. Failures never undo the change in Commando; they are reported on the decision.
+**Write-back (opt-in, live, token with edit rights):** approving a scope cut in the Agent network moves those tickets to a "Next release" fixVersion in Jira (created if missing); Undo moves them back. Failures never undo the change in Closer; they are reported on the decision.
 
 **CLI:** `npx tsx scripts/import-jira.ts --url … --project … [--jql …] [--mode replay --current 3.6.0] [--email … --token-env JIRA_API_TOKEN]` (local PGlite only).
 

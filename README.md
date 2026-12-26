@@ -1,285 +1,140 @@
-# Commando AI
+# Closer: one honest answer to "are we on track?"
 
-[![Next.js 14](https://img.shields.io/badge/Next.js-14-black.svg)](https://nextjs.org/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.0-blue.svg)](https://www.typescriptlang.org/)
-[![AMD Powered](https://img.shields.io/badge/AMD-EPYC%20%7C%20Radeon-ED1C24.svg)](https://www.amd.com)
-[![Gemini AI](https://img.shields.io/badge/Gemini-2.5_Flash-4285F4.svg)](https://deepmind.google/technologies/gemini/)
+**Closer reads your team's Jira, works out the real odds of the date you promised, and lets AI agents for quality, capacity, cost and commitment agree on a plan. You approve it, and managers, developers, finance, sales and executives all see the same numbers.**
 
-> AI project management with AMD GPU-accelerated Monte Carlo predictions. Multi-agent AI optimizes resources and automates workflows across Slack, Discord, Google Drive, Notion. Real-time transcription and intelligent task automation included.
+"It'll be ready by Friday." Then Friday comes. At work it's the same story, just bigger: a launch date promised to customers, a company planning around it, and every week someone asks whether you're on track. The manager says "probably". Finance asks what it will cost. Sales has already promised the 22nd. The facts are already in Jira. Nobody has put them together.
 
----
+[Watch the demo film](https://github.com/VirusHacks/closer/releases/download/demo-film/closer-demo.mp4) · [Live site](https://closer-dusky-theta.vercel.app) · [How it works](#how-closer-works) · [Run it locally](#run-it-locally) · [How accurate is it](#how-accurate-is-it) · [Limits](#what-to-rely-on) · [For AI agents](AGENTS.md)
 
-## 🎯 The Problem
+[![Jan 22 has a 42% chance; safe date Jan 31. Four agents check every plan and the arbiter recommends moving 18 low-priority tickets](docs/images/odds-and-agents.png)](docs/images/odds-and-agents.png)
 
-Engineering teams face three critical challenges:
+*Screenshots are frames from the demo film, a replay of the Apache Kafka 3.6 release from its public Jira. Some screens still say "Commando", the product Closer was split from.*
 
-1. **Missed Deadlines** — 40% of projects deliver late due to poor estimation and resource allocation
-2. **Tool Chaos** — Teams waste 15+ hours/week switching between Slack, Gmail, GitHub, Jira, Notion
-3. **Guesswork Planning** — Project managers can't answer "Can we deliver by this date?" with confidence
+## Closer in 60 seconds
 
-**Result:** Broken promises to clients, team burnout, and wasted resources.
+| | What you get |
+|---|---|
+| **Import from Jira** | Point Closer at a Jira project: public, Cloud or Server. It reads every ticket and its full status history. Nothing to migrate; your team keeps working in Jira. |
+| **The real odds** | 10,000 simulated futures from your team's own weekly pace give the chance of the promised date and the date that is actually safe (85%). |
+| **Agents that argue** | Closer tests the usual fixes (cut scope, add a developer, overtime) on the same futures. Agents for quality, capacity, cost and commitment each support or object to every plan; an arbiter recommends one. |
+| **You decide** | Nothing changes until you approve. Approving reruns the forecast, moves the tickets (in Jira too, if you allow it) and can be undone. |
+| **One answer for every role** | Developer, finance, sales and executive views update from the same decision. |
+| **Replay a past release** | Rebuild a finished release from its halfway point and compare the forecast with what really happened. |
 
----
+## From Jira to one plan, in five steps
 
-## 💡 Our Solution
+### 1. Import from Jira
 
-**Commando AI** uses advanced algorithms and multi-agent AI to predict delivery timelines, optimize resources, and automate workflows — all in one unified platform.
+**Projects → Import from Jira.** Paste the Jira address and project key, and optionally a JQL filter. Choose **Keep in sync** (every 15 minutes, on **Sync now**, or instantly with a Jira webhook) or **Replay a past release**.
 
-### How It Works
+[![Import from Jira: Jira address, project key, access type and a JQL filter](docs/images/import-jira.png)](docs/images/import-jira.png)
+
+In the film: Apache Kafka, 615 issues, with no sign-in because the project is public. The 3.6 release is replayed from its halfway point.
+
+[![Kafka, 615 issues: keep in sync or replay a past release](docs/images/replay-a-release.png)](docs/images/replay-a-release.png)
+
+### 2. Get the real odds
+
+**Delivery forecast.** Closer plays out the rest of the release 10,000 times, each week drawn from a real week of this team's pace. The team promised January 22: a **42% chance**. Half the futures finish by January 23; 85% by **January 31**, the date you can safely promise.
+
+[![Delivery forecast: 85% likely by Jan 31; the promised Jan 22 has a 42% chance](docs/images/delivery-forecast.png)](docs/images/delivery-forecast.png)
+
+### 3. Let the agents argue
+
+**Agent network → Run check now.** Each agent protects one thing and cites only forecast numbers or the project's own tickets:
+
+- **Quality** protects bugs and important work. Cutting the 15 lowest-priority tickets would drop 6 real bugs, so it proposes a cut that keeps them.
+- **Cost** protects the budget. Adding a developer costs about $10.6k more and raises the chance of going over budget from 54% to 78%.
+- **Capacity** protects the people. With about 5 weeks left, a new hire needs about 4 weeks to ramp up.
+- **Commitment** protects what was promised: the date *and* the planned scope.
+
+The arbiter weighs them and recommends **moving 18 low-priority tickets, keeping every bug: 89% for January 22, and it saves $22.2k.** Commitment still objects, and you can see why: 18 of 57 planned tickets (32%) slip to the next release.
+
+[![The arbiter's ranking of all plans with each agent's support and objections, and the plans waiting for approval](docs/images/arbiter-and-approvals.png)](docs/images/arbiter-and-approvals.png)
+
+Every step is in the graph, with the event chain beside it:
+
+[![Agent and role graph: router, delivery, options, the four agents, the arbiter and each role](docs/images/agent-graph.png)](docs/images/agent-graph.png)
+
+### 4. You decide
+
+**Why this plan?** asks the AI to explain the pick in plain words; every number it writes is checked against the forecast. Compare all five plans, then **Approve**. The forecast reruns: January 22 goes from **42% to 88%**. **Undo** reverts it cleanly.
+
+[![Your call: Move 18 low-priority tickets, with the AI's explanation and Approve](docs/images/why-this-plan.png)](docs/images/why-this-plan.png)
+
+[![After approval: Jan 22 has an 88% chance](docs/images/odds-after-approval.png)](docs/images/odds-after-approval.png)
+
+### 5. Everyone sees the same answer
+
+Developers see which tickets moved and why. Finance sees the chance of going over budget drop to 9%. Executives get one line: on track or not, by when, and what was decided.
+
+| Developers | Finance | Executives |
+|---|---|---|
+| [![Developer view](docs/images/developer-view.png)](docs/images/developer-view.png) | [![Finance view](docs/images/finance-view.png)](docs/images/finance-view.png) | [![Executive view](docs/images/executive-view.png)](docs/images/executive-view.png) |
+
+Each decision you approve or reject also teaches the arbiter whose advice you tend to take.
+
+**How it really ended.** The plan said January 22. Kafka 3.6 shipped on February 3, twelve days late. Closer's safe date was January 31, and it raised the alarm a month early.
+
+## How Closer works
 
 ```
-Engineering Team → Commando AI → Predictable Delivery
-                      ↓
-    ┌─────────────────┼─────────────────┐
-    ↓                 ↓                 ↓
-Monte Carlo      Multi-Agent        Workflow
-Simulation          AI            Automation
-(AMD GPU)       (5 Agents)      (10+ Services)
+Jira ──────────► Jira mirror ──────► Forecast engine ──► Agent network ──► Your approval ──► Role views
+public, Cloud,   Project/Issue rows   10,000 futures      router, 4 agents,  reruns forecast,  PM, developer,
+Server           synced every 15 min  per plan, same      arbiter            optional Jira     finance, sales,
+                                      random seed                            write-back, undo  executive
 ```
 
-**Three Core Engines:**
+- **Forecast engine** (`src/lib/forecast`): a Monte Carlo simulation. It takes the team's real weekly throughput from Jira's status history and plays out the remaining work 10,000 times, picking random real weeks. Every plan reruns the very same futures, so the comparison is fair. Pure and seeded: the same inputs give the same numbers.
+- **Agent network** (`src/lib/network`): the agents are clear rules on top of those numbers, not chatbots. A router decides which experts have something at stake; experts support, stay neutral or object; objections become counter-plans scored on the same futures; the arbiter picks one, weighting each expert by how often you've agreed with it (Thompson sampling over a Beta posterior per expert).
+- **AI only writes the words.** Status headlines and "Why this plan?" go through `src/lib/llm`. Every number the model writes is checked against the engine, and certainty words like "guarantees" are rejected. With no AI key, deterministic templates are used.
+- **Jira stays the source of truth.** Statuses map through Jira's status categories, so custom workflows work. Write-back is opt-in: an approved scope cut moves those tickets to a "Next release" fixVersion, and Undo moves them back.
 
-1. **Predictive Delivery Engine** — Monte Carlo simulation (10,000 scenarios) predicts delivery dates with 50%, 80%, 95% confidence intervals
-2. **Multi-Agent AI System** — 5 specialized AI agents (Optimizer, Manager, Developer, Cost Analyst, Risk Advisor) collaborate to optimize project execution
-3. **Workflow Automation** — Visual builder connects Slack, Discord, Google Drive, Notion, GitHub with drag-and-drop automations
+More: [Architecture](docs/architecture.md) · [Agent network in depth](docs/agent-network.md) · [Resource recommendations](docs/recommendation-engine.md)
 
----
+## How accurate is it
 
-## ⚡ What Makes Us Different
+We backtested the forecaster on 133 closed milestones from 10 open-source GitHub projects (pandas, scikit-learn, grafana and others), forecasting at 25%, 50% and 75% of each milestone's life with only what was known then. Full results: [docs/forecast-calibration.md](docs/forecast-calibration.md).
 
-### 1. AMD GPU-Accelerated Predictions
-- **3-5x faster** Monte Carlo simulations than CPU-only solutions
-- Run 10,000 delivery scenarios in **under 2 seconds**
-- Real-time "what-if" analysis: Add developers? Remove scope? See impact instantly
-- Uses **AMD EPYC** processors and **Radeon GPUs** with ROCm platform
+| Method | Forecasts | Date called "85% likely" was met |
+|---|---|---|
+| Steady pace (a simple average) | 131 | 55% |
+| Self-calibrated on the team's own finished milestones | 131 | **82%** |
 
-### 2. Multi-Agent AI Collaboration
-Not just one AI — **5 specialized agents** working together:
-- **Optimizer Agent** → Identifies inefficiencies and bottlenecks
-- **Manager Agent** → Makes resource allocation decisions
-- **Developer Agents** → Validates technical feasibility and estimates
-- **Cost Analyst Agent** → Finds cost-saving opportunities ($7,900/sprint average)
-- **Risk Advisor Agent** → Assesses and mitigates project risks
+The self-calibration only uses milestones that had finished before each forecast. Until a team has two or more finished sprints in Closer, the forecast says it is not yet calibrated and its odds may be optimistic.
 
-*Powered by Google Gemini 2.5-flash with function calling*
+## Run it locally
 
-### 3. Thompson Sampling Resource Allocation
-Uses **contextual bandit ML** to learn optimal task assignments:
-- Learns from past allocation successes/failures
-- Balances speed, quality, and team health (Pareto optimization)
-- Detects burnout risk before it happens
-- 92% accuracy in skill-task matching
-
-### 4. Unified Developer Experience
-**One dashboard for everything:**
-- Gmail, Slack, Discord, GitHub, Notion, Google Drive
-- AI prioritizes tasks (saves 45 min/day)
-- Context preserved across conversations
-- Smart notifications filter 80% of noise
-
-### 5. Real-Time Meeting Intelligence
-- Live transcription via **OpenAI Whisper**
-- Auto-extracts action items and assigns owners
-- Generates summaries and posts to Slack/Email
-- Multi-language support
-
----
-
-## 🚀 Key Features
-
-| Feature | Description |
-|---------|-------------|
-| **Predictive Delivery** | Monte Carlo simulation with confidence intervals (50%, 80%, 95%) |
-| **What-If Scenarios** | Test decisions before committing to clients |
-| **Resource Planning** | AI-powered allocation with burnout detection |
-| **Workflow Automation** | Visual builder with 15+ node types |
-| **Meeting Transcription** | Real-time Whisper-powered transcription |
-| **GitHub Integration** | Full GitHub App with webhooks and OAuth |
-| **Multi-Agent AI** | 5 specialized agents for optimization |
-| **Role-Based Views** | 6 department dashboards (Dev, PM, Exec, Finance, Sales, QA) |
-| **IDE Integration** | MCP server for VS Code/Copilot/Claude/Cursor |
-| **Service Integrations** | Slack, Discord, Google Drive/Gmail/Calendar, Notion |
-
----
-
-## 🛠️ Technology Stack
-
-**Infrastructure:**
-- AMD EPYC 9004 processors (96-core)
-- AMD Radeon Instinct GPUs
-- ROCm 6.0+ (open-source GPU computing)
-
-**Frontend:**
-- Next.js 14 (App Router)
-- React 18 + TypeScript
-- Tailwind CSS + shadcn/ui
-- ReactFlow (workflow builder)
-
-**Backend:**
-- PostgreSQL + Prisma ORM
-- Clerk Authentication
-- Google Gemini 2.5-flash
-- OpenAI Whisper
-- Stream.io Video SDK
-
-**Integrations:**
-- Google Workspace (Gmail, Drive, Calendar)
-- GitHub (App + OAuth)
-- Slack, Discord, Notion
-- Stripe (payments)
-
----
-
-## 📊 How It Works
-
-### For Project Managers
-- **AI Task Generation** — Generate epics and stories from project context
-- **Sprint Planning** — AI populates sprints based on capacity and priorities
-- **Monte Carlo Predictions** — See P50, P80, P95 delivery dates
-- **What-If Analysis** — Test scenarios before promising clients
-- **Resource Dashboard** — Heatmaps, utilization, burnout alerts
-- **PM AI Assistant** — Chat with AI to create tasks, plan sprints, get insights
-
-### For Developers
-- **Unified Inbox** — All tasks from Slack, GitHub, Jira in one place
-- **AI Prioritization** — Smart sorting by urgency and impact
-- **GitHub Integration** — Issues, PRs, commits visible in dashboard
-- **Context Preservation** — AI remembers your conversation across chats
-- **MCP IDE Tools** — 26 tools for VS Code/Copilot to access project data
-
-### For Executives
-- **Delivery Confidence** — Real-time probability of on-time delivery
-- **Portfolio Health** — Multi-project overview with risk indicators
-- **Cost Analytics** —
-
-### For Executives
-- **Delivery Confidence** — Real-time probability of on-time delivery
-- **Portfolio Health** — Multi-project overview with risk indicators
-- **Cost Analytics** — Budget tracking and ROI analysis
-- **Team Utilization** — Company-wide resource allocation view
-
-### Workflow Automation
-- **Visual Builder** — Drag-and-drop workflow editor (like Zapier)
-- **15+ Node Types** — Triggers, actions, conditions, AI processing
-- **Auto-Execution** — Smart dependency-based execution order
-- **Template Variables** — Pass data between nodes dynamically
-
-**Example Flow:**
-```
-PR Merged (GitHub) → Update Jira → Post Slack → Generate Changelog → Email Team
-```
-
----
-
-## 🎯 Real-World Impact
-
-### Time Savings
-- **45 min/day** — Unified inbox vs. tool switching
-- **15 min/meeting** — Auto-transcription and summaries
-- **2 hrs/sprint** — AI-powered planning
-- **12 min/PR** — Automated workflows
-
-**Total: ~22 hours/week per team**
-
-### Cost Savings
-- **$7,900/sprint** — AI optimization recommendations
-- **30% reduction** — Bugs through quality tracking
-- **27% improvement** — Delivery predictability
-
-### AMD Performance Gains
-- **3-5x faster** — Monte Carlo simulations vs CPU
-- **10% cheaper** — AMD EPYC vs Intel equivalents
-- **20% cheaper** — AMD Radeon vs NVIDIA GPUs
-- **$34,000/year** — Savings for mid-size teams
-
----
-
-## 🚀 Quick Start
-
-### Prerequisites
-- Node.js 18+
-- PostgreSQL database
-- AMD GPU (optional, recommended for predictions)
-
-### Installation
+Requires **Node.js 22**, a Clerk application and PostgreSQL (a local PGlite script is included). An AI key is optional.
 
 ```bash
-# Clone the repository
-git clone https://github.com/Virushacks/commando-ai.git
-cd commando-ai
-
-# Install dependencies
 npm install
-
-# Set up environment variables
-cp .env.example .env
-# Edit .env with your API keys
-
-# Set up database
-npx prisma db push
-npx prisma db seed
-
-# Run development server
-npm run dev
+cp .env.example .env.local     # add your Clerk keys
+scripts/dev-db.sh              # terminal 1: local PostgreSQL on :54330
+npx prisma db push             # once
+npm run dev                    # terminal 2: http://localhost:3000
 ```
 
-Visit `http://localhost:3000`
+Then **Projects → Import from Jira → Try with Apache Kafka** for a public project that needs no sign-in. Full guide: [Local development](docs/local-development.md). Every variable: [Environment variables](docs/environment-variables.md). Hosting: [Deployment](docs/deployment.md).
 
-### Environment Variables
-```env
-# Database
-DATABASE_URL="postgresql://..."
-
-# Authentication
-NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY="pk_..."
-CLERK_SECRET_KEY="sk_..."
-
-# AI
-GOOGLE_GENERATIVE_AI_API_KEY="..."
-OPENAI_API_KEY="sk-..."
-
-# AMD Cloud (optional)
-AMD_GPU_ENDPOINT="..." # AWS g4ad or Azure NVv4
+```bash
+npm test                       # unit tests
+scripts/test-db.sh             # integration tests on a throwaway database
+npx tsc --noEmit               # type check
 ```
 
----
+## What to rely on
 
-## 📖 Documentation
+- **Odds, not promises.** A forecast reflects the team's past pace. Scope added mid-release, holidays and a changing team all move it; it updates as Jira changes.
+- **The money is a model.** Costs come from the hourly rate and budget you enter, not from payroll or invoices.
+- **Some older screens are not wired to live data yet.** On the executive page, the lower tiles (delivery confidence, team utilization) can show placeholder values; the one-line status and the network feed above them are live.
+- **Write-back changes only fixVersions**, only after you approve, and only with a Jira token that has edit rights.
+- **Sales pages** (customers, orders, revenue, the assistant) are earlier prototypes and are not part of the flow above.
 
-- **[Technical Architecture](docs/TECHNICAL_ARCHITECTURE.md)** — Deep dive into algorithms and system design
-- **[Cost Estimation](docs/COST_ESTIMATION.txt)** — Infrastructure costs and ROI analysis
-- **[Feature Breakdown](docs/FEATURE_BREAKDOWN.md)** — Complete feature list with time/cost savings
-- **[API Reference](docs/API.md)** — API endpoints and integration guides
+## Sister project
 
----
+[Cadence](https://github.com/VirusHacks/cadence) is the personal side: your day across Gmail, Calendar, Slack and Jira, requests turned into checked work in your editor, and routine workflows from one sentence.
 
-## 🤝 Contributing
+## For AI agents
 
-We welcome contributions! Please see [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines.
-
----
-
-## 📄 License
-
-MIT License - see [LICENSE](LICENSE) for details.
-
----
-
-## 🙏 Acknowledgments
-
-- **AMD** — For EPYC processors and Radeon GPUs powering our predictions
-- **Google** — For Gemini 2.5-flash AI capabilities
-- **OpenAI** — For Whisper transcription
-- **Stream.io** — For video conferencing infrastructure
-
----
-
-## 📧 Contact
-
-- **Website:** [commandoai.app](https://commandoai.app)
-- **Email:** team@commandoai.app
-- **GitHub:** [@commando-ai](https://github.com/commando-ai)
-
----
-
-**Built with ❤️ for engineering teams who want to deliver on time.**
+Read [AGENTS.md](AGENTS.md) for commands, the code map and the rules that changes must keep. [llms.txt](llms.txt) lists every doc.

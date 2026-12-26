@@ -1,22 +1,22 @@
 # Closer
 
-> Turn requests from Gmail, Slack and Jira into checked, closed-out work. Closer merges what people ask for into one brief whose Done-when points quote the requester, serves it to your editor's AI over MCP, checks the diff and tests against it with evidence, and opens the PR, moves the Jira ticket and replies in the requester's thread only after you confirm. Next.js 14, Clerk, Prisma/PostgreSQL, Inngest, MCP.
+> Project delivery for teams: one honest answer to "are we on track?". Closer mirrors a Jira project, forecasts the release with 10,000 seeded simulations of the team's real weekly pace, lets rule-based agents for quality, capacity, cost and commitment critique every plan while an arbiter recommends one, and applies a plan only after the project manager approves. Developer, finance, sales and executive views all read the same decision. Next.js 14, Clerk, Prisma/PostgreSQL, Inngest.
 
 ## Docs
 
-- [README](README.md): what Closer does, the five steps with screenshots, proof, architecture, setup, limits
+- [README](README.md): what Closer does, the five steps with screenshots, accuracy, setup, limits
 - [AGENTS.md](AGENTS.md): commands, code map and the product rules code changes must keep
-- [Architecture](docs/architecture.md): layers, the catch → brief → build → check → close flow, security
-- [Request → Done, step by step](docs/request-to-done.md): product rules, setup and the demo scenario
-- [Editor setup (MCP)](docs/editor-setup.md): build the MCP server, create a token, the six tools
-- [Environment variables](docs/environment-variables.md): every variable, OAuth redirects, Slack scopes
-- [Local development](docs/local-development.md) · [Deployment](docs/deployment.md)
-- [Design history](docs/design): the original design, plan and build prompt
+- [Architecture](docs/architecture.md): layers, the import → forecast → agents → approve → role views flow, security
+- [Agent network in depth](docs/agent-network.md): events, agents, negotiation, Jira connector
+- [Forecast calibration](docs/forecast-calibration.md): the backtest on 133 open-source milestones
+- [Resource recommendations](docs/recommendation-engine.md): the Thompson-sampling recommendation engine
+- [Environment variables](docs/environment-variables.md): every variable and OAuth redirect
+- [Local development](docs/local-development.md) · [Deployment](docs/deployment.md) · [UI style guide](docs/ui-style-guide.md)
 
 ## Code
 
-- [Request → Done logic](src/lib/work)
-- [Token API](src/app/api/v1/work)
-- [MCP server](mcp-server/src)
-- [Jira mirror](src/lib/integrations/jira/sync.ts)
+- [Forecast engine](src/lib/forecast)
+- [Agent network and negotiation](src/lib/network)
+- [Jira source and sync](src/lib/sources/jira)
+- [Background jobs](src/lib/inngest/functions.ts)
 - [Database schema](prisma/schema.prisma)

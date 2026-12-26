@@ -1,46 +1,49 @@
 # Architecture
 
-![How Closer works](images/closer-architecture.png)
+Closer is one Next.js 14 (App Router) application. Pages, API routes and server actions live in `src/app`; the forecast engine lives in `src/lib/forecast`, and the agents in `src/lib/network`.
 
-Closer is one Next.js 14 (App Router) application plus a small MCP server that runs on the developer's machine. Pages, API routes and server actions live in `src/app`; the Request → Done logic lives in `src/lib/work`.
+```
+Jira ──► Jira mirror ──► Forecast engine ──► Agent network ──► PM approval ──► Role views
+```
 
 ## Layers
 
 | Layer | Code | Notes |
 |---|---|---|
-| Pages | `src/app/(main)/(pages)/{work,connections,settings,billing}` | `/work` (list), `/work/[id]` (brief, check, close), `/connections/jira`, `/settings/editor`. Protected by Clerk middleware. |
-| Token API | `src/app/api/v1/work` | `GET /work`, `GET /work/[id]`, `POST /work/[id]/{start,tests,check,close}`. Authenticated by a personal token; scoped to its owner. |
-| Request → Done | `src/lib/work` | `catch.ts`, `classify.ts`, `noise.ts`, `link.ts`, `brief.ts`, `check.ts`, `check-handler.ts`, `close.ts`, collectors in `collect/`, senders in `send/`. |
-| Jira mirror | `src/lib/integrations/jira`, `src/lib/sources/jira` | Imports and updates assigned issues; webhook at `/api/integrations/jira/webhook`. |
-| AI layer | `src/lib/llm` | `generateTextSafe`, `generateObjectSafe` over Groq, OpenRouter, Gemini, OpenAI with ordered fallback. |
-| Background jobs | `src/lib/inngest/functions.ts` | `work-catch-fan-out` (every 10 min) → `work-catch` per user; `jira-sync-fan-out` (every 15 min) → `jira-sync` per connection. |
-| MCP server | `mcp-server/src` | Stdio server with six tools; calls the token API. Git commands run locally. |
-| Data | `prisma/schema.prisma` | `WorkItem` (with its criteria and decisions), `WorkItemSource`, `WorkItemEvent`; `PersonalAccessToken`; `CatchCursor`; `JiraConnection` plus the mirrored `Project`/`Issue` rows. |
+| Pages | `src/app/(main)/(pages)/projects/**` | `/projects`, `/projects/import-jira`, and per project: the PM area (`project-manager/{dashboard,board,backlog,issues,timeline,delivery-engine,network,resource-planning,settings}`) and the role views (`developer`, `finance`, `sales`, `executives`, `qa-tester`). Protected by Clerk middleware. |
+| Server actions | `projects/[projectId]/project-manager/_actions/*` | `network-actions.ts` (run check, approve, undo, reject, explain), `delivery-engine-actions.ts` (forecasts and options). |
+| Forecast engine | `src/lib/forecast` | Pure and seeded: throughput, simulation, interventions, money, scenarios, calibration. `service.ts` loads project data and saves forecasts. |
+| Agent network | `src/lib/network` | Agents, the chain runner, negotiation (router, experts, counters, arbiter), decisions, explanation, number guard. |
+| Jira | `src/lib/sources/jira`, `src/lib/integrations/jira` | REST client, field mapping, snapshot import, live sync, replay, write-back; webhook at `/api/integrations/jira/webhook`. |
+| AI layer | `src/lib/llm` | `generateTextSafe`, `generateObjectSafe` over Groq, OpenRouter, Gemini, OpenAI with ordered fallback. Optional. |
+| Background jobs | `src/lib/inngest/functions.ts` | `jira-sync-fan-out` (every 15 min) → `jira-sync`; `forecast-daily-fan-out` (05:00 UTC) → `forecast-project-refresh`; `network-check`; `agent-heartbeat` (every 10 min), `agent-think`, `planning-cycle`. |
+| Data | `prisma/schema.prisma` | `Project`, `Issue`, `IssueStatusChange`, `Sprint`, `ProjectMember`, `DeliveryPrediction` (saved forecasts), `DeliveryCommitment`, `NetworkEvent`, `AgentDecision`, `RecommendationOutcome`, `JiraConnection`. |
 
 ## The flow
 
-### 1. Catch
+### 1. Import
 
-For each connected user: collect new Gmail messages, Slack DMs and assigned Jira issues since the last cursor. `noise.ts` drops automated mail (sign-in alerts, codes, newsletters, receipts, invites), bots and the user's own messages, and redacts codes. `classify.ts` asks the AI whether a message is a request. `link.ts` attaches it to an open item when the requester, a ticket key, a thread or the topic matches (last 14 days), otherwise it starts a new item.
+`/projects/import-jira` checks the connection, then imports every issue matching the project key (and JQL filter). Statuses map through Jira's status categories; each fixVersion becomes a sprint; each issue's status history is rebuilt from the changelog with Jira's timestamps. **Keep in sync** pulls changes every 15 minutes, on **Sync now** or from a webhook. **Replay a past release** shifts every timestamp so today sits halfway through a finished release.
 
-### 2. Brief
+### 2. Forecast
 
-`brief.ts` asks the AI for the ask, Done-when points and decisions, each with a `sourceQuote`. A point is kept only if its quote appears verbatim (case- and whitespace-insensitive) in a source excerpt. Long quotes are shortened to the sentence that supports the point.
+`getForecast` reads weekly throughput from `IssueStatusChange` rows and the remaining work, then runs 10,000 seeded futures that each draw real weeks from the team's history. It returns the chance of the target date, the P50/P85/P95 dates and the money model. Once a team has two or more finished sprints, self-calibration adjusts the spread using its own finished work.
 
-### 3. Build
+### 3. Agents
 
-The editor's AI calls `get_brief` and `start_work` through the MCP server. Closer records the branch and repo on the item.
+`runChain` turns one trigger (a sync, a schedule, **Run check now**) into events: Delivery reports the odds, Options asks `compareDeliveryOptions` to score the usual fixes on the same futures, then negotiation runs. The router consults the experts with something at stake; each expert critiques every plan; objections become counter-plans; the arbiter picks one, weighting experts by Thompson-sampled trust built from the PM's past decisions. Cost, Commitment and Status write role-specific summaries. Every event is stored as a `NetworkEvent` with its inputs hash.
 
-### 4. Check
+### 4. Approve
 
-`check_my_work` sends the local diff (and test output) to `POST /api/v1/work/[id]/check`. The AI judges each point and must cite evidence; `check.ts` keeps a tick only if that evidence appears in the diff or test output, otherwise the point becomes "unclear".
+Plans wait as `AgentDecision` rows. `approveAndApplyDecision` applies the change (move tickets, add capacity, overtime), reruns the forecast, writes back to Jira if allowed and records the outcome for the arbiter. `undoAppliedDecision` reverts it; `rejectNetworkDecision` records disagreement.
 
-### 5. Close
+### 5. Role views
 
-`close.ts` drafts three steps: a GitHub PR (body: requester and Done-when checklist), a Jira transition to In Review with a comment linking the PR (needs write-back), and a reply in the original Gmail or Slack thread. The drafts are stored as an event; sending requires an explicit confirmation and reuses the last shown drafts. Each step's result is recorded.
+The developer, finance, sales and executive pages read the role feed (`getRoleFeedEvents`) and the latest forecast, so they show the same numbers the PM approved.
 
 ## Security
 
-- Personal tokens are random `cmd_…` strings stored as SHA-256 hashes; every `/api/v1` handler resolves the owner from the token and never returns another user's items.
-- Jira API tokens are encrypted with AES-GCM (`src/lib/crypto/secret-box.ts`, key `CONNECTION_ENCRYPTION_KEY`).
-- Nothing is sent to GitHub, Jira, Gmail or Slack without `confirm: true` (MCP) or the confirmation in the UI.
+- Clerk protects every app page; project actions check membership with `requireProjectAccess`.
+- Jira API tokens are encrypted with AES-256-GCM (`src/lib/crypto/secret-box.ts`, key `CONNECTION_ENCRYPTION_KEY`) and never returned to the browser.
+- The Jira webhook URL carries a per-connection secret.
+- Nothing is written to Jira unless write-back is switched on for that connection and the PM approved the decision.
