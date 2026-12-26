@@ -36,7 +36,7 @@ npm run dev                # terminal 2: http://localhost:3000
 1. Sign up. You land on **Projects**.
 2. **Import from Jira → Try with Apache Kafka** fills in a public project that needs no sign-in. Press **Check connection**.
 3. Choose **Replay a past release** (for example 3.6), set an average hourly cost and, optionally, a budget, then import.
-4. Open the project: **Delivery forecast** shows the odds; **Agent network → Run check now** runs the agents; approve a plan and open the developer, finance and executive views.
+4. Open the project. Under the **Manager** tab, **Forecast** shows the odds and **Agents → Run check now** runs the agents. Approve a plan, then use the tabs at the top to see the Developer, QA, Finance and Executive views.
 
 For your own team, choose Jira Cloud (email and API token) or Server (personal access token) and **Keep in sync**.
 

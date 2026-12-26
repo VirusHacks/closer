@@ -10,7 +10,7 @@ Jira ──► Jira mirror ──► Forecast engine ──► Agent network ─
 
 | Layer | Code | Notes |
 |---|---|---|
-| Pages | `src/app/(main)/(pages)/projects/**` | `/projects`, `/projects/import-jira`, and per project: the PM area (`project-manager/{dashboard,board,backlog,issues,timeline,delivery-engine,network,resource-planning,settings}`) and the role views (`developer`, `finance`, `sales`, `executives`, `qa-tester`). Protected by Clerk middleware. |
+| Pages | `src/app/(main)/(pages)/projects/**` | `/projects`, `/projects/import-jira`, and per project: the PM area (`project-manager/{dashboard,board,backlog,issues,timeline,delivery-engine,network,resource-planning,settings}`) and the role views (`developer`, `qa-tester`, `finance`, `sales`, `executives`). `projects/[projectId]/layout.tsx` adds the project bar (one tab per role, plus each area's pages); `projects/[projectId]` redirects to the person's own role. Protected by Clerk middleware. |
 | Server actions | `projects/[projectId]/project-manager/_actions/*` | `network-actions.ts` (run check, approve, undo, reject, explain), `delivery-engine-actions.ts` (forecasts and options). |
 | Forecast engine | `src/lib/forecast` | Pure and seeded: throughput, simulation, interventions, money, scenarios, calibration. `service.ts` loads project data and saves forecasts. |
 | Agent network | `src/lib/network` | Agents, the chain runner, negotiation (router, experts, counters, arbiter), decisions, explanation, number guard. |
@@ -39,7 +39,7 @@ Plans wait as `AgentDecision` rows. `approveAndApplyDecision` applies the change
 
 ### 5. Role views
 
-The developer, finance, sales and executive pages read the role feed (`getRoleFeedEvents`) and the latest forecast, so they show the same numbers the PM approved.
+The developer, QA, finance, sales and executive pages read the role feed (`getRoleFeedEvents`) and the latest stored events, so they show the same numbers the PM approved. The executive tiles come from the latest `STATUS_PUBLISHED`, `FORECAST_UPDATED` and `COMMITMENT_ASSESSED` events; the QA page lists the current release's open bugs, high-priority and in-review tickets beside the Quality agent's notes.
 
 ## Security
 

@@ -1,6 +1,6 @@
 # Closer
 
-> Project delivery for teams: one honest answer to "are we on track?". Closer mirrors a Jira project, forecasts the release with 10,000 seeded simulations of the team's real weekly pace, lets rule-based agents for quality, capacity, cost and commitment critique every plan while an arbiter recommends one, and applies a plan only after the project manager approves. Developer, finance, sales and executive views all read the same decision. Next.js 14, Clerk, Prisma/PostgreSQL, Inngest.
+> Project delivery for teams: one honest answer to "are we on track?". Closer mirrors a Jira project, forecasts the release with 10,000 seeded simulations of the team's real weekly pace, lets rule-based agents for quality, capacity, cost and commitment critique every plan while an arbiter recommends one, and applies a plan only after the project manager approves. Developer, QA, finance, sales and executive views all read the same decision, one tab apart. Next.js 14, Clerk, Prisma/PostgreSQL, Inngest.
 
 ## Docs
 

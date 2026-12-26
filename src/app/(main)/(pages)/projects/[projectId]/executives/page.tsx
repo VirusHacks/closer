@@ -2,12 +2,11 @@ import React, { Suspense } from 'react'
 import { getProjectById } from '../../_actions/project-actions'
 import { notFound } from 'next/navigation'
 import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
-import { Crown, ArrowLeft, Loader2 } from 'lucide-react'
-import Link from 'next/link'
-import { getResourcePlanningData } from '../project-manager/resource-planning/_actions/resource-actions'
-import ExecutiveDashboardClient from './_components/executive-dashboard-client'
-import { getLatestEventByType, getRoleFeedEvents } from '@/lib/network'
+import { Crown, Loader2 } from 'lucide-react'
+import { ExecutiveSummary } from './_components/executive-summary'
+import { getLatestEventByType, getRoleFeedEvents, hydrateEvent } from '@/lib/network'
+import type { StoredNetworkEvent } from '@/lib/network/events'
+import { db } from '@/lib/db'
 import { ExecutiveStatusCard } from '@/components/network/role-cards'
 import { NetworkFeed } from '@/components/network/network-feed'
 
@@ -16,11 +15,19 @@ type Props = {
 }
 
 const ExecutiveDashboardContent = async ({ projectId }: { projectId: string }) => {
-  const [result, latestStatus, execFeedEvents] = await Promise.all([
-    getResourcePlanningData(projectId),
+  const [latestStatus, execFeedEvents, latestForecast, latestCommitment, historyRows, pendingDecisions] = await Promise.all([
     getLatestEventByType(projectId, 'STATUS_PUBLISHED').catch(() => null),
     getRoleFeedEvents(projectId, 'EXECUTIVE', 6).catch(() => []),
+    getLatestEventByType(projectId, 'FORECAST_UPDATED').catch(() => null),
+    getLatestEventByType(projectId, 'COMMITMENT_ASSESSED').catch(() => null),
+    db.networkEvent
+      .findMany({ where: { projectId, type: 'FORECAST_UPDATED' }, orderBy: { createdAt: 'desc' }, take: 12 })
+      .catch(() => []),
+    db.agentDecision
+      .count({ where: { projectId, status: 'PENDING_HUMAN', relatedThreadId: { startsWith: 'network:' } } })
+      .catch(() => 0),
   ])
+  const history = historyRows.map((r) => hydrateEvent(r) as StoredNetworkEvent<'FORECAST_UPDATED'>)
 
   return (
     <>
@@ -32,13 +39,16 @@ const ExecutiveDashboardContent = async ({ projectId }: { projectId: string }) =
           title="Executive network feed"
         />
       </div>
-      {result.error || !result.data ? (
-        <div className="p-6 text-center text-muted-foreground">
-          No resource planning data available yet.
-        </div>
-      ) : (
-        <ExecutiveDashboardClient data={result.data} />
-      )}
+      <div className="pt-4">
+        <ExecutiveSummary
+          projectId={projectId}
+          status={latestStatus}
+          forecast={latestForecast}
+          commitment={latestCommitment}
+          history={history}
+          pendingDecisions={pendingDecisions}
+        />
+      </div>
     </>
   )
 }
@@ -52,13 +62,8 @@ const ExecutiveDashboard = async ({ params }: Props) => {
 
   return (
     <div className="flex flex-col relative">
-      <div className="sticky top-0 z-[10] p-6 bg-background/50 backdrop-blur-lg border-b">
+      <div className="p-6 bg-background/50 backdrop-blur-lg border-b">
         <div className="flex items-center gap-4">
-          <Link href="/projects">
-            <Button variant="ghost" size="icon">
-              <ArrowLeft className="h-5 w-5" />
-            </Button>
-          </Link>
           <div className="flex items-center gap-3">
             <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-amber-500/10">
               <Crown className="h-6 w-6 text-amber-500" />
@@ -71,7 +76,7 @@ const ExecutiveDashboard = async ({ params }: Props) => {
                 </Badge>
               </div>
               <p className="text-muted-foreground text-sm">
-                {project.name} — High-level delivery intelligence & resource insights
+                {project.name}: on track or not, by when, and what was decided
               </p>
             </div>
           </div>

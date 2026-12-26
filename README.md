@@ -1,6 +1,6 @@
 # Closer: one honest answer to "are we on track?"
 
-**Closer reads your team's Jira, works out the real odds of the date you promised, and lets AI agents for quality, capacity, cost and commitment agree on a plan. You approve it, and managers, developers, finance, sales and executives all see the same numbers.**
+**Closer reads your team's Jira, works out the real odds of the date you promised, and lets AI agents for quality, capacity, cost and commitment agree on a plan. You approve it, and managers, developers, QA, finance, sales and executives all see the same numbers.**
 
 "It'll be ready by Friday." Then Friday comes. At work it's the same story, just bigger: a launch date promised to customers, a company planning around it, and every week someone asks whether you're on track. The manager says "probably". Finance asks what it will cost. Sales has already promised the 22nd. The facts are already in Jira. Nobody has put them together.
 
@@ -18,7 +18,7 @@
 | **The real odds** | 10,000 simulated futures from your team's own weekly pace give the chance of the promised date and the date that is actually safe (85%). |
 | **Agents that argue** | Closer tests the usual fixes (cut scope, add a developer, overtime) on the same futures. Agents for quality, capacity, cost and commitment each support or object to every plan; an arbiter recommends one. |
 | **You decide** | Nothing changes until you approve. Approving reruns the forecast, moves the tickets (in Jira too, if you allow it) and can be undone. |
-| **One answer for every role** | Developer, finance, sales and executive views update from the same decision. |
+| **One answer for every role** | Manager, developer, QA, finance, sales and executive views update from the same decision, one tab apart. |
 | **Replay a past release** | Rebuild a finished release from its halfway point and compare the forecast with what really happened. |
 
 ## From Jira to one plan, in five steps
@@ -35,13 +35,13 @@ In the film: Apache Kafka, 615 issues, with no sign-in because the project is pu
 
 ### 2. Get the real odds
 
-**Delivery forecast.** Closer plays out the rest of the release 10,000 times, each week drawn from a real week of this team's pace. The team promised January 22: a **42% chance**. Half the futures finish by January 23; 85% by **January 31**, the date you can safely promise.
+**Manager → Forecast.** Closer plays out the rest of the release 10,000 times, each week drawn from a real week of this team's pace. The team promised January 22: a **42% chance**. Half the futures finish by January 23; 85% by **January 31**, the date you can safely promise.
 
 [![Delivery forecast: 85% likely by Jan 31; the promised Jan 22 has a 42% chance](docs/images/delivery-forecast.png)](docs/images/delivery-forecast.png)
 
 ### 3. Let the agents argue
 
-**Agent network → Run check now.** Each agent protects one thing and cites only forecast numbers or the project's own tickets:
+**Manager → Agents → Run check now.** Each agent protects one thing and cites only forecast numbers or the project's own tickets:
 
 - **Quality** protects bugs and important work. Cutting the 15 lowest-priority tickets would drop 6 real bugs, so it proposes a cut that keeps them.
 - **Cost** protects the budget. Adding a developer costs about $10.6k more and raises the chance of going over budget from 54% to 78%.
@@ -66,13 +66,26 @@ Every step is in the graph, with the event chain beside it:
 
 ### 5. Everyone sees the same answer
 
-Developers see which tickets moved and why. Finance sees the chance of going over budget drop to 9%. Executives get one line: on track or not, by when, and what was decided.
+Developers see which tickets moved and why. QA sees the bugs and high-priority tickets still open, what is waiting in review, and the Quality agent's notes. Finance sees the chance of going over budget drop to 9%. Executives get one line plus four numbers: the chance of the promised date, the safe date, work left and budget risk.
 
 | Developers | Finance | Executives |
 |---|---|---|
 | [![Developer view](docs/images/developer-view.png)](docs/images/developer-view.png) | [![Finance view](docs/images/finance-view.png)](docs/images/finance-view.png) | [![Executive view](docs/images/executive-view.png)](docs/images/executive-view.png) |
 
 Each decision you approve or reject also teaches the arbiter whose advice you tend to take.
+
+**Getting around.** Opening a project takes you straight to your own role. One bar at the top of every project page has a tab for each role (Manager, Developer, QA, Finance, Sales, Executive) and, under Manager and Sales, the pages inside that area:
+
+| Tab | What's in it |
+|---|---|
+| **Manager** | Overview, Forecast, Agents, Board, Backlog, Tickets, Timeline, Workload, Resources, Settings (Team, Jira, Workflow) |
+| **Developer** | Tickets that changed and why, the team breakdown, the developer feed |
+| **QA** | Open bugs and high-priority tickets, what's waiting in review, finished this week, the Quality agent's notes |
+| **Finance** | Cost of open decisions, budget, chance of going over, the finance feed |
+| **Sales** | Overview, Customers, New leads, Orders, Revenue, Assistant |
+| **Executive** | One-line status; chance of the promised date, safe date, work left, budget risk; odds check by check; promises |
+
+Anyone on the project can open every tab to read it. Only the owner, an admin or the project manager can run checks and approve plans.
 
 **How it really ended.** The plan said January 22. Kafka 3.6 shipped on February 3, twelve days late. Closer's safe date was January 31, and it raised the alarm a month early.
 
@@ -127,9 +140,9 @@ npx tsc --noEmit               # type check
 
 - **Odds, not promises.** A forecast reflects the team's past pace. Scope added mid-release, holidays and a changing team all move it; it updates as Jira changes.
 - **The money is a model.** Costs come from the hourly rate and budget you enter, not from payroll or invoices.
-- **Some older screens are not wired to live data yet.** On the executive page, the lower tiles (delivery confidence, team utilization) can show placeholder values; the one-line status and the network feed above them are live.
 - **Write-back changes only fixVersions**, only after you approve, and only with a Jira token that has edit rights.
-- **Sales pages** (customers, orders, revenue, the assistant) are earlier prototypes and are not part of the flow above.
+- **Sales pages** (customers, orders, revenue, the assistant) are earlier prototypes and are not part of the flow above. The revenue forecast and segmentation need a separate Python service (`FORECAST_SERVICE_URL`).
+- **The executive page reads the latest check.** Its numbers appear after the project manager runs **Run check now** once, and refresh with each check.
 
 ## Sister project
 

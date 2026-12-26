@@ -10,7 +10,7 @@ type Props = {
 const TeamSettingsPage = ({ params }: Props) => {
   return (
     <div className="flex flex-col relative">
-      <div className="sticky top-0 z-[10] p-6 bg-background/50 backdrop-blur-lg border-b">
+      <div className="p-6 bg-background/50 backdrop-blur-lg border-b">
         <h1 className="text-2xl font-semibold">Team & AI Settings</h1>
         <p className="text-muted-foreground text-sm">
           Manage project members, roles, and AI provider fallback health

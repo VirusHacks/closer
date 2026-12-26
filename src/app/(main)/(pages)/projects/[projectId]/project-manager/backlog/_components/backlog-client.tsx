@@ -271,7 +271,7 @@ const BacklogClient = ({
     >
       <div className="flex flex-col h-full">
         {/* Header */}
-        <div className="sticky top-0 z-[10] p-6 bg-background/50 backdrop-blur-lg border-b">
+        <div className="p-6 bg-background/50 backdrop-blur-lg border-b">
           <div className="flex items-center justify-between">
             <div>
               <h1 className="text-2xl font-semibold">Backlog</h1>

@@ -36,7 +36,8 @@ Use **Node.js 22**.
 | Jira import, sync and replay | `src/lib/sources/jira/*`, `src/lib/integrations/jira/sync.ts`, page `projects/import-jira` |
 | Jira write-back | `src/lib/integrations/jira/writeback.ts` |
 | Forecast and network pages | `src/app/(main)/(pages)/projects/[projectId]/project-manager/{delivery-engine,network}`, actions in `../_actions/` |
-| Role views | `projects/[projectId]/{developer,finance,sales,executives,qa-tester}` |
+| Role views | `projects/[projectId]/{developer,qa-tester,finance,sales,executives}`; the executive numbers are in `executives/_components/executive-summary.tsx` |
+| The project bar (role tabs and section rows) | `projects/[projectId]/_components/project-nav.tsx`, `layout.tsx`; `page.tsx` sends you to your own role (`role-route.ts`) |
 | Schedules | `src/lib/inngest/functions.ts` |
 
 ## Rules (these are product guarantees; tests cover them)
@@ -54,7 +55,8 @@ Use **Node.js 22**.
 - Route files may only export HTTP handlers and Next.js config; shared logic lives in `src/lib`.
 - Throughput comes from `IssueStatusChange` rows. Jira imports rebuild them from the changelog with Jira's timestamps (`source = JIRA`); don't recompute them from `updatedAt`.
 - Replay mode shifts every timestamp by one offset so "today" is halfway through the release. Keep that offset when adding fields that hold dates.
-- `src/lib/delivery-engine` and `src/lib/agents` are an older engine and agent system still used by some dashboard widgets; new work goes in `src/lib/forecast` and `src/lib/network`.
+- `src/lib/delivery-engine` and `src/lib/agents` are an older engine and agent system still used by some dashboard widgets; new work goes in `src/lib/forecast` and `src/lib/network`. Role views read numbers from stored network events, never from the older engine, so they always match the forecast.
+- New project pages get the project bar from `layout.tsx`; don't add another sticky header or a back-to-projects button, and add the page to `SECTIONS` in `project-nav.tsx` if it belongs in a role's row.
 - `/dev/*` pages are capture and preview pages that return 404 outside `next dev`.
 - Integration tests need `TEST_DATABASE_URL`, which `scripts/test-db.sh` sets; plain `npm test` skips them.
 - Some screens and the Inngest app id still use the Commando name.

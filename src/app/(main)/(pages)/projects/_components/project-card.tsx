@@ -23,7 +23,7 @@ import { useRouter } from 'next/navigation'
 import { useModal } from '@/providers/modal-provider'
 import CustomModal from '@/components/global/custom-modal'
 import ProjectForm from '@/components/forms/project-form'
-import ProjectRoleSelectForm from '@/components/forms/project-role-select-form'
+import Link from 'next/link'
 
 type Props = {
   id: string
@@ -77,23 +77,12 @@ const ProjectCard = ({ id, name, projectKey, description, isArchived, createdAt 
     )
   }
 
-  const handleOpenProject = () => {
-    setOpen(
-      <CustomModal
-        title="Access Project"
-        subheading="Verifying your role and granting access..."
-      >
-        <ProjectRoleSelectForm projectId={id} />
-      </CustomModal>
-    )
-  }
-
   return (
     <Card className="flex w-full items-center justify-between hover:border-primary/50 transition-colors">
       <CardHeader className="flex flex-col gap-2">
-        <button 
-          onClick={handleOpenProject}
-          className="flex flex-row items-center gap-3 text-left w-full cursor-pointer hover:opacity-80 transition-opacity"
+        <Link
+          href={`/projects/${id}`}
+          className="flex w-full flex-row items-center gap-3 rounded-md text-left transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
         >
           <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10">
             <FolderKanban className="h-5 w-5 text-primary" />
@@ -114,7 +103,7 @@ const ProjectCard = ({ id, name, projectKey, description, isArchived, createdAt 
               {description || 'No description provided'}
             </CardDescription>
           </div>
-        </button>
+        </Link>
       </CardHeader>
       <div className="flex items-center gap-2 p-4">
         <DropdownMenu>

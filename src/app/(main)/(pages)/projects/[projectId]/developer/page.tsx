@@ -2,22 +2,8 @@ import React from 'react'
 import { getProjectById } from '../../_actions/project-actions'
 import { notFound } from 'next/navigation'
 import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
-import { Code, ArrowLeft } from 'lucide-react'
-import Link from 'next/link'
-import {
-  getMyAssignedIssues,
-  getAllProjectIssuesForDev,
-  getDevStats,
-  getDeveloperVelocity,
-  getMyCodeQualityMetrics,
-  getFocusTimeAnalysis,
-  getMyBlockers,
-  getAttentionItems,
-  getMyPullRequests,
-  getBuildStatuses,
-  getDeploymentStatus,
-} from './_actions/developer-actions'
+import { Code } from 'lucide-react'
+import { getMyAssignedIssues, getAllProjectIssuesForDev, getDevStats, getDeveloperVelocity, getMyCodeQualityMetrics, getFocusTimeAnalysis, getMyBlockers, getAttentionItems, getMyPullRequests, getBuildStatuses, getDeploymentStatus } from './_actions/developer-actions'
 import { getProjectWorkflow } from '@/app/(main)/(pages)/projects/[projectId]/project-manager/settings/workflow/_actions/workflow-actions'
 import DeveloperDashboardClient from './_components/developer-dashboard-client'
 import DevAssistantChat from '@/components/dev-assistant-chat'
@@ -91,13 +77,8 @@ const DeveloperPage = async ({ params }: Props) => {
   return (
     <div className="flex flex-col relative h-full">
       {/* Header */}
-      <div className="sticky top-0 z-[10] p-6 bg-background/50 backdrop-blur-lg border-b">
+      <div className="p-6 bg-background/50 backdrop-blur-lg border-b">
         <div className="flex items-center gap-4">
-          <Link href="/projects">
-            <Button variant="ghost" size="icon">
-              <ArrowLeft className="h-5 w-5" />
-            </Button>
-          </Link>
           <div className="flex items-center gap-3">
             <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-white/10">
               <Code className="h-6 w-6" />

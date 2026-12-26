@@ -173,7 +173,7 @@ export function NetworkWorkspace({
   return (
     <div className="flex min-h-screen flex-col bg-[#0A0A0A] text-white">
       {/* Sticky header */}
-      <header className="sticky top-0 z-10 border-b border-[#222222] bg-[#0A0A0A]/85 px-6 py-4 backdrop-blur-lg">
+      <header className="border-b border-[#222222] bg-[#0A0A0A]/85 px-6 py-4 backdrop-blur-lg">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex min-w-0 items-start gap-3">
             <Link

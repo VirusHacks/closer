@@ -13,7 +13,7 @@ export default async function JiraSettingsPage({ params }: { params: { projectId
   if (!res.success) notFound()
   return (
     <div className="flex flex-col">
-      <div className="sticky top-0 z-[10] border-b bg-background/50 p-6 backdrop-blur-lg">
+      <div className="border-b bg-background/50 p-6 backdrop-blur-lg">
         <h1 className="text-2xl font-semibold">Jira</h1>
         <p className="text-sm text-muted-foreground">Where this project&apos;s tickets come from, and what flows back.</p>
       </div>

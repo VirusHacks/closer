@@ -2,19 +2,8 @@ import React, { Suspense } from 'react'
 import { getProjectById } from '../../_actions/project-actions'
 import { notFound } from 'next/navigation'
 import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
-import { DollarSign, ArrowLeft, Loader2 } from 'lucide-react'
-import Link from 'next/link'
-import {
-  getBudgetOverview,
-  getCostTrendAnalysis,
-  getResourceCostBreakdown,
-  getExpensesByCategory,
-  getROIMetrics,
-  getBudgetAlerts,
-  getCostOptimizationSuggestions,
-  getBurnRateData,
-} from './_actions/finance-actions'
+import { DollarSign, Loader2 } from 'lucide-react'
+import { getBudgetOverview, getCostTrendAnalysis, getResourceCostBreakdown, getExpensesByCategory, getROIMetrics, getBudgetAlerts, getCostOptimizationSuggestions, getBurnRateData } from './_actions/finance-actions'
 import FinanceDashboardClient from './_components/finance-dashboard-client'
 import BudgetConfigButton from './_components/budget-config-button'
 import { getLatestEventByType, getRoleFeedEvents } from '@/lib/network'
@@ -85,14 +74,9 @@ const FinanceDashboard = async ({ params }: Props) => {
 
   return (
     <div className="flex flex-col relative">
-      <div className="sticky top-0 z-[10] p-6 bg-background/50 backdrop-blur-lg border-b border-white/10">
+      <div className="p-6 bg-background/50 backdrop-blur-lg border-b border-white/10">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-4">
-            <Link href="/projects">
-              <Button variant="ghost" size="icon">
-                <ArrowLeft className="h-5 w-5" />
-              </Button>
-            </Link>
             <div className="flex items-center gap-3">
               <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-white/10 border border-white/20">
                 <DollarSign className="h-6 w-6" />

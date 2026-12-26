@@ -35,7 +35,7 @@ const AgentCollaborationPage = async ({ params }: Props) => {
   return (
     <div className="flex flex-col relative min-h-screen bg-gradient-to-b from-background to-muted/20">
       {/* Header */}
-      <div className="sticky top-0 z-[10] border-b bg-background/80 backdrop-blur-xl">
+      <div className="border-b bg-background/80 backdrop-blur-xl">
         <div className="px-6 py-4 flex items-center gap-4">
           <Link href={`/projects/${params.projectId}/project-manager`}>
             <Button variant="ghost" size="icon" className="h-9 w-9 rounded-lg hover:bg-muted">
