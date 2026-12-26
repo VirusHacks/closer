@@ -57,7 +57,7 @@ export default function Error({
               className="flex-1 gap-2"
               asChild
             >
-              <Link href="/work">
+              <Link href="/dashboard">
                 <Home className="h-4 w-4" />
                 Go home
               </Link>
