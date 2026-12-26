@@ -11,8 +11,8 @@ import { BillingProvider } from '@/providers/billing-provider'
 const font = DM_Sans({ subsets: ['latin'] })
 
 export const metadata: Metadata = {
-  title: 'Commando AI.',
-  description: 'Automate Your Work With Commando AI.',
+  title: 'Closer',
+  description: 'Project delivery for teams: the real odds of your date, and one plan everyone agrees on.',
 }
 
 
@@ -27,8 +27,8 @@ export default function RootLayout({
       publishableKey={process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY}
       signInUrl="/sign-in"
       signUpUrl="/sign-up"
-      afterSignInUrl="/dashboard"
-      afterSignUpUrl="/dashboard"
+      afterSignInUrl="/projects"
+      afterSignUpUrl="/projects"
     >
       <html lang="en">
         <body className={font.className}>

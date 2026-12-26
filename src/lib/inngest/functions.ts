@@ -13,8 +13,6 @@ import { processThinkResult, getProjectAgents, expireOldMessages } from '@/lib/a
 import { listActiveProjectIds, runDailyForecast } from '@/lib/forecast/jobs'
 import { runChain } from '@/lib/network/runner'
 import { syncJiraConnection } from '@/lib/integrations/jira/sync'
-import { runDueSchedules } from '@/lib/workflow/run'
-import { catchRequests } from '@/lib/work/catch'
 
 // ==========================================
 // 1. Agent Think Cycle
@@ -348,84 +346,7 @@ export const jiraSync = inngest.createFunction(
 )
 
 // Export all functions for the serve handler
-// ==========================================
-// 7. Personal workflows on a schedule
-// ==========================================
-export const workflowSchedules = inngest.createFunction(
-  { id: 'workflow-schedules', name: 'Workflows: run scheduled workflows', retries: 0 },
-  { cron: '*/5 * * * *' },
-  async ({ step }) => step.run('run-due-workflows', () => runDueSchedules()),
-)
-
-// ==========================================
-// 8. Request -> Done: periodic request catch
-// ==========================================
-export const workCatchFanOut = inngest.createFunction(
-  { id: 'work-catch-fan-out', name: 'Work: schedule request catch per user', retries: 1 },
-  { cron: '*/10 * * * *' },
-  async ({ step }) => {
-    const userIds = await step.run('list-connected-users', async () => {
-      const [slackUsers, googleCreds, jiraAssignees, cursorUsers] = await Promise.all([
-        db.slack.findMany({ select: { userId: true } }),
-        db.user.findMany({
-          where: { OR: [{ localGoogleId: { not: null } }, { LocalGoogleCredential: { isNot: null } }] },
-          select: { clerkId: true },
-        }),
-        db.issue.findMany({
-          where: {
-            externalSource: 'jira',
-            assigneeId: { not: null },
-            isArchived: false,
-            status: { not: 'DONE' },
-          },
-          select: { assigneeId: true },
-        }),
-        db.catchCursor.findMany({ select: { userId: true } }),
-      ])
-
-      const ids = new Set<string>()
-      for (const s of slackUsers) ids.add(s.userId)
-      for (const u of googleCreds) ids.add(u.clerkId)
-      for (const i of jiraAssignees) {
-        if (i.assigneeId) ids.add(i.assigneeId)
-      }
-      for (const c of cursorUsers) ids.add(c.userId)
-      return Array.from(ids)
-    })
-
-    if (userIds.length === 0) return { status: 'no-connected-users' }
-
-    await step.sendEvent(
-      'trigger-work-catch',
-      userIds.map((userId) => ({
-        name: 'work/catch.requested' as const,
-        data: { userId },
-      })),
-    )
-
-    return { status: 'scheduled', count: userIds.length }
-  },
-)
-
-export const workCatch = inngest.createFunction(
-  {
-    id: 'work-catch',
-    name: 'Work: catch requests for one user',
-    retries: 2,
-    concurrency: { limit: 3 },
-    debounce: { key: 'event.data.userId', period: '60s' },
-  },
-  { event: 'work/catch.requested' },
-  async ({ event, step }) => {
-    const { userId } = event.data as { userId: string }
-    return step.run('catch-requests', () => catchRequests(userId))
-  },
-)
-
 export const inngestFunctions = [
-  workflowSchedules,
-  workCatchFanOut,
-  workCatch,
   jiraSyncFanOut,
   jiraSync,
   agentThink,

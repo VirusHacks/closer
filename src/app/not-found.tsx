@@ -23,7 +23,7 @@ export default function NotFound() {
               className="flex-1 gap-2"
               asChild
             >
-              <Link href="/dashboard">
+              <Link href="/projects">
                 <Home className="h-4 w-4" />
                 Go to Dashboard
               </Link>
