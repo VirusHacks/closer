@@ -170,10 +170,11 @@ export const getProjectById = async (projectId: string) => {
   }
 
   try {
+    // Owner or any member: every project page needs the name and key, not only the owner's.
     const project = await db.project.findFirst({
       where: {
         id: projectId,
-        ownerId: user.id,
+        OR: [{ ownerId: user.id }, { members: { some: { userId: user.id } } }],
       },
     })
 

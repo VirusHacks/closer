@@ -7,6 +7,7 @@ import {
   roundMoney,
   roundProb,
 } from '../constants'
+import { isForecastTuned, p85DateLabel } from '@/lib/evidence/tuning'
 import type { NetworkEventDraft } from '../events'
 import type { AgentRunContext } from './types'
 
@@ -19,11 +20,16 @@ export function runDeliveryAgent(ctx: AgentRunContext): NetworkEventDraft[] {
     forecast.money.overBudgetProbability !== null
       ? roundProb(forecast.money.overBudgetProbability)
       : null
+  const calibrationApplied = forecast.calibration?.applied ?? false
+  const tuned = isForecastTuned(calibrationApplied)
+  const p85Label = p85DateLabel(tuned).toLowerCase()
 
   const forecastTitle =
     forecast.target && onTimeProbability !== null
-      ? `${formatDay(forecast.target.date)} is ${formatPercent(onTimeProbability)} likely; safe date ${formatDay(forecast.dates.p85)}`
-      : `Safe date ${formatDay(forecast.dates.p85)} (${forecast.remainingItems} items left at ${forecast.history.meanPerWeek.toFixed(1)}/wk)`
+      ? tuned
+        ? `${formatDay(forecast.target.date)} is ${formatPercent(onTimeProbability)} likely; ${p85Label} ${formatDay(forecast.dates.p85)}`
+        : `${formatDay(forecast.target.date)} has a ${formatPercent(onTimeProbability)} chance; ${p85Label} ${formatDay(forecast.dates.p85)}`
+      : `${p85DateLabel(tuned)} ${formatDay(forecast.dates.p85)} (${forecast.remainingItems} tickets left at ${forecast.history.meanPerWeek.toFixed(1)}/wk)`
 
   const forecastEvent: NetworkEventDraft<'FORECAST_UPDATED'> = {
     key: 'delivery:forecast',
@@ -52,6 +58,14 @@ export function runDeliveryAgent(ctx: AgentRunContext): NetworkEventDraft[] {
       marginP85: forecast.money.margin ? roundMoney(forecast.money.margin.p85) : null,
       contractType: forecast.sources.contractValue === 'project' ? 'FIXED_PRICE' : 'INTERNAL',
       calibrationObservations: forecast.calibration?.observations ?? null,
+      runs: forecast.assumptions.runs,
+      calibrationApplied,
+      typicalStretch: forecast.calibration?.typicalStretch ?? null,
+      backfilledShare: forecast.history.backfilledShare,
+      warnings: forecast.warnings,
+      economicsSources: forecast.sources,
+      confidence: forecast.confidence,
+      scopeGrowthModelled: forecast.assumptions.scopeGrowthModelled,
       inputsSummary: {
         remainingItems: forecast.remainingItems,
         weeklyThroughput: forecast.history.weeklyThroughput,
@@ -79,6 +93,7 @@ export function runDeliveryAgent(ctx: AgentRunContext): NetworkEventDraft[] {
     )
   } else if (
     prevBand !== null &&
+    riskBand !== null &&
     riskBandSeverity(riskBand) > riskBandSeverity(prevBand) &&
     forecast.target &&
     onTimeProbability !== null
@@ -102,8 +117,8 @@ export function runDeliveryAgent(ctx: AgentRunContext): NetworkEventDraft[] {
   if (reasons.length > 0) {
     const riskTitle =
       forecast.target && onTimeProbability !== null
-        ? `Delivery risk: ${formatDay(forecast.target.date)} is at ${formatPercent(onTimeProbability)} (safe date ${formatDay(forecast.dates.p85)})`
-        : `Delivery risk raised (safe date ${formatDay(forecast.dates.p85)})`
+        ? `Delivery risk: ${formatDay(forecast.target.date)} is at ${formatPercent(onTimeProbability)} (${p85Label} ${formatDay(forecast.dates.p85)})`
+        : `Delivery risk raised (${p85Label} ${formatDay(forecast.dates.p85)})`
 
     const riskEvent: NetworkEventDraft<'RISK_RAISED'> = {
       key: 'delivery:risk',

@@ -127,8 +127,9 @@ Commando AI follows a **strict monochromatic design philosophy** to maintain vis
 - ❌ Avoid colorful badges, buttons, or status indicators
 - ❌ No multi-colored charts or graphs
 
-### Exception: External Brand Colors Only
-The **ONLY** acceptable use of color is for:
+### Exceptions: External Brand Colors and Delivery Status
+The **ONLY** acceptable uses of color are:
+- **Delivery status indicators (`StatusChip` and forecast status bars):** May use semantic green (`safe` / On track), blue (`watch` / Watch), amber (`at_risk` / At risk), and red (critical/error) — **always paired with an icon and a word**, never colour alone, meeting WCAG 2.2 AA 4.5:1 text contrast on dark surfaces. Everything else stays greyscale.
 - External service logos (Slack, Google, Notion, Discord) - displayed as-is
 - User-uploaded avatars and profile images
 - OAuth provider branding (required by platform guidelines)

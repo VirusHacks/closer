@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, type FormEvent } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -371,7 +371,7 @@ function OverviewTab({
               </Card>
             ))}
             {atRiskCommitments.length > 3 && (
-              <Button variant="outline" className="w-full" onClick={() => {}}>
+              <Button variant="outline" className="w-full" onClick={() => setShowNewPromiseModal(false)}>
                 View All {atRiskCommitments.length} At-Risk Items
                 <ArrowRight className="h-4 w-4 ml-2" />
               </Button>
@@ -413,32 +413,12 @@ function OverviewTab({
               </div>
             </Button>
             
-            <Button variant="outline" className="justify-start h-auto py-4" onClick={() => {}}>
+            <Button variant="outline" className="justify-start h-auto py-4" onClick={loadData}>
               <div className="flex items-center gap-3 w-full">
                 <TrendingUp className="h-5 w-5 text-white" />
                 <div className="text-left flex-1">
-                  <div className="font-semibold">Get Delivery Dates</div>
+                  <div className="font-semibold">Refresh Delivery Dates</div>
                   <div className="text-xs text-muted-foreground">See when work will be done</div>
-                </div>
-              </div>
-            </Button>
-            
-            <Button variant="outline" className="justify-start h-auto py-4" onClick={() => {}}>
-              <div className="flex items-center gap-3 w-full">
-                <Zap className="h-5 w-5 text-white" />
-                <div className="text-left flex-1">
-                  <div className="font-semibold">Speed Up Delivery</div>
-                  <div className="text-xs text-muted-foreground">See how to finish faster</div>
-                </div>
-              </div>
-            </Button>
-            
-            <Button variant="outline" className="justify-start h-auto py-4" onClick={() => {}}>
-              <div className="flex items-center gap-3 w-full">
-                <Calendar className="h-5 w-5 text-white" />
-                <div className="text-left flex-1">
-                  <div className="font-semibold">View All Promises</div>
-                  <div className="text-xs text-muted-foreground">See commitment tracker</div>
                 </div>
               </div>
             </Button>
@@ -571,7 +551,7 @@ function PredictionsView({ projectId }: { projectId: string }) {
               {generating ? (
                 <>
                   <Clock className="mr-2 h-4 w-4 animate-spin" />
-                  Analyzing... ({Math.floor(Math.random() * 5) + 5}s)
+                  Analyzing...
                 </>
               ) : (
                 <>
@@ -1454,7 +1434,7 @@ function NewPromiseModal({ open, onOpenChange, projectId, onSuccess }: NewPromis
     }
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setLoading(true);
     setError(null);

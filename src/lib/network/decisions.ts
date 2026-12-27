@@ -8,7 +8,17 @@ import { parseEventPayload, type OptionKind, type StoredNetworkEvent } from './e
 import { runDeveloperStep, type AffectedIssueRecord } from './agents/developer-agent'
 import { selectLowestPriorityIssues } from './agents/options-agent'
 import { hydrateEvent, runChain, type RunChainResult } from './runner'
+import { loadInputsFingerprint } from './fingerprint'
 import type { CandidateIssue } from './agents/types'
+
+export class StalePlanError extends Error {
+  constructor(
+    message = 'The project changed since this plan was made. Check again to get an up-to-date plan.',
+  ) {
+    super(message)
+    this.name = 'StalePlanError'
+  }
+}
 
 interface MovedIssueUndoRecord {
   id: string
@@ -45,7 +55,8 @@ export async function approveAndApplyDecision(
   projectId: string,
   decisionId: string,
   actorId: string,
-  note?: string
+  note?: string,
+  options: { asOf?: Date } = {},
 ): Promise<DecisionMutationResult> {
   const decision = await db.agentDecision.findFirst({
     where: { id: decisionId, projectId },
@@ -56,6 +67,28 @@ export async function approveAndApplyDecision(
   }
   if (decision.status !== 'PENDING_HUMAN') {
     throw new Error(`Decision cannot be approved in status ${decision.status}`)
+  }
+
+  // Server-side staleness check (section 5.3): refuse if project inputs changed since the plan was made.
+  const sourceChainId = decision.relatedThreadId?.startsWith('network:')
+    ? decision.relatedThreadId.slice('network:'.length)
+    : null
+  const sourceEvent = sourceChainId
+    ? await db.networkEvent.findFirst({
+        where: { projectId, chainId: sourceChainId, type: 'FORECAST_UPDATED' },
+        select: { inputsHash: true },
+      })
+    : await db.networkEvent.findFirst({
+        where: { projectId, decisionId: decision.id },
+        select: { inputsHash: true },
+      })
+  if (sourceEvent?.inputsHash) {
+    const { inputsHash: currentHash } = await loadInputsFingerprint(projectId, {
+      asOf: options.asOf,
+    })
+    if (currentHash !== sourceEvent.inputsHash) {
+      throw new StalePlanError()
+    }
   }
 
   const actionPayload = (decision.actionPayload ?? {}) as {

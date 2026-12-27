@@ -1,8 +1,8 @@
 'use server'
 
-import { auth } from '@clerk/nextjs/server'
 import { db } from '@/lib/db'
 import { revalidatePath } from 'next/cache'
+import { AccessError, requireProjectAccess } from '@/lib/auth/project-access'
 
 type ExpenseData = {
   category: string
@@ -13,27 +13,8 @@ type ExpenseData = {
 
 export async function createExpense(projectId: string, data: ExpenseData) {
   try {
-    const { userId } = auth()
-    if (!userId) {
-      return { error: 'Unauthorized' }
-    }
+    const { userId } = await requireProjectAccess(projectId)
 
-    // Verify user has access to project
-    const project = await db.project.findFirst({
-      where: {
-        id: projectId,
-        OR: [
-          { ownerId: userId },
-          { members: { some: { userId: userId } } },
-        ],
-      },
-    })
-
-    if (!project) {
-      return { error: 'Project not found or access denied' }
-    }
-
-    // Create expense
     const expense = await db.expense.create({
       data: {
         projectId,
@@ -49,6 +30,9 @@ export async function createExpense(projectId: string, data: ExpenseData) {
     revalidatePath(`/projects/${projectId}/finance`)
     return { success: true, data: expense }
   } catch (error) {
+    if (error instanceof AccessError) {
+      return { error: error.message }
+    }
     console.error('[CREATE_EXPENSE]', error)
     return { error: 'Failed to create expense' }
   }
@@ -56,10 +40,16 @@ export async function createExpense(projectId: string, data: ExpenseData) {
 
 export async function approveExpense(expenseId: string) {
   try {
-    const { userId } = auth()
-    if (!userId) {
-      return { error: 'Unauthorized' }
+    const existing = await db.expense.findUnique({
+      where: { id: expenseId },
+      select: { id: true, projectId: true },
+    })
+
+    if (!existing) {
+      return { error: 'Expense not found' }
     }
+
+    const { userId } = await requireProjectAccess(existing.projectId, { minimumRole: 'ADMIN' })
 
     const expense = await db.expense.update({
       where: { id: expenseId },
@@ -73,6 +63,9 @@ export async function approveExpense(expenseId: string) {
     revalidatePath(`/projects/${expense.projectId}/finance`)
     return { success: true, data: expense }
   } catch (error) {
+    if (error instanceof AccessError) {
+      return { error: error.message }
+    }
     console.error('[APPROVE_EXPENSE]', error)
     return { error: 'Failed to approve expense' }
   }
@@ -90,27 +83,8 @@ export async function updateProjectBudget(
   }
 ) {
   try {
-    const { userId } = auth()
-    if (!userId) {
-      return { error: 'Unauthorized' }
-    }
+    await requireProjectAccess(projectId, { minimumRole: 'ADMIN' })
 
-    // Verify user is project owner or admin
-    const project = await db.project.findFirst({
-      where: {
-        id: projectId,
-        OR: [
-          { ownerId: userId },
-          { members: { some: { userId: userId, role: { in: ['OWNER', 'ADMIN'] } } } },
-        ],
-      },
-    })
-
-    if (!project) {
-      return { error: 'Project not found or access denied' }
-    }
-
-    // Update project budget
     const updated = await db.project.update({
       where: { id: projectId },
       data: {
@@ -126,6 +100,9 @@ export async function updateProjectBudget(
     revalidatePath(`/projects/${projectId}/finance`)
     return { success: true, data: updated }
   } catch (error) {
+    if (error instanceof AccessError) {
+      return { error: error.message }
+    }
     console.error('[UPDATE_PROJECT_BUDGET]', error)
     return { error: 'Failed to update budget' }
   }

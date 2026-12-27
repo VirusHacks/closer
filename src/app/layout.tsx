@@ -30,7 +30,7 @@ export default function RootLayout({
       afterSignInUrl="/projects"
       afterSignUpUrl="/projects"
     >
-      <html lang="en">
+      <html suppressHydrationWarning lang="en">
         <body className={font.className}>
           <ThemeProvider
             attribute="class"

@@ -1,7 +1,11 @@
 'use client'
 
-import React, { useState } from 'react'
+import React, { useState, useTransition } from 'react'
+import Link from 'next/link'
+import { useRouter } from 'next/navigation'
+import { toast } from 'sonner'
 import { ResourcePlanningData } from '@/lib/resource-allocation/types'
+import { handleRecommendationDecision, updateResourceConfig } from '../_actions/resource-actions'
 import DeliveryConfidenceCard from './delivery-confidence-card'
 import UtilizationHeatmap from './utilization-heatmap'
 import DeliveryRisksCard from './delivery-risks-card'
@@ -59,14 +63,49 @@ const tabs = [
 type TabId = typeof tabs[number]['id']
 
 const ResourcePlanningClient = ({ data }: Props) => {
+  const router = useRouter()
+  const [isPending, startTransition] = useTransition()
   const [activeTab, setActiveTab] = useState<TabId>('overview')
   const [showAdvanced, setShowAdvanced] = useState(false)
   const [recommendationFilter, setRecommendationFilter] = useState<string | null>(null)
   const [showAllDecided, setShowAllDecided] = useState(false)
+  const [expandedRecId, setExpandedRecId] = useState<string | null>(null)
 
   const pendingCount = data.recommendations.filter((r: any) => r.status === 'PENDING').length
   const riskCount = data.state.risks.filter((r: any) => r.riskLevel === 'CRITICAL' || r.riskLevel === 'HIGH').length
   const overloadedCount = data.utilization.filter((u: any) => u.status === 'OVERLOADED').length
+
+  const onRecommendationAction = (recId: string, decision: 'ACCEPTED' | 'REJECTED') => {
+    startTransition(async () => {
+      const result = await handleRecommendationDecision(recId, decision)
+      if (result.success) {
+        toast.success(decision === 'ACCEPTED' ? 'Recommendation applied' : 'Recommendation dismissed')
+        router.refresh()
+      } else {
+        toast.error(result.error || 'Could not update recommendation')
+      }
+    })
+  }
+
+  const onApplyPreset = (
+    name: string,
+    weights: {
+      deliverySlippageWeight: number
+      costOverrunWeight: number
+      overworkWeight: number
+      onTimeBonusWeight: number
+    },
+  ) => {
+    startTransition(async () => {
+      const result = await updateResourceConfig(data.project.id, weights)
+      if (result.success) {
+        toast.success(`Applied ${name} preset`)
+        router.refresh()
+      } else {
+        toast.error(result.error || 'Could not apply preset')
+      }
+    })
+  }
 
   // Filter recommendations based on active filter
   const filteredRecommendations = data.recommendations
@@ -80,32 +119,6 @@ const ResourcePlanningClient = ({ data }: Props) => {
     })
 
   const decidedRecommendations = data.recommendations.filter((r: any) => r.status !== 'PENDING')
-
-  // Calculate overall health score (0-100)
-  const calculateHealthScore = () => {
-    let score = 100
-    
-    // Penalize for overloaded team members (heavy penalty)
-    score -= overloadedCount * 15
-    
-    // Penalize for high/critical risks
-    score -= riskCount * 10
-    
-    // Reward for good delivery confidence
-    const confidenceBonus = data.state.deliveryConfidence >= 80 ? 0 : (80 - data.state.deliveryConfidence) * 0.5
-    score -= confidenceBonus
-    
-    // Penalize for pending recommendations not addressed
-    score -= Math.min(pendingCount * 2, 10)
-    
-    return Math.max(0, Math.min(100, Math.round(score)))
-  }
-
-  const healthScore = calculateHealthScore()
-  const healthStatus = healthScore >= 80 ? { label: 'Healthy', weight: 'font-bold', emoji: '🟽', opacity: 1.0, borderColor: 'border-green-500/50', color: 'text-green-500' } :
-                       healthScore >= 60 ? { label: 'Good', weight: 'font-semibold', emoji: '✅', opacity: 0.8, borderColor: 'border-blue-500/50', color: 'text-blue-500' } :
-                       healthScore >= 40 ? { label: 'Needs Attention', weight: 'font-medium', emoji: '⚠️', opacity: 0.6, borderColor: 'border-yellow-500/50', color: 'text-yellow-500' } :
-                       { label: 'At Risk', weight: 'font-light', emoji: '🚨', opacity: 0.4, borderColor: 'border-red-500/50', color: 'text-red-500' }
 
   return (
     <div className="flex-1">
@@ -204,93 +217,33 @@ const ResourcePlanningClient = ({ data }: Props) => {
       <div className="p-6">
         {activeTab === 'overview' && (
           <div className="space-y-6 animate-in fade-in duration-300">
-            {/* Project Health Score Card */}
-            <Card className={cn("border-2", healthStatus.borderColor)}>
-              <CardHeader>
-                <div className="flex items-center justify-between">
-                  <div>
-                    <CardTitle className="flex items-center gap-2">
-                      <Activity className="h-5 w-5" />
-                      Project Health Score
-                    </CardTitle>
-                    <CardDescription>Overall performance across team workload, delivery confidence, and risk management</CardDescription>
-                  </div>
-                  <TooltipProvider>
-                    <Tooltip delayDuration={0}>
-                      <TooltipTrigger>
-                        <HelpCircle className="h-5 w-5 text-muted-foreground" />
-                      </TooltipTrigger>
-                      <TooltipContent className="max-w-xs">
-                        <p>Based on team balance, delivery confidence, active risks, and unaddressed issues. 80+ is healthy!</p>
-                      </TooltipContent>
-                    </Tooltip>
-                  </TooltipProvider>
-                </div>
-              </CardHeader>
-              <CardContent>
-                <div className="flex items-center gap-6">
-                  <div className="flex flex-col items-center">
-                    <div className={cn("text-6xl font-bold", healthStatus.color)}>
-                      {healthScore}
-                    </div>
-                    <div className="text-sm text-muted-foreground">out of 100</div>
-                  </div>
-                  <div className="flex-1">
-                    <div className="flex items-center gap-2 mb-2">
-                      <span className="text-2xl">{healthStatus.emoji}</span>
-                      <span className={cn("text-xl text-white", healthStatus.weight)} style={{opacity: healthStatus.opacity}}>
-                        {healthStatus.label}
-                      </span>
-                    </div>
-                    {healthScore >= 80 && (
-                      <p className="text-sm text-muted-foreground">
-                        Great job! Your team is balanced and delivering consistently.
-                      </p>
-                    )}
-                    {healthScore >= 60 && healthScore < 80 && (
-                      <p className="text-sm text-muted-foreground">
-                        Good work! A few items need attention to stay on track.
-                      </p>
-                    )}
-                    {healthScore >= 40 && healthScore < 60 && (
-                      <p className="text-sm text-white font-medium">
-                        ⚠️ Several issues detected. Review recommendations below to improve project health.
-                      </p>
-                    )}
-                    {healthScore < 40 && (
-                      <p className="text-sm text-white font-bold">
-                        🚨 Multiple critical issues. Take immediate action to prevent delays.
-                      </p>
-                    )}
-
-                    {/* Quick Stats */}
-                    <div className="grid grid-cols-3 gap-3 mt-4">
-                      <div className="flex items-center gap-2">
-                        <CheckCircle className={cn("h-4 w-4 text-white", overloadedCount === 0 ? "opacity-100" : "opacity-40")} />
-                        <div>
-                          <p className="text-xs text-muted-foreground">Team Balance</p>
-                          <p className="text-sm font-semibold">{overloadedCount === 0 ? 'Balanced' : `${overloadedCount} Overloaded`}</p>
-                        </div>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <Target className={cn("h-4 w-4 text-white", riskCount === 0 ? "opacity-100" : "opacity-60")} />
-                        <div>
-                          <p className="text-xs text-muted-foreground">Active Risks</p>
-                          <p className="text-sm font-semibold">{riskCount === 0 ? 'All Clear' : `${riskCount} High`}</p>
-                        </div>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <Sparkles className={cn("h-4 w-4 text-white", pendingCount === 0 ? "opacity-100" : "opacity-80")} />
-                        <div>
-                          <p className="text-xs text-muted-foreground">Suggestions</p>
-                          <p className="text-sm font-semibold">{pendingCount === 0 ? 'None' : `${pendingCount} Pending`}</p>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
+            {/* Summary counts */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <Card>
+                <CardContent className="pt-6">
+                  <p className="text-xs text-muted-foreground">Team Balance</p>
+                  <p className="text-lg font-semibold mt-1">
+                    {overloadedCount === 0 ? 'Balanced' : `${overloadedCount} Overloaded`}
+                  </p>
+                </CardContent>
+              </Card>
+              <Card>
+                <CardContent className="pt-6">
+                  <p className="text-xs text-muted-foreground">Active Risks</p>
+                  <p className="text-lg font-semibold mt-1">
+                    {riskCount === 0 ? 'None flagged' : `${riskCount} High`}
+                  </p>
+                </CardContent>
+              </Card>
+              <Card>
+                <CardContent className="pt-6">
+                  <p className="text-xs text-muted-foreground">Suggestions</p>
+                  <p className="text-lg font-semibold mt-1">
+                    {pendingCount === 0 ? 'None' : `${pendingCount} Pending`}
+                  </p>
+                </CardContent>
+              </Card>
+            </div>
 
             {/* What Needs Attention Section */}
             {(riskCount > 0 || overloadedCount > 0) ? (
@@ -331,10 +284,12 @@ const ResourcePlanningClient = ({ data }: Props) => {
                               <Zap className="h-4 w-4 mr-1" />
                               See Solutions
                             </Button>
-                            <Button size="sm" variant="outline">
-                              <Info className="h-4 w-4 mr-1" />
-                              View Tasks
-                            </Button>
+                            <Link href={`/projects/${data.project.id}/project-manager/issues`}>
+                              <Button size="sm" variant="outline">
+                                <Info className="h-4 w-4 mr-1" />
+                                View Tasks
+                              </Button>
+                            </Link>
                           </div>
                         </CardContent>
                       </Card>
@@ -359,10 +314,12 @@ const ResourcePlanningClient = ({ data }: Props) => {
                               {risk.riskLevel}
                             </Badge>
                           </div>
-                          <Button size="sm" variant="outline" className="mt-2">
-                            <Target className="h-4 w-4 mr-1" />
-                            Review Task
-                          </Button>
+                          <Link href={`/projects/${data.project.id}/project-manager/issues`}>
+                            <Button size="sm" variant="outline" className="mt-2">
+                              <Target className="h-4 w-4 mr-1" />
+                              Review Task
+                            </Button>
+                          </Link>
                         </CardContent>
                       </Card>
                     ))}
@@ -575,36 +532,40 @@ const ResourcePlanningClient = ({ data }: Props) => {
 
                           {/* Action Buttons */}
                           <div className="flex gap-2">
-                            <Button 
+                            <Button
                               size="sm"
+                              disabled={isPending}
                               className="bg-white/20 hover:bg-white/30"
-                              onClick={() => {
-                                // Apply recommendation logic here
-                                console.log('Applying recommendation:', rec.id)
-                              }}
+                              onClick={() => onRecommendationAction(rec.id, 'ACCEPTED')}
                             >
                               <CheckCircle className="h-4 w-4 mr-1" />
                               Apply This Fix
                             </Button>
-                            <Button 
-                              size="sm" 
+                            <Button
+                              size="sm"
                               variant="outline"
-                              onClick={() => {
-                                // Reject recommendation logic here
-                                console.log('Rejecting recommendation:', rec.id)
-                              }}
+                              disabled={isPending}
+                              onClick={() => onRecommendationAction(rec.id, 'REJECTED')}
                             >
                               <XCircle className="h-4 w-4 mr-1" />
                               Not Now
                             </Button>
-                            <Button 
-                              size="sm" 
+                            <Button
+                              size="sm"
                               variant="ghost"
+                              onClick={() => setExpandedRecId(expandedRecId === rec.id ? null : rec.id)}
                             >
                               <Info className="h-4 w-4 mr-1" />
-                              Learn More
+                              {expandedRecId === rec.id ? 'Hide Details' : 'Learn More'}
                             </Button>
                           </div>
+                          {expandedRecId === rec.id && (
+                            <div className="mt-3 rounded border border-white/10 bg-black/30 p-3 text-xs text-muted-foreground space-y-1">
+                              {rec.title && <p className="font-medium text-foreground">{rec.title}</p>}
+                              {rec.description && <p>{rec.description}</p>}
+                              {rec.reason && <p>Reason: {rec.reason}</p>}
+                            </div>
+                          )}
                         </div>
                       </div>
                     </CardContent>
@@ -810,7 +771,19 @@ const ResourcePlanningClient = ({ data }: Props) => {
               </CardHeader>
               <CardContent>
                 <div className="grid gap-3 md:grid-cols-2">
-                  <Button variant="outline" className="h-auto py-4 flex-col items-start">
+                  <Button
+                    variant="outline"
+                    disabled={isPending}
+                    className="h-auto py-4 flex-col items-start"
+                    onClick={() =>
+                      onApplyPreset('Speed Focused', {
+                        deliverySlippageWeight: 0.55,
+                        costOverrunWeight: 0.1,
+                        overworkWeight: 0.1,
+                        onTimeBonusWeight: 0.25,
+                      })
+                    }
+                  >
                     <div className="flex items-center gap-2 mb-1">
                       <Rocket className="h-5 w-5 text-white" />
                       <span className="font-semibold">Speed Focused</span>
@@ -819,7 +792,19 @@ const ResourcePlanningClient = ({ data }: Props) => {
                       Prioritize fast delivery over team balance
                     </p>
                   </Button>
-                  <Button variant="outline" className="h-auto py-4 flex-col items-start">
+                  <Button
+                    variant="outline"
+                    disabled={isPending}
+                    className="h-auto py-4 flex-col items-start"
+                    onClick={() =>
+                      onApplyPreset('Team Wellness', {
+                        deliverySlippageWeight: 0.2,
+                        costOverrunWeight: 0.15,
+                        overworkWeight: 0.5,
+                        onTimeBonusWeight: 0.15,
+                      })
+                    }
+                  >
                     <div className="flex items-center gap-2 mb-1">
                       <Users className="h-5 w-5 text-white" />
                       <span className="font-semibold">Team Wellness</span>
@@ -828,7 +813,19 @@ const ResourcePlanningClient = ({ data }: Props) => {
                       Prevent burnout, balance workload evenly
                     </p>
                   </Button>
-                  <Button variant="outline" className="h-auto py-4 flex-col items-start">
+                  <Button
+                    variant="outline"
+                    disabled={isPending}
+                    className="h-auto py-4 flex-col items-start"
+                    onClick={() =>
+                      onApplyPreset('Quality First', {
+                        deliverySlippageWeight: 0.3,
+                        costOverrunWeight: 0.25,
+                        overworkWeight: 0.3,
+                        onTimeBonusWeight: 0.15,
+                      })
+                    }
+                  >
                     <div className="flex items-center gap-2 mb-1">
                       <Target className="h-5 w-5 text-white" />
                       <span className="font-semibold">Quality First</span>
@@ -837,7 +834,19 @@ const ResourcePlanningClient = ({ data }: Props) => {
                       Emphasize code reviews and risk reduction
                     </p>
                   </Button>
-                  <Button variant="outline" className="h-auto py-4 flex-col items-start">
+                  <Button
+                    variant="outline"
+                    disabled={isPending}
+                    className="h-auto py-4 flex-col items-start"
+                    onClick={() =>
+                      onApplyPreset('Balanced (Default)', {
+                        deliverySlippageWeight: 0.4,
+                        costOverrunWeight: 0.2,
+                        overworkWeight: 0.25,
+                        onTimeBonusWeight: 0.15,
+                      })
+                    }
+                  >
                     <div className="flex items-center gap-2 mb-1">
                       <Activity className="h-5 w-5 text-white" />
                       <span className="font-semibold">Balanced (Default)</span>

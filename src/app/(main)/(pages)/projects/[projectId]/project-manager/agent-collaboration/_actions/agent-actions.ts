@@ -5,7 +5,7 @@
 // ==========================================
 
 import { db } from '@/lib/db'
-import { auth } from '@clerk/nextjs/server'
+import { requireProjectAccess, requireWorkAccess } from '@/lib/auth/project-access'
 import { inngest } from '@/lib/inngest/client'
 import { ensureProjectAgents, reviewDecision, processThinkResult, expireOldMessages } from '@/lib/agents/message-bus'
 import { buildAgentContext } from '@/lib/agents/context-builder'
@@ -19,8 +19,7 @@ import { z } from 'zod'
 // ==========================================
 
 export async function initializeAgents(projectId: string) {
-  const { userId } = await auth()
-  if (!userId) throw new Error('Unauthorized')
+  await requireProjectAccess(projectId)
 
   const created = await ensureProjectAgents(projectId)
 
@@ -43,12 +42,7 @@ export async function initializeAgents(projectId: string) {
 export async function triggerPlanningCycle(projectId: string) {
   console.log('[AGENT] triggerPlanningCycle called for project:', projectId)
   
-  const { userId } = await auth()
-  if (!userId) {
-    console.log('[AGENT] Unauthorized - no userId')
-    throw new Error('Unauthorized')
-  }
-  console.log('[AGENT] User authenticated:', userId)
+  await requireWorkAccess(projectId, 'manage')
 
   const results: {
     agentId: string
@@ -168,14 +162,13 @@ export async function triggerPlanningCycle(projectId: string) {
 // ==========================================
 
 export async function triggerAgentThink(agentId: string, projectId: string) {
-  const { userId } = await auth()
-  if (!userId) throw new Error('Unauthorized')
+  await requireWorkAccess(projectId, 'manage')
 
   const agent = await db.agentProfile.findUnique({
     where: { id: agentId },
   })
 
-  if (!agent || agent.status !== 'ACTIVE') {
+  if (!agent || agent.projectId !== projectId || agent.status !== 'ACTIVE') {
     return { triggered: false, error: 'Agent not found or inactive' }
   }
 
@@ -201,8 +194,7 @@ export async function triggerAgentThink(agentId: string, projectId: string) {
 // ==========================================
 
 export async function getAgentDashboardData(projectId: string) {
-  const { userId } = await auth()
-  if (!userId) throw new Error('Unauthorized')
+  await requireProjectAccess(projectId)
 
   const [agents, recentMessages, pendingDecisions, recentDecisions, messageStats] =
     await Promise.all([
@@ -359,8 +351,15 @@ export async function handleDecisionReview(
   approved: boolean,
   note?: string
 ) {
-  const { userId } = await auth()
-  if (!userId) throw new Error('Unauthorized')
+  const decision = await db.agentDecision.findUniqueOrThrow({
+    where: { id: decisionId },
+    select: { projectId: true, relatedThreadId: true },
+  })
+  const { userId } = await requireWorkAccess(decision.projectId, 'manage')
+  // Plans are applied, and guarded against stale data, only by approveAndApplyDecision.
+  if (decision.relatedThreadId?.startsWith('network:')) {
+    throw new Error('Approve or reject this plan on the Plan page')
+  }
 
   await reviewDecision(decisionId, approved, userId, note)
 
@@ -372,12 +371,11 @@ export async function handleDecisionReview(
 // ==========================================
 
 export async function toggleAgentStatus(agentId: string) {
-  const { userId } = await auth()
-  if (!userId) throw new Error('Unauthorized')
 
   const agent = await db.agentProfile.findUniqueOrThrow({
     where: { id: agentId },
   })
+  await requireWorkAccess(agent.projectId, 'manage')
 
   const newStatus = agent.status === 'ACTIVE' ? 'PAUSED' : 'ACTIVE'
   await db.agentProfile.update({
@@ -396,8 +394,7 @@ export async function getConversationThread(
   projectId: string,
   threadId: string
 ) {
-  const { userId } = await auth()
-  if (!userId) throw new Error('Unauthorized')
+  await requireProjectAccess(projectId)
 
   const messages = await db.agentMessage.findMany({
     where: { projectId, threadId },
@@ -483,8 +480,7 @@ export async function getCostAndHealthData(projectId: string): Promise<{
   cost: CostEstimationData
   health: SprintHealthData
 }> {
-  const { userId } = await auth()
-  if (!userId) throw new Error('Unauthorized')
+  await requireProjectAccess(projectId)
 
   // Parallel queries
   const [project, members, issues, activeSprint, allocations, config] = await Promise.all([
@@ -811,8 +807,7 @@ export async function runCostOptimizationAnalysis(projectId: string): Promise<{
   suggestions: { title: string; impact: string; effort: string; saving: string }[]
   error?: string
 }> {
-  const { userId } = await auth()
-  if (!userId) throw new Error('Unauthorized')
+  await requireProjectAccess(projectId)
 
   let cost: any
   let health: any

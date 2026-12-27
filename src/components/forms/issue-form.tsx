@@ -41,7 +41,7 @@ import { Textarea } from '@/components/ui/textarea'
 import { Button } from '@/components/ui/button'
 import { Loader2, Bug, Zap, BookOpen, CheckSquare, Layers, CalendarIcon } from 'lucide-react'
 import { toast } from 'sonner'
-import { createIssue, updateIssue } from '@/app/(main)/(pages)/projects/[projectId]/project-manager/issues/_actions/issue-actions'
+import { createIssue, getAssignablePeople, updateIssue, type AssignablePerson } from '@/app/(main)/(pages)/projects/[projectId]/project-manager/issues/_actions/issue-actions'
 import { useModal } from '@/providers/modal-provider'
 import { cn } from '@/lib/utils'
 
@@ -93,6 +93,8 @@ type Props = {
   }
   mode?: 'create' | 'edit'
   onSuccess?: () => void
+  /** Go to the new ticket after creating it. For full pages, where there is no dialog to close. */
+  openAfterCreate?: boolean
 }
 
 const IssueForm = ({
@@ -102,9 +104,21 @@ const IssueForm = ({
   defaultValues,
   mode = 'create',
   onSuccess,
+  openAfterCreate = false,
 }: Props) => {
   const { setClose } = useModal()
   const [isSubmitting, setIsSubmitting] = React.useState(false)
+  const [people, setPeople] = React.useState<AssignablePerson[]>([])
+
+  React.useEffect(() => {
+    let active = true
+    getAssignablePeople(projectId)
+      .then((list) => active && setPeople(list))
+      .catch(() => undefined)
+    return () => {
+      active = false
+    }
+  }, [projectId])
 
   const form = useForm<z.infer<typeof IssueFormSchema>>({
     mode: 'onChange',
@@ -135,7 +149,7 @@ const IssueForm = ({
         if (result.error) {
           toast.error(result.error)
         } else {
-          toast.success(result.message || 'Issue updated')
+          toast.success(result.message || 'Ticket updated')
           router.refresh()
           onSuccess?.()
           setClose()
@@ -145,8 +159,12 @@ const IssueForm = ({
         if (result.error) {
           toast.error(result.error)
         } else {
-          toast.success(result.message || 'Issue created')
-          router.refresh()
+          toast.success(result.message || 'Ticket created')
+          if (openAfterCreate && result.data) {
+            router.push(`/projects/${projectId}/project-manager/issues/${result.data.id}`)
+          } else {
+            router.refresh()
+          }
           onSuccess?.()
           setClose()
         }
@@ -207,7 +225,7 @@ const IssueForm = ({
               )}
             />
 
-            <div className="grid grid-cols-3 gap-4">
+            <div className="grid gap-4 sm:grid-cols-3">
               <FormField
                 disabled={isLoading}
                 control={form.control}
@@ -305,6 +323,39 @@ const IssueForm = ({
                 )}
               />
             </div>
+
+            <FormField
+              control={form.control}
+              name="assigneeId"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Assignee</FormLabel>
+                  <FormControl>
+                    <select
+                      ref={field.ref}
+                      name={field.name}
+                      onBlur={field.onBlur}
+                      disabled={isLoading}
+                      value={field.value ?? ''}
+                      onChange={(e) => field.onChange(e.target.value || null)}
+                      className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm disabled:opacity-50"
+                    >
+                      <option value="">Unassigned</option>
+                      {/* Someone imported from Jira may not be a member here */}
+                      {field.value && !people.some((p) => p.userId === field.value) && (
+                        <option value={field.value}>Current assignee</option>
+                      )}
+                      {people.map((p) => (
+                        <option key={p.userId} value={p.userId}>
+                          {p.name}
+                        </option>
+                      ))}
+                    </select>
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
 
             {/* Date Fields */}
             <div className="grid grid-cols-2 gap-4">
@@ -419,12 +470,12 @@ const IssueForm = ({
               {isLoading ? (
                 <>
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  {mode === 'edit' ? 'Updating...' : 'Creating...'}
+                  {mode === 'edit' ? 'Saving...' : 'Creating...'}
                 </>
               ) : mode === 'edit' ? (
-                'Update Issue'
+                'Save ticket'
               ) : (
-                'Create Issue'
+                'Create ticket'
               )}
             </Button>
           </form>

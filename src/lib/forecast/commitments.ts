@@ -1,5 +1,6 @@
 import 'server-only'
 import { db } from '@/lib/db'
+import { classifyRiskBand } from '@/lib/network/constants'
 import type { ForecastScope } from './project-data'
 import { getForecast, type ForecastDTO } from './service'
 
@@ -16,8 +17,9 @@ export function scopeForTarget(targetType: string, targetId: string): ForecastSc
 }
 
 export function riskFor(probability: number): { riskLevel: 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL'; status: 'ON_TRACK' | 'AT_RISK' } {
-  if (probability >= 0.8) return { riskLevel: 'LOW', status: 'ON_TRACK' }
-  if (probability >= 0.6) return { riskLevel: 'MEDIUM', status: 'ON_TRACK' }
+  const band = classifyRiskBand(probability)
+  if (band === 'safe') return { riskLevel: 'LOW', status: 'ON_TRACK' }
+  if (band === 'watch') return { riskLevel: 'MEDIUM', status: 'ON_TRACK' }
   if (probability >= 0.4) return { riskLevel: 'HIGH', status: 'AT_RISK' }
   return { riskLevel: 'CRITICAL', status: 'AT_RISK' }
 }

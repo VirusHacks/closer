@@ -23,13 +23,13 @@ const NewIssuePage = async ({ params }: Props) => {
       <div className="p-6 bg-background/50 backdrop-blur-lg border-b">
         <div className="flex items-center gap-4">
           <Link href={`/projects/${params.projectId}/project-manager/issues`}>
-            <Button variant="ghost" size="icon">
+            <Button variant="ghost" size="icon" aria-label="Back to tickets">
               <ArrowLeft className="h-5 w-5" />
             </Button>
           </Link>
           <div>
             <div className="flex items-center gap-2">
-              <h1 className="text-2xl font-semibold">New Issue</h1>
+              <h1 className="text-2xl font-semibold">New ticket</h1>
               <Badge variant="secondary" className="font-mono text-sm">
                 {project.key}
               </Badge>
@@ -42,7 +42,8 @@ const NewIssuePage = async ({ params }: Props) => {
       <div className="p-6 max-w-2xl mx-auto w-full">
         <IssueForm 
           projectId={params.projectId}
-          title="Create Issue"
+          openAfterCreate
+          title="Create a ticket"
           subTitle="Add a new task, bug, or story to track work."
         />
       </div>

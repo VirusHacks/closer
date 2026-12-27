@@ -74,18 +74,18 @@ Developers see which tickets moved and why. QA sees the bugs and high-priority t
 
 Each decision you approve or reject also teaches the arbiter whose advice you tend to take.
 
-**Getting around.** Opening a project takes you straight to your own role. One bar at the top of every project page has a tab for each role (Manager, Developer, QA, Finance, Sales, Executive) and, under Manager and Sales, the pages inside that area:
+**Getting around.** Opening a project takes you straight to your own role. One bar at the top of every project page has a **View as** menu to switch roles (Manager, Developer, QA, Finance, Sales, Executive) and a settings gear for Team, Jira, Workflow, and Contract & budget. Only Manager has a second row with four tabs:
 
-| Tab | What's in it |
+| Area | What's in it |
 |---|---|
-| **Manager** | Overview, Forecast, Agents, Board, Backlog, Tickets, Timeline, Workload, Resources, Settings (Team, Jira, Workflow) |
-| **Developer** | Tickets that changed and why, the team breakdown, the developer feed |
-| **QA** | Open bugs and high-priority tickets, what's waiting in review, finished this week, the Quality agent's notes |
-| **Finance** | Cost of open decisions, budget, chance of going over, the finance feed |
-| **Sales** | Overview, Customers, New leads, Orders, Revenue, Assistant |
-| **Executive** | One-line status; chance of the promised date, safe date, work left, budget risk; odds check by check; promises |
+| **Manager** | **Home** (headline, up to 3 needs-you items, since last check), **Plan** (probability curve, recommended plan with full objections, comparison table, custom simulator, track record, decision history, full check detail), **Work** (Board, Backlog, List, Timeline), **Team** (entered hours vs capacity, hourly rates) |
+| **Developer** | Tickets moved for you in the last 7 days, your open tickets, one-line release summary, Board and Commits |
+| **QA** | Ready-to-test queue sorted by priority and wait time in review, open bugs & high-priority tickets, Quality check warnings |
+| **Finance** | Over-budget odds, cost we'd plan for, weekly team cost, estimated cost so far (with receipts), cost of waiting plan, spend by person and expenses |
+| **Sales** | Customer promises sorted riskiest first, safe/85% date guidance (with untuned warning), link to uploaded Sales tools |
+| **Executive** | Shared headline, three key facts (date, budget, promises), waiting/last decision, check-by-check trend marking promised-date changes |
 
-Anyone on the project can open every tab to read it. Only the owner, an admin or the project manager can run checks and approve plans.
+Every displayed number opens a one-click receipt (**How we know**) showing its meaning, inputs, method, age and limits. Missing inputs say so explicitly instead of showing zero. Anyone on the project can switch **View as** to read another role's layout; only the owner, an admin or the project manager can run checks and approve plans.
 
 **How it really ended.** The plan said January 22. Kafka 3.6 shipped on February 3, twelve days late. Closer's safe date was January 31, and it raised the alarm a month early.
 

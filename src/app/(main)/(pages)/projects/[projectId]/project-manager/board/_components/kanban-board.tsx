@@ -29,9 +29,9 @@ const KanbanBoard = async ({ projectId }: Props) => {
     return (
       <div className="flex flex-col items-center justify-center flex-1 py-20 text-muted-foreground">
         <LayoutGrid className="h-12 w-12 opacity-50 mb-4" />
-        <p>No issues to display</p>
+        <p>No tickets yet</p>
         <p className="text-sm text-center max-w-md mt-2">
-          Create issues in the Issues tab to see them on the board.
+          Use New ticket above, or import from Jira in Settings.
         </p>
       </div>
     )

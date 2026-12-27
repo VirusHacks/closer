@@ -5,19 +5,11 @@ export {
   formatPercent,
   daysBetween,
   INK,
-  RISK_COLOR,
-  RISK_LABEL,
 } from '@/app/(main)/(pages)/projects/[projectId]/project-manager/delivery-engine/_components/forecast/format'
 
-/** On-time probability bands used by the Delivery agent to raise risks. */
+/** On-time probability bands used across all pages and agents (whole-percent thresholds). */
 export const RISK_BAND_SAFE = 0.85
 export const RISK_BAND_WATCH = 0.7
-
-/**
- * Threshold for labelling a delivery promise "on track", matching
- * `format.ts` (`riskFor(p >= 0.80)`) and `commitments.ts` (`LOW / ON_TRACK`).
- */
-export const COMMITMENT_ON_TRACK_THRESHOLD = 0.8
 
 /** Minimum probability drop (5 percentage points) that triggers RISK_RAISED even inside the same band. */
 export const RISK_DROP_THRESHOLD = 0.05
@@ -33,14 +25,33 @@ export const OVER_BUDGET_ALERT_THRESHOLD = 0.25
 
 export type NetworkRiskBand = 'safe' | 'watch' | 'at_risk'
 
-export function classifyRiskBand(onTimeProbability: number | null): NetworkRiskBand {
-  if (onTimeProbability === null) return 'watch'
-  if (onTimeProbability >= RISK_BAND_SAFE) return 'safe'
-  if (onTimeProbability >= RISK_BAND_WATCH) return 'watch'
+export const RISK_BAND_LABEL: Record<NetworkRiskBand, string> = {
+  safe: 'On track',
+  watch: 'Watch',
+  at_risk: 'At risk',
+}
+
+export const UNKNOWN_RISK_LABEL = 'Not enough data'
+
+/**
+ * Single status scale used across every page and agent.
+ * Classifies the displayed whole percentage so "85%" never pairs with "Watch".
+ * Unknown (`null`) returns `null` rather than guessing a band.
+ */
+export function classifyRiskBand(onTimeProbability: number | null): NetworkRiskBand | null {
+  if (onTimeProbability === null || !Number.isFinite(onTimeProbability)) return null
+  const displayedPct = Math.round(onTimeProbability * 100)
+  if (displayedPct >= 85) return 'safe'
+  if (displayedPct >= 70) return 'watch'
   return 'at_risk'
 }
 
-export function riskBandSeverity(band: NetworkRiskBand): number {
+export function riskBandLabel(band: NetworkRiskBand | null): string {
+  return band === null ? UNKNOWN_RISK_LABEL : RISK_BAND_LABEL[band]
+}
+
+export function riskBandSeverity(band: NetworkRiskBand | null): number {
+  if (band === null) return -1
   if (band === 'safe') return 0
   if (band === 'watch') return 1
   return 2

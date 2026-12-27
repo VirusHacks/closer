@@ -9,6 +9,7 @@ import {
   UpdateIssueSchema,
   IssueStatusEnum,
 } from '@/lib/types'
+import { AccessError, requireWorkAccess, type WorkPermission } from '@/lib/auth/project-access'
 import { validateTransition } from '../../settings/workflow/_actions/workflow-actions'
 
 /**
@@ -53,29 +54,35 @@ const ensureUserInDb = async () => {
 }
 
 /**
- * Check if user has access to a project (is owner)
+ * The project, if the signed-in person may do this with its work.
+ * Throws AccessError (with a message fit to show) when they may not.
  */
-const checkProjectAccess = async (projectId: string, userId: string) => {
-  const project = await db.project.findFirst({
-    where: {
-      id: projectId,
-      ownerId: userId,
-    },
-  })
-  return project
+const checkProjectAccess = async (projectId: string, need: WorkPermission) => {
+  await requireWorkAccess(projectId, need)
+  return db.project.findUnique({ where: { id: projectId } })
 }
 
+/** Tickets can only be given to people on the project. */
+const isOnProject = async (projectId: string, userId: string) => {
+  const found = await db.project.count({
+    where: { id: projectId, OR: [{ ownerId: userId }, { members: { some: { userId } } }] },
+  })
+  return found > 0
+}
+
+const NOT_ON_PROJECT = 'That person is not on this project. Add them in Members first.'
+
 /**
- * Get all issues for a project
+ * Get all issues for a project. Subtasks are left out unless asked for.
  */
-export const getProjectIssues = async (projectId: string) => {
+export const getProjectIssues = async (projectId: string, options: { includeSubtasks?: boolean } = {}) => {
   try {
     const userId = await getCurrentUserId()
     if (!userId) {
       return { error: 'User not authenticated', data: null, project: null }
     }
 
-    const project = await checkProjectAccess(projectId, userId)
+    const project = await checkProjectAccess(projectId, 'read')
     if (!project) {
       return { error: 'Project not found or access denied', data: null, project: null }
     }
@@ -84,7 +91,7 @@ export const getProjectIssues = async (projectId: string) => {
       where: {
         projectId,
         isArchived: false,
-        parentId: null, // Only get top-level issues, not subtasks
+        ...(options.includeSubtasks ? {} : { parentId: null }),
       },
       include: {
         assignee: {
@@ -116,6 +123,7 @@ export const getProjectIssues = async (projectId: string) => {
 
     return { data: issues, error: null, project }
   } catch (error) {
+    if (error instanceof AccessError) return { error: error.message, data: null, project: null }
     console.error('[GET_PROJECT_ISSUES]', error)
     return { error: 'Failed to fetch issues', data: null, project: null }
   }
@@ -179,13 +187,14 @@ export const getIssueById = async (issueId: string) => {
     }
 
     // Check project access
-    const hasAccess = await checkProjectAccess(issue.projectId, userId)
+    const hasAccess = await checkProjectAccess(issue.projectId, 'read')
     if (!hasAccess) {
       return { error: 'Access denied', data: null }
     }
 
     return { data: issue, error: null }
   } catch (error) {
+    if (error instanceof AccessError) return { error: error.message, data: null }
     console.error('[GET_ISSUE_BY_ID]', error)
     return { error: 'Failed to fetch issue', data: null }
   }
@@ -209,9 +218,13 @@ export const createIssue = async (
       return { error: 'Invalid fields', data: null }
     }
 
-    const project = await checkProjectAccess(projectId, user.id)
+    const project = await checkProjectAccess(projectId, 'edit')
     if (!project) {
       return { error: 'Project not found or access denied', data: null }
+    }
+
+    if (validatedFields.data.assigneeId && !(await isOnProject(projectId, validatedFields.data.assigneeId))) {
+      return { error: NOT_ON_PROJECT, data: null }
     }
 
     // Increment project counter first (without transaction to avoid Neon timeout)
@@ -247,9 +260,10 @@ export const createIssue = async (
     return {
       data: issue,
       error: null,
-      message: `Issue ${issue.project.key}-${issue.number} created successfully`,
+      message: `${issue.project.key}-${issue.number} created`,
     }
   } catch (error) {
+    if (error instanceof AccessError) return { error: error.message, data: null }
     console.error('[CREATE_ISSUE]', error)
     return { error: 'Failed to create issue', data: null }
   }
@@ -283,9 +297,19 @@ export const updateIssue = async (
     }
 
     // Check project access
-    const hasAccess = await checkProjectAccess(existingIssue.projectId, userId)
+    const hasAccess = await checkProjectAccess(existingIssue.projectId, 'edit')
     if (!hasAccess) {
       return { error: 'Access denied', data: null }
+    }
+
+    // An imported ticket may already belong to someone who isn't a member; leave that alone.
+    const nextAssignee = validatedFields.data.assigneeId
+    if (
+      nextAssignee &&
+      nextAssignee !== existingIssue.assigneeId &&
+      !(await isOnProject(existingIssue.projectId, nextAssignee))
+    ) {
+      return { error: NOT_ON_PROJECT, data: null }
     }
 
     const issue = await db.issue.update({
@@ -314,8 +338,9 @@ export const updateIssue = async (
     revalidatePath(`/projects/${existingIssue.projectId}/issues`)
     revalidatePath(`/projects/${existingIssue.projectId}/issues/${issueId}`)
 
-    return { data: issue, error: null, message: 'Issue updated successfully' }
+    return { data: issue, error: null, message: 'Ticket updated' }
   } catch (error) {
+    if (error instanceof AccessError) return { error: error.message, data: null }
     console.error('[UPDATE_ISSUE]', error)
     return { error: 'Failed to update issue', data: null }
   }
@@ -343,7 +368,7 @@ export const changeIssueStatus = async (
     }
 
     // Check project access
-    const hasAccess = await checkProjectAccess(existingIssue.projectId, userId)
+    const hasAccess = await checkProjectAccess(existingIssue.projectId, 'edit')
     if (!hasAccess) {
       return { error: 'Access denied', data: null }
     }
@@ -371,6 +396,7 @@ export const changeIssueStatus = async (
 
     return { data: issue, error: null, message: 'Status updated' }
   } catch (error) {
+    if (error instanceof AccessError) return { error: error.message, data: null }
     console.error('[CHANGE_ISSUE_STATUS]', error)
     return { error: 'Failed to update status', data: null }
   }
@@ -395,9 +421,13 @@ export const assignIssue = async (issueId: string, assigneeId: string | null) =>
     }
 
     // Check project access
-    const hasAccess = await checkProjectAccess(existingIssue.projectId, userId)
+    const hasAccess = await checkProjectAccess(existingIssue.projectId, 'edit')
     if (!hasAccess) {
       return { error: 'Access denied', data: null }
+    }
+
+    if (assigneeId && !(await isOnProject(existingIssue.projectId, assigneeId))) {
+      return { error: NOT_ON_PROJECT, data: null }
     }
 
     const issue = await db.issue.update({
@@ -420,6 +450,7 @@ export const assignIssue = async (issueId: string, assigneeId: string | null) =>
         : 'Unassigned',
     }
   } catch (error) {
+    if (error instanceof AccessError) return { error: error.message, data: null }
     console.error('[ASSIGN_ISSUE]', error)
     return { error: 'Failed to assign issue', data: null }
   }
@@ -444,7 +475,7 @@ export const archiveIssue = async (issueId: string) => {
     }
 
     // Check project access
-    const hasAccess = await checkProjectAccess(existingIssue.projectId, userId)
+    const hasAccess = await checkProjectAccess(existingIssue.projectId, 'manage')
     if (!hasAccess) {
       return { error: 'Access denied', data: null }
     }
@@ -460,46 +491,35 @@ export const archiveIssue = async (issueId: string) => {
     revalidatePath(`/projects/${existingIssue.projectId}`)
     revalidatePath(`/projects/${existingIssue.projectId}/issues`)
 
-    return { data: null, error: null, message: 'Issue archived successfully' }
+    return { data: null, error: null, message: 'Ticket archived' }
   } catch (error) {
+    if (error instanceof AccessError) return { error: error.message, data: null }
     console.error('[ARCHIVE_ISSUE]', error)
     return { error: 'Failed to archive issue', data: null }
   }
 }
 
+export type AssignablePerson = { userId: string; name: string }
+
 /**
- * Get project members for assignment dropdown
- * For now, returns only the project owner. 
- * TODO: Implement project members when team feature is added
+ * People a ticket can be assigned to: the owner and every member, by name.
  */
-export const getProjectMembers = async (projectId: string) => {
+export const getAssignablePeople = async (projectId: string): Promise<AssignablePerson[]> => {
   try {
-    const userId = await getCurrentUserId()
-    if (!userId) {
-      return { error: 'User not authenticated', data: null }
-    }
+    await requireWorkAccess(projectId, 'read')
+    const person = { select: { clerkId: true, name: true, email: true } } as const
     const project = await db.project.findUnique({
       where: { id: projectId },
-      include: {
-        owner: {
-          select: {
-            clerkId: true,
-            name: true,
-            email: true,
-            profileImage: true,
-          },
-        },
-      },
+      select: { owner: person, members: { select: { user: person } } },
     })
-
-    if (!project) {
-      return { error: 'Project not found', data: null }
+    if (!project) return []
+    const people = new Map<string, AssignablePerson>()
+    for (const u of [project.owner, ...project.members.map((m) => m.user)]) {
+      people.set(u.clerkId, { userId: u.clerkId, name: u.name || u.email })
     }
-
-    // For now, only the owner is a member
-    return { data: [project.owner], error: null }
+    return Array.from(people.values()).sort((a, b) => a.name.localeCompare(b.name))
   } catch (error) {
-    console.error('[GET_PROJECT_MEMBERS]', error)
-    return { error: 'Failed to fetch members', data: null }
+    if (!(error instanceof AccessError)) console.error('[GET_ASSIGNABLE_PEOPLE]', error)
+    return []
   }
 }

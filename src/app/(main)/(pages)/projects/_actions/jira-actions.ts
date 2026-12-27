@@ -45,7 +45,7 @@ function assertPm(access: ProjectAccess) {
 }
 
 function revalidateProject(projectId: string) {
-  for (const p of ['project-manager', 'project-manager/network', 'project-manager/delivery-engine', 'project-manager/settings/jira', 'developer', 'finance', 'sales', 'executives']) {
+  for (const p of ['project-manager', 'project-manager/plan', 'project-manager/team', 'project-manager/settings/jira', 'developer', 'qa-tester', 'finance', 'sales', 'executives']) {
     revalidatePath(`/projects/${projectId}/${p}`)
   }
   revalidatePath('/projects')

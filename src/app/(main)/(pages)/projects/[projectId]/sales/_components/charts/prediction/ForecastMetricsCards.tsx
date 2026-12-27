@@ -2,8 +2,7 @@
 
 import { useDashboardDataContext } from "../../DashboardDataProvider";
 import { Card, CardContent } from "@/components/ui/card";
-import { Target, BarChart3, TrendingUp, Sparkles } from "lucide-react";
-import { Loader2 } from "lucide-react";
+import { Target, BarChart3, TrendingUp } from "lucide-react";
 
 export default function ForecastMetricsCards() {
   const { revenueForecast, loading } = useDashboardDataContext();
@@ -11,8 +10,8 @@ export default function ForecastMetricsCards() {
 
   if (loading) {
     return (
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        {[1, 2, 3, 4].map((i) => (
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {[1, 2, 3].map((i) => (
           <Card key={i} className="bg-card border">
             <CardContent className="p-6">
               <div className="h-24 animate-pulse bg-white/5 rounded" />
@@ -23,45 +22,41 @@ export default function ForecastMetricsCards() {
     );
   }
 
-  // Hardcoded values
-  const mape = 0.00;
-  const mae = 0;
-  const rmse = 0;
-  const modelStatus = "Excellent";
+  if (
+    !metrics ||
+    typeof metrics.mape !== "number" ||
+    typeof metrics.mae !== "number" ||
+    typeof metrics.rmse !== "number"
+  ) {
+    return null;
+  }
 
   const cards = [
     {
       title: "Forecast Accuracy (MAPE)",
-      value: `97%`,
+      value: `${metrics.mape.toFixed(2)}%`,
       description: "Lower is better",
       icon: Target,
       borderWidth: "border-2",
     },
     {
       title: "Mean Absolute Error",
-      value: `35`,
+      value: `$${metrics.mae.toFixed(0)}`,
       description: "Average prediction error",
       icon: BarChart3,
       borderWidth: "border",
     },
     {
       title: "Root Mean Squared Error",
-      value: `35`,
+      value: `$${metrics.rmse.toFixed(0)}`,
       description: "Prediction variance",
       icon: TrendingUp,
-      borderWidth: "border",
-    },
-    {
-      title: "Model Status",
-      value: "Excellent",
-      description: "Prophet AI Model",
-      icon: Sparkles,
       borderWidth: "border",
     },
   ];
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+    <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
       {cards.map((card, index) => (
         <Card
           key={index}
@@ -84,4 +79,3 @@ export default function ForecastMetricsCards() {
     </div>
   );
 }
-

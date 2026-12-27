@@ -1,18 +1,17 @@
 import React, { Suspense } from 'react'
-import { Loader2, ArrowLeft } from 'lucide-react'
-import Link from 'next/link'
-import { Button } from '@/components/ui/button'
-import { Badge } from '@/components/ui/badge'
-import IssueButton from './_components/issue-button'
-import IssuesList from './_components'
-import { getProjectById } from '../../../_actions/project-actions'
+import { Loader2 } from 'lucide-react'
 import { notFound } from 'next/navigation'
+import IssuesList from './_components'
+import type { TicketFilters } from '@/lib/tickets/filters'
+import { WorkBar } from '../_components/work-bar'
+import { getProjectById } from '../../../_actions/project-actions'
 
 type Props = {
   params: { projectId: string }
+  searchParams?: TicketFilters
 }
 
-const IssuesPage = async ({ params }: Props) => {
+const IssuesPage = async ({ params, searchParams }: Props) => {
   const { data: project, error } = await getProjectById(params.projectId)
 
   if (error || !project) {
@@ -21,27 +20,9 @@ const IssuesPage = async ({ params }: Props) => {
 
   return (
     <div className="flex flex-col relative">
-      <div className="p-6 bg-background/50 backdrop-blur-lg border-b">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-4">
-            <Link href={`/projects/${params.projectId}`}>
-              <Button variant="ghost" size="icon">
-                <ArrowLeft className="h-5 w-5" />
-              </Button>
-            </Link>
-            <div>
-              <div className="flex items-center gap-2">
-                <h1 className="text-2xl font-semibold">Issues</h1>
-                <Badge variant="secondary" className="font-mono text-sm">
-                  {project.key}
-                </Badge>
-              </div>
-              <p className="text-muted-foreground text-sm">{project.name}</p>
-            </div>
-          </div>
-          <IssueButton projectId={params.projectId} />
-        </div>
-      </div>
+      <Suspense fallback={null}>
+        <WorkBar projectId={params.projectId} activeView="issues" />
+      </Suspense>
 
       <Suspense
         fallback={
@@ -50,7 +31,7 @@ const IssuesPage = async ({ params }: Props) => {
           </div>
         }
       >
-        <IssuesList projectId={params.projectId} />
+        <IssuesList projectId={params.projectId} filters={searchParams} />
       </Suspense>
     </div>
   )

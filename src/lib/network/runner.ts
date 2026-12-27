@@ -32,6 +32,7 @@ import {
   type OptionKind,
   type StoredNetworkEvent,
 } from './events'
+import { hashInputsFingerprint } from './fingerprint'
 import { runDeliveryAgent } from './agents/delivery-agent'
 import { runOptionsAgent } from './agents/options-agent'
 import { runCostAgent } from './agents/cost-agent'
@@ -235,8 +236,8 @@ async function executeChain(
       }),
     ])
 
-  // Compute deterministic inputsHash for traceability and idempotency
-  const inputsFingerprint = {
+  // Compute deterministic inputsHash for traceability and idempotency (shared helper)
+  const inputsHash = hashInputsFingerprint({
     remainingItems: forecast.remainingItems,
     weeklyThroughput: forecast.history.weeklyThroughput,
     targetDate: forecast.target?.date ?? null,
@@ -250,8 +251,7 @@ async function executeChain(
     })),
     openIssueIds: openIssuesRaw.map((i) => i.id).sort(),
     reviewedDecisions: reviewedCount,
-  }
-  const inputsHash = computeInputsHash(inputsFingerprint)
+  })
 
   // Debounce: if the same inputsHash ran within the debounce window, skip creating duplicate events.
   if (

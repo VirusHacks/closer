@@ -1,6 +1,7 @@
 import React, { Suspense } from 'react'
 import { Loader2 } from 'lucide-react'
 import BacklogView from './_components/backlog-view'
+import { WorkBar } from '../_components/work-bar'
 
 type Props = {
   params: { projectId: string }
@@ -9,6 +10,10 @@ type Props = {
 const BacklogPage = ({ params }: Props) => {
   return (
     <div className="flex flex-col h-full w-full">
+      <Suspense fallback={null}>
+        <WorkBar projectId={params.projectId} activeView="backlog" />
+      </Suspense>
+
       <Suspense
         fallback={
           <div className="flex items-center justify-center flex-1 py-20">

@@ -77,7 +77,10 @@ export async function updateProjectContract(projectId: string, input: ContractIn
         targetDate: v.targetDate ? new Date(`${v.targetDate}T00:00:00Z`) : null,
       },
     })
-    revalidatePath(`/projects/${projectId}/project-manager/delivery-engine`)
+    revalidatePath(`/projects/${projectId}/project-manager`)
+    revalidatePath(`/projects/${projectId}/project-manager/plan`)
+    revalidatePath(`/projects/${projectId}/project-manager/settings/contract`)
+    revalidatePath(`/projects/${projectId}/finance`)
     return { success: true }
   } catch (error) {
     if (error instanceof AccessError) return { success: false, error: error.message }

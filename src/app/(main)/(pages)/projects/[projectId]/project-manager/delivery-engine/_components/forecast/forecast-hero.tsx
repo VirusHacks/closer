@@ -1,26 +1,15 @@
 'use client'
 
-import { AlertTriangle, CheckCircle2, CircleAlert, Info, XCircle } from 'lucide-react'
+import { Info } from 'lucide-react'
 import type { ForecastDTO } from '@/lib/forecast/service'
+import { classifyRiskBand } from '@/lib/network/constants'
+import { isForecastTuned, p85DateLabel, p85DateWording, tuningChipLabel } from '@/lib/evidence/tuning'
+import { StatusChip } from '@/components/project/StatusChip'
 import { ProbabilityCurve } from './probability-curve'
-import { daysBetween, formatDay, formatPercent, RISK_COLOR, RISK_LABEL, riskFor, type Risk } from './format'
+import { daysBetween, formatDay, formatPercent } from './format'
 
-const RISK_ICON: Record<Risk, typeof CheckCircle2> = {
-  good: CheckCircle2,
-  warning: CircleAlert,
-  serious: AlertTriangle,
-  critical: XCircle,
-}
-
-export function RiskTag({ probability }: { probability: number }) {
-  const risk = riskFor(probability)
-  const Icon = RISK_ICON[risk]
-  return (
-    <span className="inline-flex items-center gap-1.5 text-sm font-medium" style={{ color: RISK_COLOR[risk] }}>
-      <Icon className="h-4 w-4" aria-hidden />
-      {RISK_LABEL[risk]}
-    </span>
-  )
+export function RiskTag({ probability }: { probability: number | null }) {
+  return <StatusChip band={classifyRiskBand(probability)} />
 }
 
 function Fact({ label, value, hint }: { label: string; value: string; hint?: string }) {
@@ -58,17 +47,20 @@ export function ForecastHero({ forecast }: { forecast: ForecastDTO }) {
 
   const target = forecast.target
   const promisedGap = target ? daysBetween(target.date, forecast.dates.p85) : 0
-  const calibrated = forecast.calibration?.applied
+  const tuned = isForecastTuned(forecast.calibration?.applied)
 
   return (
     <section className="rounded-xl border border-border bg-card p-6" aria-labelledby="forecast-headline">
       <div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
         <div className="max-w-2xl">
-          <h2 id="forecast-headline" className="text-4xl font-semibold tracking-tight tabular-nums md:text-5xl">
-            85% likely by {formatDay(forecast.dates.p85)}
+          <div className="mb-2 inline-flex items-center rounded-full border border-white/15 bg-white/5 px-2.5 py-0.5 text-xs text-neutral-300">
+            {tuningChipLabel(tuned)}
+          </div>
+          <h2 id="forecast-headline" className="text-3xl font-semibold tracking-tight tabular-nums md:text-4xl">
+            {p85DateWording(forecast.dates.p85, tuned)}
           </h2>
-          <p className="mt-3 text-lg text-muted-foreground">
-            Half of the simulated futures finish by {formatDay(forecast.dates.p50)}; almost all by{' '}
+          <p className="mt-3 text-base text-muted-foreground">
+            Half of the simulated futures finish by {formatDay(forecast.dates.p50)}; 95% by{' '}
             {formatDay(forecast.dates.p95)}.
           </p>
         </div>
@@ -82,8 +74,8 @@ export function ForecastHero({ forecast }: { forecast: ForecastDTO }) {
             </div>
             <p className="mt-2 text-sm text-muted-foreground">
               {promisedGap > 0
-                ? `The safe date is ${promisedGap} ${promisedGap === 1 ? 'day' : 'days'} after the promise. About ${target.itemsLikelyDoneByTarget} of ${forecast.remainingItems} items will be done by then.`
-                : 'The promise sits at or after the safe date.'}
+                ? `The ${p85DateLabel(tuned).toLowerCase()} is ${promisedGap} ${promisedGap === 1 ? 'day' : 'days'} after the promise. About ${target.itemsLikelyDoneByTarget} of ${forecast.remainingItems} tickets are projected done by then.`
+                : `The promise sits at or after the ${p85DateLabel(tuned).toLowerCase()}.`}
             </p>
           </div>
         )}
@@ -94,20 +86,20 @@ export function ForecastHero({ forecast }: { forecast: ForecastDTO }) {
       </div>
 
       <dl className="mt-4 grid grid-cols-2 gap-4 border-t border-border pt-4 md:grid-cols-4">
-        <Fact label="Work left" value={`${forecast.remainingItems} items`} />
+        <Fact label="Tickets left" value={`${forecast.remainingItems}`} />
         <Fact
-          label="Recent pace"
-          value={`${forecast.history.meanPerWeek.toFixed(1)} items a week`}
+          label="Finished per week"
+          value={`${forecast.history.meanPerWeek.toFixed(1)}/wk`}
           hint={`Last ${forecast.history.weeks} weeks: ${forecast.history.weeklyThroughput.join(', ')}`}
         />
-        <Fact label="Date to promise" value={formatDay(forecast.recommendedCommitDate, { year: true })} />
+        <Fact label={p85DateLabel(tuned)} value={formatDay(forecast.recommendedCommitDate, { year: true })} />
         <Fact
           label="Tuned to this team"
-          value={calibrated ? `Yes, ${forecast.calibration!.observations} past checkpoints` : 'Not yet'}
+          value={tuned ? `Yes, ${forecast.calibration!.observations} past checkpoints` : 'Not yet'}
           hint={
-            calibrated
+            tuned
               ? `This team typically takes ${forecast.calibration!.typicalStretch.toFixed(2)}x as long as its steady pace suggests.`
-              : 'Calibration starts after two completed sprints.'
+              : 'Finish 2 or more sprints and forecasts start tuning themselves.'
           }
         />
       </dl>

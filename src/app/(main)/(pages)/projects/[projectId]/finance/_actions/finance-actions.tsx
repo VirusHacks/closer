@@ -1,7 +1,8 @@
 'use server'
 
-import { auth } from '@clerk/nextjs/server'
 import { db } from '@/lib/db'
+import { AccessError, requireProjectAccess } from '@/lib/auth/project-access'
+import { loadProjectSignals } from '@/lib/forecast/project-data'
 
 // =====================================================
 // BUDGET OVERVIEW
@@ -9,23 +10,26 @@ import { db } from '@/lib/db'
 
 export async function getBudgetOverview(projectId: string) {
   try {
-    const { userId } = auth()
-    if (!userId) {
-      return { error: 'Unauthorized', data: null }
-    }
+    await requireProjectAccess(projectId)
 
-    // Get project with budget fields
-    const project = await db.project.findUnique({
-      where: { id: projectId },
-      select: {
-        totalBudget: true,
-        laborBudget: true,
-        expenseBudget: true,
-        fiscalPeriod: true,
-        budgetStartDate: true,
-        budgetEndDate: true,
-      },
-    })
+    const [project, signals, approvedExpenses] = await Promise.all([
+      db.project.findUnique({
+        where: { id: projectId },
+        select: {
+          totalBudget: true,
+          laborBudget: true,
+          expenseBudget: true,
+          fiscalPeriod: true,
+          budgetStartDate: true,
+          budgetEndDate: true,
+        },
+      }),
+      loadProjectSignals(projectId),
+      db.expense.aggregate({
+        where: { projectId, status: 'APPROVED' },
+        _sum: { amount: true },
+      }),
+    ])
 
     if (!project || !project.totalBudget) {
       return {
@@ -34,67 +38,39 @@ export async function getBudgetOverview(projectId: string) {
       }
     }
 
-    // Calculate labor costs from ResourceAllocation (LINKED DATA!)
-    const resourceAllocations = await db.resourceAllocation.findMany({
-      where: { projectId },
-      select: {
-        costThisSprint: true,
-        allocatedHours: true,
-        hourlyRate: true,
-      },
-    })
-
-    const estimatedCost = resourceAllocations.reduce((sum, r) => sum + r.costThisSprint, 0)
-
-    // Get actual expenses
-    const expenses = await db.expense.findMany({
-      where: {
-        projectId,
-        status: 'APPROVED',
-      },
-    })
-
-    const actualCost = expenses.reduce((sum, exp) => sum + exp.amount, 0)
-    const totalSpent = estimatedCost + actualCost
-    const remaining = project.totalBudget - totalSpent
-    const percentUsed = project.totalBudget > 0 ? (totalSpent / project.totalBudget) * 100 : 0
-
-    // Calculate burn rate (last 7 days)
-    const sevenDaysAgo = new Date()
-    sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7)
-
-    const recentExpenses = await db.expense.findMany({
-      where: {
-        projectId,
-        date: { gte: sevenDaysAgo },
-        status: 'APPROVED',
-      },
-    })
-
-    const recentSpend = recentExpenses.reduce((sum, exp) => sum + exp.amount, 0)
-    const dailyBurnRate = recentSpend / 7
-    const runwayDays = dailyBurnRate > 0 ? Math.floor(remaining / dailyBurnRate) : 999
+    const hasHourlyRates = signals.economicsSources.weeklyTeamCost === 'resource-allocations'
+    const actualCost = approvedExpenses._sum.amount ?? 0
+    // Use the exact same cost-to-date model as the forecast engine (project-data.ts)
+    const totalSpent = hasHourlyRates ? signals.economics.costToDate : null
+    const estimatedLaborCost = hasHourlyRates ? Math.max(0, signals.economics.costToDate - actualCost) : null
+    const remaining = totalSpent !== null ? project.totalBudget - totalSpent : null
+    const percentUsed =
+      totalSpent !== null && project.totalBudget > 0 ? (totalSpent / project.totalBudget) * 100 : null
 
     return {
       data: {
-        budgetId: projectId, // Using project ID since budget is on project
+        budgetId: projectId,
         totalBudget: project.totalBudget,
         laborBudget: project.laborBudget || 0,
         expenseBudget: project.expenseBudget || 0,
+        hasHourlyRates,
+        weeklyTeamCost: hasHourlyRates ? signals.economics.weeklyTeamCost : null,
         totalSpent,
-        estimatedCost,
+        estimatedCost: estimatedLaborCost,
         actualExpenses: actualCost,
         remaining,
         percentUsed,
-        dailyBurnRate,
-        runwayDays,
+        costBasis: signals.economicsSources.costToDate,
         fiscalPeriod: project.fiscalPeriod || 'Not set',
-        startDate: project.budgetStartDate || new Date(),
-        endDate: project.budgetEndDate || new Date(),
+        startDate: project.budgetStartDate || undefined,
+        endDate: project.budgetEndDate || undefined,
       },
       error: null,
     }
   } catch (error) {
+    if (error instanceof AccessError) {
+      return { error: error.message, data: null }
+    }
     console.error('[GET_BUDGET_OVERVIEW]', error)
     return { error: 'Failed to fetch budget overview', data: null }
   }
@@ -106,12 +82,8 @@ export async function getBudgetOverview(projectId: string) {
 
 export async function getCostTrendAnalysis(projectId: string) {
   try {
-    const { userId } = auth()
-    if (!userId) {
-      return { error: 'Unauthorized', data: null }
-    }
+    await requireProjectAccess(projectId)
 
-    // Get last 12 weeks of cost history
     const twelveWeeksAgo = new Date()
     twelveWeeksAgo.setDate(twelveWeeksAgo.getDate() - 84)
 
@@ -150,7 +122,6 @@ export async function getCostTrendAnalysis(projectId: string) {
     const averageVariance =
       costHistory.reduce((sum, rec) => sum + Math.abs(rec.variance), 0) / costHistory.length
 
-    // Calculate trend direction (last 4 weeks vs previous 4 weeks)
     const last4Weeks = costHistory.slice(-4)
     const previous4Weeks = costHistory.slice(-8, -4)
 
@@ -177,6 +148,9 @@ export async function getCostTrendAnalysis(projectId: string) {
       error: null,
     }
   } catch (error) {
+    if (error instanceof AccessError) {
+      return { error: error.message, data: null }
+    }
     console.error('[GET_COST_TREND_ANALYSIS]', error)
     return { error: 'Failed to analyze cost trends', data: null }
   }
@@ -188,12 +162,8 @@ export async function getCostTrendAnalysis(projectId: string) {
 
 export async function getResourceCostBreakdown(projectId: string) {
   try {
-    const { userId } = auth()
-    if (!userId) {
-      return { error: 'Unauthorized', data: null }
-    }
+    await requireProjectAccess(projectId)
 
-    // Get resource allocations with user info
     const allocations = await db.resourceAllocation.findMany({
       where: { projectId },
       include: {
@@ -224,7 +194,6 @@ export async function getResourceCostBreakdown(projectId: string) {
       }
     })
 
-    // Sort by highest cost first
     teamCosts.sort((a, b) => b.totalCost - a.totalCost)
 
     const totalLaborCost = teamCosts.reduce((sum, member) => sum + member.totalCost, 0)
@@ -248,6 +217,9 @@ export async function getResourceCostBreakdown(projectId: string) {
       error: null,
     }
   } catch (error) {
+    if (error instanceof AccessError) {
+      return { error: error.message, data: null }
+    }
     console.error('[GET_RESOURCE_COST_BREAKDOWN]', error)
     return { error: 'Failed to fetch resource costs', data: null }
   }
@@ -259,12 +231,8 @@ export async function getResourceCostBreakdown(projectId: string) {
 
 export async function getExpensesByCategory(projectId: string) {
   try {
-    const { userId } = auth()
-    if (!userId) {
-      return { error: 'Unauthorized', data: null }
-    }
+    await requireProjectAccess(projectId)
 
-    // Get recent expenses (last 30 days)
     const thirtyDaysAgo = new Date()
     thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30)
 
@@ -277,7 +245,6 @@ export async function getExpensesByCategory(projectId: string) {
       take: 10,
     })
 
-    // Group by category
     const categoryTotals: { [key: string]: number } = {}
     const allExpenses = await db.expense.findMany({
       where: { projectId },
@@ -314,72 +281,11 @@ export async function getExpensesByCategory(projectId: string) {
       error: null,
     }
   } catch (error) {
+    if (error instanceof AccessError) {
+      return { error: error.message, data: null }
+    }
     console.error('[GET_EXPENSES_BY_CATEGORY]', error)
     return { error: 'Failed to fetch expenses', data: null }
-  }
-}
-
-// =====================================================
-// ROI METRICS
-// =====================================================
-
-export async function getROIMetrics(projectId: string) {
-  try {
-    const { userId } = auth()
-    if (!userId) {
-      return { error: 'Unauthorized', data: null }
-    }
-
-    // Get delivery commitments with revenue impact
-    const commitments = await db.deliveryCommitment.findMany({
-      where: {
-        projectId,
-        revenueImpact: { not: null },
-      },
-    })
-
-    const totalRevenue = commitments.reduce((sum, c) => sum + (c.revenueImpact || 0), 0)
-    const totalPenalty = commitments.reduce((sum, c) => sum + (c.penaltyClause || 0), 0)
-
-    // Get total costs
-    const costHistory = await db.costHistory.findMany({
-      where: { projectId },
-    })
-
-    const totalCost =
-      costHistory.reduce((sum, rec) => sum + (rec.actualCost || rec.estimatedCost), 0) || 1
-
-    // Calculate ROI
-    const profit = totalRevenue - totalCost
-    const roiPercent = (profit / totalCost) * 100
-
-    // Risk-adjusted revenue (revenue × delivery confidence)
-    const riskAdjustedRevenue = commitments.reduce(
-      (sum, c) => sum + (c.revenueImpact || 0) * (c.currentConfidence || c.initialConfidence || 1),
-      0
-    )
-
-    const riskAdjustedProfit = riskAdjustedRevenue - totalCost
-    const riskAdjustedROI = (riskAdjustedProfit / totalCost) * 100
-
-    return {
-      data: {
-        totalRevenue,
-        totalCost,
-        profit,
-        roiPercent,
-        riskAdjustedRevenue,
-        riskAdjustedProfit,
-        riskAdjustedROI,
-        commitmentCount: commitments.length,
-        atRiskRevenue: totalRevenue - riskAdjustedRevenue,
-        potentialPenalty: totalPenalty,
-      },
-      error: null,
-    }
-  } catch (error) {
-    console.error('[GET_ROI_METRICS]', error)
-    return { error: 'Failed to calculate ROI metrics', data: null }
   }
 }
 
@@ -389,12 +295,8 @@ export async function getROIMetrics(projectId: string) {
 
 export async function getBudgetAlerts(projectId: string) {
   try {
-    const { userId } = auth()
-    if (!userId) {
-      return { error: 'Unauthorized', data: null }
-    }
+    await requireProjectAccess(projectId)
 
-    // Get unresolved alerts
     const alerts = await db.budgetAlert.findMany({
       where: {
         projectId,
@@ -421,134 +323,10 @@ export async function getBudgetAlerts(projectId: string) {
       error: null,
     }
   } catch (error) {
+    if (error instanceof AccessError) {
+      return { error: error.message, data: null }
+    }
     console.error('[GET_BUDGET_ALERTS]', error)
     return { error: 'Failed to fetch budget alerts', data: null }
-  }
-}
-
-// =====================================================
-// COST OPTIMIZATION SUGGESTIONS (From Agent Collaboration)
-// =====================================================
-
-export async function getCostOptimizationSuggestions(projectId: string) {
-  try {
-    const { userId } = auth()
-    if (!userId) {
-      return { error: 'Unauthorized', data: null }
-    }
-
-    // Import the existing cost analysis from agent-collaboration
-    // For now, return mock structure that matches the expected pattern
-    const resourceData = await db.resourceAllocation.findMany({
-      where: { projectId },
-      include: { user: true },
-    })
-
-    // Calculate potential optimizations
-    const suggestions: Array<{
-      type: 'REBALANCE' | 'OPTIMIZE'
-      title: string
-      description: string
-      potentialSaving: number
-      confidence: number
-    }> = []
-
-    // Check for overallocated team members
-    const overallocated = resourceData.filter(
-      (r) => r.allocatedHours > r.totalCapacityHours * 0.9
-    )
-    if (overallocated.length > 0) {
-      suggestions.push({
-        type: 'REBALANCE',
-        title: 'Rebalance Workload',
-        description: `${overallocated.length} team members are overloaded. Consider redistributing tasks.`,
-        potentialSaving: overallocated.reduce((sum, r) => sum + r.hourlyRate * 5, 0), // 5 hours saved
-        confidence: 85,
-      })
-    }
-
-    // Check for underutilized team members
-    const underutilized = resourceData.filter(
-      (r) => r.totalCapacityHours > 0 && r.allocatedHours < r.totalCapacityHours * 0.5
-    )
-    if (underutilized.length > 0) {
-      suggestions.push({
-        type: 'OPTIMIZE',
-        title: 'Optimize Team Capacity',
-        description: `${underutilized.length} team members are underutilized. Consider reassigning or reducing allocation.`,
-        potentialSaving: underutilized.reduce((sum, r) => sum + r.hourlyRate * 10, 0),
-        confidence: 70,
-      })
-    }
-
-    return {
-      data: {
-        suggestions,
-        totalPotentialSaving: suggestions.reduce((sum, s) => sum + s.potentialSaving, 0),
-      },
-      error: null,
-    }
-  } catch (error) {
-    console.error('[GET_COST_OPTIMIZATION_SUGGESTIONS]', error)
-    return { error: 'Failed to generate optimization suggestions', data: null }
-  }
-}
-
-// =====================================================
-// BURN RATE MONITORING
-// =====================================================
-
-export async function getBurnRateData(projectId: string) {
-  try {
-    const { userId } = auth()
-    if (!userId) {
-      return { error: 'Unauthorized', data: null }
-    }
-
-    // Get budget overview first
-    const budgetResult = await getBudgetOverview(projectId)
-    if (!budgetResult.data) {
-      return {
-        data: null,
-        error: null,
-      }
-    }
-
-    const budget = budgetResult.data
-
-    // Get last 4 weeks of spending
-    const fourWeeksAgo = new Date()
-    fourWeeksAgo.setDate(fourWeeksAgo.getDate() - 28)
-
-    const recentCosts = await db.costHistory.findMany({
-      where: {
-        projectId,
-        period: { gte: fourWeeksAgo },
-      },
-      orderBy: { period: 'asc' },
-    })
-
-    const weeklyBurnRate = recentCosts.map((record) => ({
-      week: record.period.toISOString().split('T')[0],
-      cost: record.actualCost || record.estimatedCost,
-      burnRate: record.burnRate,
-    }))
-
-    return {
-      data: {
-        currentBurnRate: budget.dailyBurnRate,
-        weeklyBurnRate,
-        runwayDays: budget.runwayDays,
-        budgetRemaining: budget.remaining,
-        projectedDepletionDate:
-          budget.runwayDays < 999
-            ? new Date(Date.now() + budget.runwayDays * 24 * 60 * 60 * 1000)
-            : null,
-      },
-      error: null,
-    }
-  } catch (error) {
-    console.error('[GET_BURN_RATE_DATA]', error)
-    return { error: 'Failed to fetch burn rate data', data: null }
   }
 }

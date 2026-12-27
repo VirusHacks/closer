@@ -3,29 +3,24 @@
 import React from 'react'
 import BudgetOverviewCard from './budget-overview-card'
 import CostTrendChart from './cost-trend-chart'
-import BurnRateMonitorCard from './burn-rate-monitor-card'
 import ResourceCostBreakdownCard from './resource-cost-breakdown-card'
 import ExpenseTrackerCard from './expense-tracker-card'
-import ROIMetricsCard from './roi-metrics-card'
-import CostOptimizationPanel from './cost-optimization-panel'
 import BudgetAlertsCard from './budget-alerts-card'
 import FinancialExportCard from './financial-export-card'
 
 type BudgetData = {
   budgetId?: string
   totalBudget: number
-  totalSpent: number
-  remaining: number
-  percentUsed: number
+  hasHourlyRates: boolean
+  weeklyTeamCost: number | null
+  totalSpent: number | null
+  remaining: number | null
+  percentUsed: number | null
   laborBudget: number
-  laborSpent?: number
   expenseBudget: number
-  expenseSpent?: number
-  estimatedCost?: number
+  estimatedCost?: number | null
   actualExpenses?: number
-  dailyBurnRate: number
-  runwayDays: number
-  budgetStatus?: 'ACTIVE' | 'DRAFT' | 'COMPLETED' | 'ARCHIVED'
+  costBasis?: string
   fiscalPeriod?: string
   startDate?: Date
   endDate?: Date
@@ -80,19 +75,6 @@ type ExpenseData = {
   expenseCount: number
 }
 
-type ROIData = {
-  totalRevenue: number
-  totalCost: number
-  profit: number
-  roiPercent: number
-  riskAdjustedRevenue: number
-  riskAdjustedProfit: number
-  riskAdjustedROI: number
-  commitmentCount: number
-  atRiskRevenue: number
-  potentialPenalty: number
-}
-
 type AlertSeverity = 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL'
 type AlertType =
   | 'BUDGET_OVERRUN'
@@ -120,39 +102,13 @@ type AlertData = {
   mediumCount: number
 }
 
-type OptimizationData = {
-  suggestions: Array<{
-    type: 'REBALANCE' | 'OPTIMIZE'
-    title: string
-    description: string
-    potentialSaving: number
-    confidence: number
-  }>
-  totalPotentialSaving: number
-}
-
-type BurnRateData = {
-  currentBurnRate: number
-  weeklyBurnRate: Array<{
-    week: string
-    cost?: number
-    burnRate: number
-  }>
-  runwayDays: number
-  budgetRemaining: number
-  projectedDepletionDate: Date | null
-}
-
 type Props = {
   projectId: string
   budgetData: BudgetData | null
   costTrendData: CostTrendData | null
   resourceCostData: ResourceCostData | null
   expensesData: ExpenseData | null
-  roiData: ROIData | null
   alertsData: AlertData | null
-  optimizationData: OptimizationData | null
-  burnRateData: BurnRateData | null
 }
 
 const FinanceDashboardClient = ({
@@ -161,39 +117,23 @@ const FinanceDashboardClient = ({
   costTrendData,
   resourceCostData,
   expensesData,
-  roiData,
   alertsData,
-  optimizationData,
-  burnRateData,
 }: Props) => {
   return (
     <div className="p-6 space-y-6">
-      {/* Hero: Budget Overview */}
       <BudgetOverviewCard data={budgetData} />
 
-      {/* Row 1: Cost Trends + Burn Rate */}
       <div className="grid gap-6 md:grid-cols-2">
         <CostTrendChart data={costTrendData} />
-        <BurnRateMonitorCard data={burnRateData} />
-      </div>
-
-      {/* Row 2: Resource Costs + Expenses */}
-      <div className="grid gap-6 md:grid-cols-2">
         <ResourceCostBreakdownCard data={resourceCostData} />
+      </div>
+
+      <div className="grid gap-6 md:grid-cols-2">
         <ExpenseTrackerCard projectId={projectId} data={expensesData} />
-      </div>
-
-      {/* Row 3: ROI + Optimization */}
-      <div className="grid gap-6 md:grid-cols-2">
-        <ROIMetricsCard data={roiData} />
-        <CostOptimizationPanel data={optimizationData} />
-      </div>
-
-      {/* Row 4: Alerts + Export */}
-      <div className="grid gap-6 md:grid-cols-2">
         <BudgetAlertsCard data={alertsData} />
-        <FinancialExportCard projectId={projectId} />
       </div>
+
+      <FinancialExportCard projectId={projectId} />
     </div>
   )
 }

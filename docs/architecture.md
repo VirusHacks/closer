@@ -10,7 +10,8 @@ Jira ──► Jira mirror ──► Forecast engine ──► Agent network ─
 
 | Layer | Code | Notes |
 |---|---|---|
-| Pages | `src/app/(main)/(pages)/projects/**` | `/projects`, `/projects/import-jira`, and per project: the PM area (`project-manager/{dashboard,board,backlog,issues,timeline,delivery-engine,network,resource-planning,settings}`) and the role views (`developer`, `qa-tester`, `finance`, `sales`, `executives`). `projects/[projectId]/layout.tsx` adds the project bar (one tab per role, plus each area's pages); `projects/[projectId]` redirects to the person's own role. Protected by Clerk middleware. |
+| Pages | `src/app/(main)/(pages)/projects/**` | `/projects`, `/projects/import-jira`, and per project: Manager (`project-manager/{page.tsx,plan,board,backlog,issues,timeline,team,settings/{team,jira,workflow,contract}}`) and the single-page role views (`developer`, `qa-tester`, `finance`, `sales`, `executives`). Legacy URLs (`/dashboard`, `/delivery-engine`, `/network`, `/agent-collaboration`, `/resource-planning`) redirect cleanly. `projects/[projectId]/layout.tsx` renders the shared project bar (`View as` menu, Settings gear, replay badge, and Manager's 4 tabs). Protected by Clerk middleware. |
+| Evidence & attention | `src/lib/evidence`, `src/lib/attention`, `src/lib/project-views` | Pure metric registry (18 metrics), tuned/untuned wording from `calibration-evidence.json`, deterministic 8-rule attention engine, staleness & shared fingerprint (`loadInputsFingerprint`), and `loadProjectEvidenceBundle` so every role reads identical values from stored events. |
 | Server actions | `projects/[projectId]/project-manager/_actions/*` | `network-actions.ts` (run check, approve, undo, reject, explain), `delivery-engine-actions.ts` (forecasts and options). |
 | Forecast engine | `src/lib/forecast` | Pure and seeded: throughput, simulation, interventions, money, scenarios, calibration. `service.ts` loads project data and saves forecasts. |
 | Agent network | `src/lib/network` | Agents, the chain runner, negotiation (router, experts, counters, arbiter), decisions, explanation, number guard. |
@@ -35,11 +36,11 @@ Jira ──► Jira mirror ──► Forecast engine ──► Agent network ─
 
 ### 4. Approve
 
-Plans wait as `AgentDecision` rows. `approveAndApplyDecision` applies the change (move tickets, add capacity, overtime), reruns the forecast, writes back to Jira if allowed and records the outcome for the arbiter. `undoAppliedDecision` reverts it; `rejectNetworkDecision` records disagreement.
+Plans wait as `AgentDecision` rows. `approveAndApplyDecision` verifies the project's `loadInputsFingerprint` hash still matches the chain that produced the plan (refusing stale plans with `StalePlanError`), then applies the change (move tickets, add capacity, overtime), reruns the forecast, writes back to Jira if allowed and records the outcome for the arbiter. `undoAppliedDecision` reverts it; `rejectNetworkDecision` records disagreement.
 
 ### 5. Role views
 
-The developer, QA, finance, sales and executive pages read the role feed (`getRoleFeedEvents`) and the latest stored events, so they show the same numbers the PM approved. The executive tiles come from the latest `STATUS_PUBLISHED`, `FORECAST_UPDATED` and `COMMITMENT_ASSESSED` events; the QA page lists the current release's open bugs, high-priority and in-review tickets beside the Quality agent's notes.
+Manager Home, Plan, Developer, QA, Finance, Sales and Executive all load their forecast numbers via `loadProjectEvidenceBundle` from the same stored `NetworkEvent` rows, rendering values through `<Metric>` so every number opens its receipt (**How we know**) and every role agrees on the same check.
 
 ## Security
 

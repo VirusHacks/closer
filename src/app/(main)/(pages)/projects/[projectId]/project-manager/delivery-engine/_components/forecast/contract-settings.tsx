@@ -83,7 +83,7 @@ export function ContractSettings({ projectId, onSaved }: { projectId: string; on
     })
     setSaving(false)
     if (res.success) {
-      toast.success('Contract details saved. Forecasts now include them.')
+      toast.success('Saved. Check again on Home to update the forecast.')
       onSaved?.()
     } else {
       toast.error(res.error)
@@ -93,7 +93,7 @@ export function ContractSettings({ projectId, onSaved }: { projectId: string; on
   return (
     <form onSubmit={save} className="max-w-2xl space-y-8">
       <div className="space-y-1">
-        <h2 className="text-lg font-semibold">Contract and budget</h2>
+        <h1 className="text-2xl font-semibold tracking-tight">Contract and budget</h1>
         <p className="text-sm text-muted-foreground">
           These turn delivery dates into money: projected cost, chance of going over budget, and margin.
         </p>
@@ -112,7 +112,7 @@ export function ContractSettings({ projectId, onSaved }: { projectId: string; on
             onValueChange={(v) => setForm((f) => ({ ...f, contractType: v as ProjectContract['contractType'] }))}
             disabled={disabled}
           >
-            <SelectTrigger id="contract-type" className="w-72">
+            <SelectTrigger id="contract-type" className="w-full max-w-72">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -182,8 +182,8 @@ export function ContractSettings({ projectId, onSaved }: { projectId: string; on
       {contract.peopleWithRates === 0 && (
         <p className="rounded-md border border-border p-3 text-sm text-muted-foreground">
           Money forecasts also need hourly rates for the team.{' '}
-          <Link href={`/projects/${projectId}/project-manager/resource-planning`} className="text-foreground underline underline-offset-4">
-            Add rates in Resource planning
+          <Link href={`/projects/${projectId}/project-manager/team`} className="text-foreground underline underline-offset-4">
+            Add rates in Team
           </Link>
         </p>
       )}

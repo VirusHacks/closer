@@ -107,7 +107,7 @@ const KanbanIssueCard = ({ issue, projectId, projectKey, isDragging }: Props) =>
 
       {/* Title */}
       <Link
-        href={`/projects/${projectId}/issues/${issue.id}`}
+        href={`/projects/${projectId}/project-manager/issues/${issue.id}`}
         className="block text-sm font-semibold line-clamp-2 hover:text-primary transition-colors"
         onClick={(e) => e.stopPropagation()}
       >

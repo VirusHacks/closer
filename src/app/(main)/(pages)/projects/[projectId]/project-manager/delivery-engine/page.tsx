@@ -1,13 +1,9 @@
-/**
- * Delivery forecast: when the work will really be done, what it will cost,
- * and which change protects the date and the margin best.
- */
-import { DeliveryWorkspace } from './_components/delivery-workspace'
+import { redirect } from 'next/navigation'
 
 type Props = {
   params: { projectId: string }
 }
 
-export default function DeliveryEnginePage({ params }: Props) {
-  return <DeliveryWorkspace projectId={params.projectId} />
+export default function DeliveryEngineRedirectPage({ params }: Props) {
+  redirect(`/projects/${params.projectId}/project-manager/plan`)
 }

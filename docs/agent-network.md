@@ -59,8 +59,8 @@ Human PM approves an AgentDecision:
 ## 3. Constants, thresholds & design decisions
 
 Defined in `src/lib/network/constants.ts`:
-- **Risk bands (Delivery):** `safe` (`≥ 85%`), `watch` (`70%–84.9%`), `at_risk` (`< 70%`).
-- **Commitment on-track threshold:** `COMMITMENT_ON_TRACK_THRESHOLD = 0.80` (matching the Delivery forecast page's `RiskTag` and `commitments.ts`): `≥ 80%` = on track, `70%–79.9%` = tight, `< 70%` = at risk.
+- **Single status scale (`classifyRiskBand`):** classifies the displayed whole percentage (`Math.round(p * 100)`): `safe` / On track (`≥ 85%`), `watch` / Watch (`70%–84%`), `at_risk` / At risk (`< 70%`), and `null` / Not enough data when unknown. Used consistently by Delivery, Commitment, Status, `commitments.ts`, and every UI page.
+- **Stale-plan approval guard (`src/lib/network/fingerprint.ts`, `decisions.ts`):** `approveAndApplyDecision` compares the producing chain's `FORECAST_UPDATED.inputsHash` against `loadInputsFingerprint(projectId)` and throws `StalePlanError` if the project has changed, applying nothing.
 - **Drop trigger:** `RISK_DROP_THRESHOLD = 0.05` (5 percentage points drop vs previous `FORECAST_UPDATED`).
 - **Over-budget alert threshold:** `OVER_BUDGET_ALERT_THRESHOLD = 0.25` (25%).
 - **Idempotency / debounce window:** `DEFAULT_DEBOUNCE_MS = 10 * 60 * 1000` (10 minutes). If `inputsHash` matches the latest `FORECAST_UPDATED` event within 10 minutes, `runChain` skips creating duplicate events unless `bypassDebounce: true` (used for follow-up chains after Approve or Undo).

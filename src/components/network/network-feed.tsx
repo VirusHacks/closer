@@ -23,7 +23,7 @@ export function NetworkFeed({
           <h3 className="text-sm font-semibold text-white">{title}</h3>
         </div>
         <Link
-          href={`/projects/${projectId}/project-manager/network`}
+          href={`/projects/${projectId}/project-manager/plan`}
           className="inline-flex items-center gap-1 text-xs text-[#7ab8ff] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#338ced]"
         >
           Open network
@@ -38,7 +38,7 @@ export function NetworkFeed({
           {events.map((ev) => (
             <li key={ev.id} className="py-2.5 first:pt-0 last:pb-0">
               <Link
-                href={`/projects/${projectId}/project-manager/network?chain=${ev.chainId}`}
+                href={`/projects/${projectId}/project-manager/plan?chain=${ev.chainId}`}
                 className="group block rounded-md p-1.5 -m-1.5 transition-colors hover:bg-white/[0.03] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#338ced]"
               >
                 <div className="flex items-center justify-between gap-2">

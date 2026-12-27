@@ -4,6 +4,7 @@ import { db } from '@/lib/db'
 import { auth } from '@clerk/nextjs/server'
 import { revalidatePath } from 'next/cache'
 import { z } from 'zod'
+import { AccessError, requireWorkAccess, type WorkPermission } from '@/lib/auth/project-access'
 import { SprintFormSchema, UpdateSprintSchema, SprintStatusEnum } from '@/lib/types'
 
 /**
@@ -15,16 +16,12 @@ const getCurrentUserId = async () => {
 }
 
 /**
- * Check if user has access to a project (is owner)
+ * The project, if the signed-in person may do this with its work.
+ * Throws AccessError (with a message fit to show) when they may not.
  */
-const checkProjectAccess = async (projectId: string, userId: string) => {
-  const project = await db.project.findFirst({
-    where: {
-      id: projectId,
-      ownerId: userId,
-    },
-  })
-  return project
+const checkProjectAccess = async (projectId: string, need: WorkPermission) => {
+  await requireWorkAccess(projectId, need)
+  return db.project.findUnique({ where: { id: projectId } })
 }
 
 /**
@@ -37,7 +34,7 @@ export const getProjectSprints = async (projectId: string) => {
       return { error: 'User not authenticated', data: null }
     }
 
-    const project = await checkProjectAccess(projectId, userId)
+    const project = await checkProjectAccess(projectId, 'read')
     if (!project) {
       return { error: 'Project not found or access denied', data: null }
     }
@@ -71,6 +68,7 @@ export const getProjectSprints = async (projectId: string) => {
 
     return { data: sprints, error: null, project }
   } catch (error) {
+    if (error instanceof AccessError) return { error: error.message, data: null }
     console.error('[GET_PROJECT_SPRINTS]', error)
     return { error: 'Failed to fetch sprints', data: null }
   }
@@ -123,13 +121,14 @@ export const getSprintById = async (sprintId: string) => {
     }
 
     // Check project access
-    const hasAccess = await checkProjectAccess(sprint.projectId, userId)
+    const hasAccess = await checkProjectAccess(sprint.projectId, 'read')
     if (!hasAccess) {
       return { error: 'Access denied', data: null }
     }
 
     return { data: sprint, error: null }
   } catch (error) {
+    if (error instanceof AccessError) return { error: error.message, data: null }
     console.error('[GET_SPRINT_BY_ID]', error)
     return { error: 'Failed to fetch sprint', data: null }
   }
@@ -145,7 +144,7 @@ export const getActiveSprint = async (projectId: string) => {
       return { error: 'User not authenticated', data: null }
     }
 
-    const project = await checkProjectAccess(projectId, userId)
+    const project = await checkProjectAccess(projectId, 'read')
     if (!project) {
       return { error: 'Project not found or access denied', data: null }
     }
@@ -178,6 +177,7 @@ export const getActiveSprint = async (projectId: string) => {
 
     return { data: sprint, error: null }
   } catch (error) {
+    if (error instanceof AccessError) return { error: error.message, data: null }
     console.error('[GET_ACTIVE_SPRINT]', error)
     return { error: 'Failed to fetch active sprint', data: null }
   }
@@ -193,7 +193,7 @@ export const getBacklogIssues = async (projectId: string) => {
       return { error: 'User not authenticated', data: null }
     }
 
-    const project = await checkProjectAccess(projectId, userId)
+    const project = await checkProjectAccess(projectId, 'read')
     if (!project) {
       return { error: 'Project not found or access denied', data: null }
     }
@@ -231,6 +231,7 @@ export const getBacklogIssues = async (projectId: string) => {
 
     return { data: issues, error: null, project }
   } catch (error) {
+    if (error instanceof AccessError) return { error: error.message, data: null }
     console.error('[GET_BACKLOG_ISSUES]', error)
     return { error: 'Failed to fetch backlog', data: null }
   }
@@ -254,7 +255,7 @@ export const createSprint = async (
       return { error: 'Invalid fields', data: null }
     }
 
-    const project = await checkProjectAccess(projectId, userId)
+    const project = await checkProjectAccess(projectId, 'manage')
     if (!project) {
       return { error: 'Project not found or access denied', data: null }
     }
@@ -278,6 +279,7 @@ export const createSprint = async (
       message: `Sprint "${sprint.name}" created successfully`,
     }
   } catch (error) {
+    if (error instanceof AccessError) return { error: error.message, data: null }
     console.error('[CREATE_SPRINT]', error)
     return { error: 'Failed to create sprint', data: null }
   }
@@ -305,7 +307,7 @@ export const updateSprint = async (
       return { error: 'Sprint not found', data: null }
     }
 
-    const hasAccess = await checkProjectAccess(existingSprint.projectId, userId)
+    const hasAccess = await checkProjectAccess(existingSprint.projectId, 'manage')
     if (!hasAccess) {
       return { error: 'Access denied', data: null }
     }
@@ -337,6 +339,7 @@ export const updateSprint = async (
 
     return { data: sprint, error: null, message: 'Sprint updated successfully' }
   } catch (error) {
+    if (error instanceof AccessError) return { error: error.message, data: null }
     console.error('[UPDATE_SPRINT]', error)
     return { error: 'Failed to update sprint', data: null }
   }
@@ -361,7 +364,7 @@ export const startSprint = async (sprintId: string) => {
       return { error: 'Sprint not found', data: null }
     }
 
-    const hasAccess = await checkProjectAccess(existingSprint.projectId, userId)
+    const hasAccess = await checkProjectAccess(existingSprint.projectId, 'manage')
     if (!hasAccess) {
       return { error: 'Access denied', data: null }
     }
@@ -404,6 +407,7 @@ export const startSprint = async (sprintId: string) => {
       message: `Sprint "${sprint.name}" started`,
     }
   } catch (error) {
+    if (error instanceof AccessError) return { error: error.message, data: null }
     console.error('[START_SPRINT]', error)
     return { error: 'Failed to start sprint', data: null }
   }
@@ -434,7 +438,7 @@ export const completeSprint = async (sprintId: string) => {
       return { error: 'Sprint not found', data: null }
     }
 
-    const hasAccess = await checkProjectAccess(existingSprint.projectId, userId)
+    const hasAccess = await checkProjectAccess(existingSprint.projectId, 'manage')
     if (!hasAccess) {
       return { error: 'Access denied', data: null }
     }
@@ -480,6 +484,7 @@ export const completeSprint = async (sprintId: string) => {
       message: `Sprint completed. ${incompleteIssues.length} issue(s) moved to backlog.`,
     }
   } catch (error) {
+    if (error instanceof AccessError) return { error: error.message, data: null }
     console.error('[COMPLETE_SPRINT]', error)
     return { error: 'Failed to complete sprint', data: null }
   }
@@ -504,7 +509,7 @@ export const deleteSprint = async (sprintId: string) => {
       return { error: 'Sprint not found', data: null }
     }
 
-    const hasAccess = await checkProjectAccess(existingSprint.projectId, userId)
+    const hasAccess = await checkProjectAccess(existingSprint.projectId, 'manage')
     if (!hasAccess) {
       return { error: 'Access denied', data: null }
     }
@@ -532,6 +537,7 @@ export const deleteSprint = async (sprintId: string) => {
       message: 'Sprint deleted successfully',
     }
   } catch (error) {
+    if (error instanceof AccessError) return { error: error.message, data: null }
     console.error('[DELETE_SPRINT]', error)
     return { error: 'Failed to delete sprint', data: null }
   }
@@ -556,7 +562,7 @@ export const moveIssueToSprint = async (issueId: string, sprintId: string) => {
       return { error: 'Issue not found', data: null }
     }
 
-    const hasAccess = await checkProjectAccess(issue.projectId, userId)
+    const hasAccess = await checkProjectAccess(issue.projectId, 'manage')
     if (!hasAccess) {
       return { error: 'Access denied', data: null }
     }
@@ -594,6 +600,7 @@ export const moveIssueToSprint = async (issueId: string, sprintId: string) => {
       message: `Issue moved to "${sprint.name}"`,
     }
   } catch (error) {
+    if (error instanceof AccessError) return { error: error.message, data: null }
     console.error('[MOVE_ISSUE_TO_SPRINT]', error)
     return { error: 'Failed to move issue', data: null }
   }
@@ -618,7 +625,7 @@ export const removeIssueFromSprint = async (issueId: string) => {
       return { error: 'Issue not found', data: null }
     }
 
-    const hasAccess = await checkProjectAccess(issue.projectId, userId)
+    const hasAccess = await checkProjectAccess(issue.projectId, 'manage')
     if (!hasAccess) {
       return { error: 'Access denied', data: null }
     }
@@ -645,6 +652,7 @@ export const removeIssueFromSprint = async (issueId: string) => {
       message: 'Issue moved to backlog',
     }
   } catch (error) {
+    if (error instanceof AccessError) return { error: error.message, data: null }
     console.error('[REMOVE_ISSUE_FROM_SPRINT]', error)
     return { error: 'Failed to move issue to backlog', data: null }
   }

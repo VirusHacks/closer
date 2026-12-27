@@ -1,159 +1,294 @@
 import React from 'react'
 import Link from 'next/link'
-import { notFound } from 'next/navigation'
-import { ArrowUpRight, Bug, CheckCircle2, Eye, ShieldAlert } from 'lucide-react'
-import { Badge } from '@/components/ui/badge'
+import { notFound, redirect } from 'next/navigation'
+import { auth } from '@clerk/nextjs/server'
+import { AlertTriangle, ExternalLink } from 'lucide-react'
+import { AccessError, requireProjectAccess } from '@/lib/auth/project-access'
 import { db } from '@/lib/db'
-import { getRoleFeedEvents } from '@/lib/network'
-import { NetworkFeed } from '@/components/network/network-feed'
-import { cn } from '@/lib/utils'
-import { getProjectById } from '../../_actions/project-actions'
+import { NEXT_RELEASE_SPRINT_NAME } from '@/lib/network/constants'
+import { loadProjectEvidenceBundle } from '@/lib/project-views/load-project-view'
+import { Metric } from '@/components/project'
 
 type Props = {
   params: { projectId: string }
 }
 
-const PRIORITY_RANK = { CRITICAL: 0, HIGH: 1, MEDIUM: 2, LOW: 3 } as const
-const WEEK_MS = 7 * 24 * 3600 * 1000
+const PRIORITY_RANK: Record<string, number> = { CRITICAL: 0, HIGH: 1, MEDIUM: 2, LOW: 3 }
+const DAY_MS = 24 * 60 * 60 * 1000
 
-/**
- * QA view: the bugs and high-priority tickets still open in the current release, what is
- * waiting in review, and the Quality agent's notes (it objects to plans that would drop bugs).
- * Everything comes from the mirrored Jira tickets and the agent network's stored events.
- */
+const STATUS_WORDS: Record<string, string> = { TODO: 'To do', IN_PROGRESS: 'In progress', IN_REVIEW: 'In review' }
+
 const QATesterDashboard = async ({ params }: Props) => {
-  const { data: project, error } = await getProjectById(params.projectId)
-  if (error || !project) notFound()
+  let userId = ''
+  let canManage = false
 
-  const activeSprint = await db.sprint.findFirst({
-    where: { projectId: params.projectId, status: 'ACTIVE' },
-    orderBy: { startDate: 'desc' },
-    select: { id: true, name: true },
-  })
-  // The current release is the active sprint; without one, everything not in a finished sprint.
-  const scope = activeSprint
-    ? { sprintId: activeSprint.id }
-    : { OR: [{ sprintId: null }, { sprint: { status: { not: 'COMPLETED' as const } } }] }
+  try {
+    const access = await requireProjectAccess(params.projectId)
+    userId = access.userId
+    canManage =
+      access.role === 'OWNER' ||
+      access.role === 'ADMIN' ||
+      access.departmentRole === 'PROJECT_MANAGER'
+  } catch (err) {
+    if (!(err instanceof AccessError)) throw err
+    if (err.code === 'UNAUTHENTICATED') redirect('/sign-in')
+    const { userId: authUserId } = auth()
+    const user = authUserId
+      ? await db.user.findUnique({ where: { clerkId: authUserId }, select: { isSuperUser: true } })
+      : null
+    if (!user?.isSuperUser) notFound()
+    // Super users can look, but project actions only accept members, so offer no buttons.
+    userId = authUserId ?? ''
+  }
 
-  const [open, recentlyDone, qaFeed] = await Promise.all([
+  const now = new Date()
+
+  // Same current-release scope as loadProjectEvidenceBundle so quality.openBugs always matches!
+  const [bundle, openIssues, inReviewChanges, pendingDecisions] = await Promise.all([
+    loadProjectEvidenceBundle(params.projectId, {
+      userId,
+      role: 'QA',
+      canManage,
+    }),
     db.issue.findMany({
-      where: { projectId: params.projectId, isArchived: false, status: { not: 'DONE' }, ...scope },
+      where: {
+        projectId: params.projectId,
+        isArchived: false,
+        status: { not: 'DONE' },
+        NOT: { sprint: { is: { status: 'PLANNED', name: NEXT_RELEASE_SPRINT_NAME } } },
+      },
       select: {
-        id: true, number: true, title: true, type: true, status: true, priority: true,
-        externalKey: true, externalUrl: true, assignee: { select: { name: true } },
+        id: true,
+        number: true,
+        title: true,
+        type: true,
+        status: true,
+        priority: true,
+        createdAt: true,
+        externalKey: true,
+        externalUrl: true,
+        assignee: { select: { name: true } },
       },
     }),
-    db.issue.count({
-      where: { projectId: params.projectId, isArchived: false, status: 'DONE', completedAt: { gte: new Date(Date.now() - WEEK_MS) }, ...scope },
+    db.issueStatusChange.findMany({
+      where: {
+        projectId: params.projectId,
+        toStatus: 'IN_REVIEW',
+      },
+      orderBy: { changedAt: 'desc' },
+      select: { issueId: true, changedAt: true },
     }),
-    getRoleFeedEvents(params.projectId, 'QA_TESTER', 6).catch(() => []),
+    db.agentDecision.findMany({
+      where: {
+        projectId: params.projectId,
+        status: 'PENDING_HUMAN',
+        relatedThreadId: { startsWith: 'network:' },
+        actionPayload: { path: ['recommended'], equals: true },
+      },
+      select: { id: true, title: true, actionPayload: true },
+      orderBy: { createdAt: 'desc' },
+    }),
   ])
 
-  const isProtected = (i: (typeof open)[number]) => i.type === 'BUG' || i.priority === 'HIGH' || i.priority === 'CRITICAL'
-  const bugs = open.filter((i) => i.type === 'BUG')
-  const protectedOpen = open
-    .filter(isProtected)
-    .sort((a, b) => PRIORITY_RANK[a.priority] - PRIORITY_RANK[b.priority] || (a.type === 'BUG' ? -1 : 1))
-  const inReview = open.filter((i) => i.status === 'IN_REVIEW')
-  const keyOf = (i: (typeof open)[number]) => i.externalKey ?? `${project.key}-${i.number}`
-  const issueHref = (i: (typeof open)[number]) => i.externalUrl ?? `/projects/${params.projectId}/project-manager/issues/${i.id}`
+  // Latest IN_REVIEW transition timestamp per issue (never updatedAt!)
+  const reviewEnteredAt = new Map<string, Date>()
+  for (const ch of inReviewChanges) {
+    if (!reviewEnteredAt.has(ch.issueId)) {
+      reviewEnteredAt.set(ch.issueId, ch.changedAt)
+    }
+  }
 
-  const tiles = [
-    { label: 'Open bugs', value: bugs.length, note: activeSprint ? `in ${activeSprint.name}` : 'in this release', icon: Bug, tone: bugs.length ? 'text-amber-300' : 'text-emerald-300' },
-    { label: 'Bugs and high-priority tickets', value: protectedOpen.length, note: 'still open · the Quality agent protects these', icon: ShieldAlert, tone: '' },
-    { label: 'Waiting in review', value: inReview.length, note: 'ready to test', icon: Eye, tone: '' },
-    { label: 'Finished this week', value: recentlyDone, note: 'worth a final check', icon: CheckCircle2, tone: '' },
-  ]
+  const readyToTest = openIssues
+    .filter((i) => i.status === 'IN_REVIEW')
+    .map((i) => {
+      const entered = reviewEnteredAt.get(i.id) ?? null
+      const waitDays = entered
+        ? Math.max(0, Math.floor((now.getTime() - entered.getTime()) / DAY_MS))
+        : null
+      return { ...i, waitDays, enteredMs: entered?.getTime() ?? i.createdAt.getTime() }
+    })
+    .sort((a, b) => {
+      const p = (PRIORITY_RANK[a.priority] ?? 9) - (PRIORITY_RANK[b.priority] ?? 9)
+      if (p !== 0) return p
+      return a.enteredMs - b.enteredMs // longest waiting first
+    })
 
-  const IssueRow = ({ i }: { i: (typeof open)[number] }) => (
-    <li className="flex items-center justify-between gap-3 py-2 text-sm">
-      <span className="min-w-0">
-        <a href={issueHref(i)} className="block truncate text-white hover:underline" {...(i.externalUrl ? { target: '_blank', rel: 'noreferrer' } : {})}>
-          <span className="mr-2 font-mono text-xs text-neutral-400">{keyOf(i)}</span>
-          {i.title}
-        </a>
-        <span className="text-xs text-neutral-400">
-          {i.status.replace('_', ' ').toLowerCase()} · {i.assignee?.name ?? 'unassigned'}
-        </span>
-      </span>
-      <span className="flex shrink-0 items-center gap-1.5">
-        {i.type === 'BUG' && <Badge variant="outline" className="border-amber-500/40 text-[10px] text-amber-300">Bug</Badge>}
-        <Badge variant="outline" className={cn('text-[10px]', i.priority === 'CRITICAL' || i.priority === 'HIGH' ? 'border-red-500/40 text-red-300' : 'text-neutral-400')}>
-          {i.priority.toLowerCase()}
-        </Badge>
-      </span>
-    </li>
-  )
+  const openBugsAndHigh = openIssues
+    .filter((i) => i.type === 'BUG' || i.priority === 'CRITICAL' || i.priority === 'HIGH')
+    .sort((a, b) => {
+      const p = (PRIORITY_RANK[a.priority] ?? 9) - (PRIORITY_RANK[b.priority] ?? 9)
+      if (p !== 0) return p
+      return a.type === 'BUG' ? -1 : 1
+    })
+
+  // Check if any pending plan would move bugs + capture Quality check's reason
+  const openBugIds = new Set(openIssues.filter((i) => i.type === 'BUG').map((i) => i.id))
+  const plansTouchingBugs: Array<{ title: string; bugCount: number; qualityReason: string | null }> = []
+  for (const dec of pendingDecisions) {
+    const ap = (dec.actionPayload ?? {}) as {
+      targetIssueIds?: string[]
+      negotiation?: { stances?: { QUALITY?: { stance?: string; reason?: string } } }
+    }
+    const movedBugs = (ap.targetIssueIds ?? []).filter((id) => openBugIds.has(id)).length
+    const qualityStance = ap.negotiation?.stances?.QUALITY
+    if (movedBugs > 0 || qualityStance?.stance === 'object') {
+      plansTouchingBugs.push({
+        title: dec.title,
+        bugCount: movedBugs,
+        qualityReason: qualityStance?.reason ?? null,
+      })
+    }
+  }
+
+  const keyOf = (i: (typeof openIssues)[number]) => i.externalKey ?? `${bundle.project.key}-${i.number}`
+  const hrefOf = (i: (typeof openIssues)[number]) =>
+    i.externalUrl ?? `/projects/${params.projectId}/project-manager/issues/${i.id}`
 
   return (
-    <div className="flex flex-col">
-      <div className="border-b p-6">
-        <div className="flex items-center gap-3">
-          <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-orange-500/10">
-            <Bug className="h-6 w-6 text-orange-500" />
-          </div>
-          <div>
-            <h1 className="text-2xl font-bold">QA</h1>
-            <p className="text-sm text-muted-foreground">
-              {project.name}: open bugs, what is ready to test, and the Quality agent&apos;s notes
-            </p>
-          </div>
-        </div>
-      </div>
-
-      <div className="space-y-4 p-6">
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          {tiles.map((t) => (
-            <div key={t.label} className="rounded-xl border border-[#222222] bg-[#111111] p-5 text-white">
-              <div className="flex items-center justify-between text-sm text-neutral-400">
-                <span>{t.label}</span>
-                <t.icon className="h-4 w-4" aria-hidden />
-              </div>
-              <p className={cn('mt-2 text-3xl font-semibold tabular-nums', t.tone)}>{t.value}</p>
-              <p className="mt-1 text-xs text-neutral-400">{t.note}</p>
-            </div>
-          ))}
-        </div>
-
-        <div className="grid gap-4 xl:grid-cols-[minmax(0,1.5fr)_minmax(300px,1fr)]">
-          <div className="space-y-4">
-            <section className="rounded-xl border border-[#222222] bg-[#111111] p-5 text-white">
-              <h2 className="text-base font-semibold">Bugs and high-priority tickets still open</h2>
-              {protectedOpen.length === 0 ? (
-                <p className="mt-3 text-sm text-neutral-400">None open in this release.</p>
-              ) : (
-                <ul className="mt-2 divide-y divide-white/10">
-                  {protectedOpen.slice(0, 12).map((i) => <IssueRow key={i.id} i={i} />)}
-                </ul>
-              )}
-              {protectedOpen.length > 12 && (
-                <Link href={`/projects/${params.projectId}/project-manager/issues`} className="mt-3 inline-flex items-center gap-1 text-sm text-[#7ab8ff] hover:underline">
-                  All {protectedOpen.length} in Tickets <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
-                </Link>
-              )}
-            </section>
-
-            <section className="rounded-xl border border-[#222222] bg-[#111111] p-5 text-white">
-              <h2 className="text-base font-semibold">Waiting in review</h2>
-              {inReview.length === 0 ? (
-                <p className="mt-3 text-sm text-neutral-400">Nothing in review right now.</p>
-              ) : (
-                <ul className="mt-2 divide-y divide-white/10">
-                  {inReview.slice(0, 8).map((i) => <IssueRow key={i.id} i={i} />)}
-                </ul>
-              )}
-            </section>
-          </div>
-
-          <NetworkFeed
+    <main className="mx-auto w-full max-w-5xl px-4 py-6 sm:px-6 sm:py-8 space-y-8">
+      {/* 1. Opening answer sentence (replaces the 4 stat tiles) */}
+      <header className="space-y-2 border-b border-white/10 pb-6">
+        <h1 className="text-[28px] sm:text-[32px] font-semibold leading-tight tracking-tight text-white">
+          {readyToTest.length} ticket{readyToTest.length === 1 ? ' is' : 's are'} ready to test.{' '}
+          <Metric
+            evidence={bundle.evidence.openBugs}
             projectId={params.projectId}
-            events={qaFeed}
-            title="Quality agent notes"
-            emptyText="No notes yet. When the project manager runs a check, the Quality agent flags any plan that would drop bugs or high-priority work."
-          />
-        </div>
-      </div>
-    </div>
+            inline
+            valueClassName="font-semibold text-white"
+          />{' '}
+          bug{bundle.counts.openBugs === 1 ? ' is' : 's are'} still open.
+        </h1>
+        <p className="text-sm text-neutral-400">
+          Waiting time in review is measured from the ticket&rsquo;s status change, not its last edit.
+        </p>
+      </header>
+
+      {/* Pending plan bug warning with Quality check's reason */}
+      {plansTouchingBugs.length > 0 && (
+        <section
+          role="region"
+          aria-label="Pending plan quality warning"
+          className="rounded-xl border border-amber-400/35 bg-amber-500/10 p-5 space-y-2"
+        >
+          <p className="flex items-center gap-2 text-sm font-semibold text-amber-100">
+            <AlertTriangle className="h-4 w-4 shrink-0 text-amber-300" aria-hidden="true" />
+            <span>The recommended plan may affect quality</span>
+          </p>
+          <ul className="space-y-1.5 text-sm text-amber-100/90">
+            {plansTouchingBugs.map((p, idx) => (
+              <li key={idx}>
+                <strong className="font-medium text-white">{p.title}:</strong>{' '}
+                {p.qualityReason ??
+                  `Would move ${p.bugCount} open bug${p.bugCount === 1 ? '' : 's'} out of this release.`}{' '}
+                <Link
+                  href={`/projects/${params.projectId}/project-manager/plan`}
+                  className="underline underline-offset-4 text-white"
+                >
+                  Review on Plan
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {/* 2. Ready to test (IN_REVIEW) first */}
+      <section aria-labelledby="ready-to-test-heading" className="space-y-3">
+        <h2 id="ready-to-test-heading" className="text-xs font-semibold uppercase tracking-wider text-neutral-400">
+          Ready to test ({readyToTest.length})
+        </h2>
+        {readyToTest.length === 0 ? (
+          <p className="text-sm text-neutral-400">Nothing is waiting in review right now.</p>
+        ) : (
+          <ul className="divide-y divide-white/10 border-y border-white/10">
+            {readyToTest.map((i) => (
+              <li key={i.id} className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm">
+                <div className="min-w-0 flex-1 space-y-0.5">
+                  <a
+                    href={hrefOf(i)}
+                    className="inline-flex max-w-full items-center gap-1.5 font-medium text-white hover:underline"
+                    {...(i.externalUrl ? { target: '_blank', rel: 'noreferrer' } : {})}
+                  >
+                    <span className="font-mono text-xs text-neutral-400">{keyOf(i)}</span>
+                    <span className="truncate">{i.title}</span>
+                    {i.externalUrl && <ExternalLink className="h-3.5 w-3.5 shrink-0 text-neutral-400" aria-hidden="true" />}
+                  </a>
+                  <p className="text-xs text-neutral-400">
+                    {i.waitDays !== null
+                      ? `Waiting ${i.waitDays === 0 ? 'less than a day' : `${i.waitDays} day${i.waitDays === 1 ? '' : 's'}`} in review`
+                      : 'Review start time not recorded'}
+                    {' · '}
+                    {i.assignee?.name ?? 'Unassigned'}
+                  </p>
+                </div>
+                <div className="flex shrink-0 items-center gap-2">
+                  {i.type === 'BUG' && (
+                    <span className="rounded-full border border-amber-400/40 bg-amber-500/15 px-2 py-0.5 text-xs text-amber-200">
+                      Bug
+                    </span>
+                  )}
+                  <span className="rounded-full border border-white/15 px-2.5 py-0.5 text-xs text-neutral-300">
+                    {i.priority.charAt(0) + i.priority.slice(1).toLowerCase()}
+                  </span>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      {/* 3. Open bugs and high-priority tickets */}
+      <section aria-labelledby="open-bugs-heading" className="space-y-3">
+        <h2 id="open-bugs-heading" className="text-xs font-semibold uppercase tracking-wider text-neutral-400">
+          Open bugs and high-priority tickets ({openBugsAndHigh.length})
+        </h2>
+        {openBugsAndHigh.length === 0 ? (
+          <p className="text-sm text-neutral-400">No open bugs or high-priority tickets in this release.</p>
+        ) : (
+          <ul className="divide-y divide-white/10 border-y border-white/10">
+            {openBugsAndHigh.slice(0, 20).map((i) => (
+              <li key={i.id} className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm">
+                <div className="min-w-0 flex-1 space-y-0.5">
+                  <a
+                    href={hrefOf(i)}
+                    className="inline-flex max-w-full items-center gap-1.5 font-medium text-white hover:underline"
+                    {...(i.externalUrl ? { target: '_blank', rel: 'noreferrer' } : {})}
+                  >
+                    <span className="font-mono text-xs text-neutral-400">{keyOf(i)}</span>
+                    <span className="truncate">{i.title}</span>
+                    {i.externalUrl && <ExternalLink className="h-3.5 w-3.5 shrink-0 text-neutral-400" aria-hidden="true" />}
+                  </a>
+                  <p className="text-xs text-neutral-400">
+                    {STATUS_WORDS[i.status] ?? i.status} · {i.assignee?.name ?? 'Unassigned'}
+                  </p>
+                </div>
+                <div className="flex shrink-0 items-center gap-2">
+                  {i.type === 'BUG' && (
+                    <span className="rounded-full border border-amber-400/40 bg-amber-500/15 px-2 py-0.5 text-xs text-amber-200">
+                      Bug
+                    </span>
+                  )}
+                  <span className="rounded-full border border-white/15 px-2.5 py-0.5 text-xs text-neutral-300">
+                    {i.priority.charAt(0) + i.priority.slice(1).toLowerCase()}
+                  </span>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+        {openBugsAndHigh.length > 20 && (
+          <p className="text-sm text-neutral-400">
+            Showing the 20 most urgent of {openBugsAndHigh.length}.{' '}
+            <Link
+              href={`/projects/${params.projectId}/project-manager/issues?status=OPEN`}
+              className="text-neutral-200 underline underline-offset-4 hover:text-white"
+            >
+              See all open tickets
+            </Link>
+          </p>
+        )}
+      </section>
+    </main>
   )
 }
 

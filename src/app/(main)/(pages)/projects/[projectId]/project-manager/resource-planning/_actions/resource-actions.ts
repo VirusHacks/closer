@@ -1,7 +1,7 @@
 'use server'
 
 import { db } from '@/lib/db'
-import { auth } from '@clerk/nextjs/server'
+import { AccessError, requireProjectAccess } from '@/lib/auth/project-access'
 import {
   calculateDeliveryConfidence,
   identifyDeliveryRisks,
@@ -176,20 +176,10 @@ function calculateBurnoutFromTasks(taskCount: number, allocatedHours: number, ca
 // ==========================================
 export async function getResourcePlanningData(projectId: string): Promise<{ data: ResourcePlanningData | null; error: string | null }> {
   try {
-    const { userId } = await auth()
-    if (!userId) {
-      return { error: 'User not authenticated', data: null }
-    }
+    await requireProjectAccess(projectId)
 
-    // Verify access
-    const project = await db.project.findFirst({
-      where: {
-        id: projectId,
-        OR: [
-          { ownerId: userId },
-          { members: { some: { userId } } },
-        ],
-      },
+    const project = await db.project.findUnique({
+      where: { id: projectId },
     })
 
     if (!project) {
@@ -299,6 +289,9 @@ export async function getResourcePlanningData(projectId: string): Promise<{ data
 
     return { data, error: null }
   } catch (error) {
+    if (error instanceof AccessError) {
+      return { error: error.message, data: null }
+    }
     console.error('[GET_RESOURCE_PLANNING_DATA]', error)
     return { error: 'Failed to fetch resource planning data', data: null }
   }
@@ -309,16 +302,7 @@ export async function getResourcePlanningData(projectId: string): Promise<{ data
 // ==========================================
 export async function runPlanningCycle(projectId: string): Promise<{ success: boolean; error?: string; recommendationCount?: number }> {
   try {
-    const { userId } = await auth()
-    if (!userId) return { success: false, error: 'Not authenticated' }
-
-    const project = await db.project.findFirst({
-      where: {
-        id: projectId,
-        OR: [{ ownerId: userId }, { members: { some: { userId } } }],
-      },
-    })
-    if (!project) return { success: false, error: 'Access denied' }
+    const { userId } = await requireProjectAccess(projectId)
 
     const [state, config] = await Promise.all([
       buildPlanningState(projectId),
@@ -419,6 +403,9 @@ export async function runPlanningCycle(projectId: string): Promise<{ success: bo
 
     return { success: true, recommendationCount: recs.length }
   } catch (error) {
+    if (error instanceof AccessError) {
+      return { success: false, error: error.message }
+    }
     console.error('[RUN_PLANNING_CYCLE]', error)
     return { success: false, error: 'Failed to run planning cycle' }
   }
@@ -434,9 +421,6 @@ export async function handleRecommendationDecision(
   modifiedAction?: any
 ): Promise<{ success: boolean; error?: string }> {
   try {
-    const { userId } = await auth()
-    if (!userId) return { success: false, error: 'Not authenticated' }
-
     const recommendation = await db.recommendation.findUnique({
       where: { id: recommendationId },
       include: {
@@ -446,14 +430,7 @@ export async function handleRecommendationDecision(
 
     if (!recommendation) return { success: false, error: 'Recommendation not found' }
 
-    // Verify access
-    const hasAccess = await db.project.findFirst({
-      where: {
-        id: recommendation.snapshot.projectId,
-        OR: [{ ownerId: userId }, { members: { some: { userId } } }],
-      },
-    })
-    if (!hasAccess) return { success: false, error: 'Access denied' }
+    const { userId } = await requireProjectAccess(recommendation.snapshot.projectId)
 
     // Update recommendation
     await db.recommendation.update({
@@ -509,6 +486,9 @@ export async function handleRecommendationDecision(
 
     return { success: true }
   } catch (error) {
+    if (error instanceof AccessError) {
+      return { success: false, error: error.message }
+    }
     console.error('[HANDLE_RECOMMENDATION]', error)
     return { success: false, error: 'Failed to process decision' }
   }
@@ -532,16 +512,7 @@ export async function updateResourceConfig(
   }
 ): Promise<{ success: boolean; error?: string }> {
   try {
-    const { userId } = await auth()
-    if (!userId) return { success: false, error: 'Not authenticated' }
-
-    const hasAccess = await db.project.findFirst({
-      where: {
-        id: projectId,
-        OR: [{ ownerId: userId }, { members: { some: { userId, role: { in: ['OWNER', 'ADMIN'] } } } }],
-      },
-    })
-    if (!hasAccess) return { success: false, error: 'Access denied' }
+    await requireProjectAccess(projectId, { minimumRole: 'ADMIN' })
 
     await db.resourceConfig.upsert({
       where: { projectId },
@@ -554,6 +525,9 @@ export async function updateResourceConfig(
 
     return { success: true }
   } catch (error) {
+    if (error instanceof AccessError) {
+      return { success: false, error: error.message }
+    }
     console.error('[UPDATE_RESOURCE_CONFIG]', error)
     return { success: false, error: 'Failed to update config' }
   }
@@ -572,8 +546,7 @@ export async function updateResourceAllocation(
   }
 ): Promise<{ success: boolean; error?: string }> {
   try {
-    const { userId: authUserId } = await auth()
-    if (!authUserId) return { success: false, error: 'Not authenticated' }
+    await requireProjectAccess(projectId, { minimumRole: 'ADMIN' })
 
     await db.resourceAllocation.upsert({
       where: {
@@ -601,6 +574,9 @@ export async function updateResourceAllocation(
 
     return { success: true }
   } catch (error) {
+    if (error instanceof AccessError) {
+      return { success: false, error: error.message }
+    }
     console.error('[UPDATE_RESOURCE_ALLOCATION]', error)
     return { success: false, error: 'Failed to update allocation' }
   }
@@ -614,8 +590,7 @@ export async function getResourceAuditLog(
   limit: number = 50
 ): Promise<{ data: any[]; error: string | null }> {
   try {
-    const { userId } = await auth()
-    if (!userId) return { error: 'Not authenticated', data: [] }
+    await requireProjectAccess(projectId)
 
     const logs = await db.resourceAuditLog.findMany({
       where: { projectId },
@@ -636,6 +611,9 @@ export async function getResourceAuditLog(
       error: null,
     }
   } catch (error) {
+    if (error instanceof AccessError) {
+      return { error: error.message, data: [] }
+    }
     console.error('[GET_AUDIT_LOG]', error)
     return { error: 'Failed to fetch audit log', data: [] }
   }
