@@ -5,13 +5,14 @@ import {
   DndContext,
   DragOverlay,
   closestCorners,
+  KeyboardSensor,
   PointerSensor,
   useSensor,
   useSensors,
   DragStartEvent,
   DragEndEvent,
 } from '@dnd-kit/core'
-import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
+import { SortableContext, sortableKeyboardCoordinates, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import { useDroppable } from '@dnd-kit/core'
 import { useSortable } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
@@ -19,6 +20,7 @@ import { cn } from '@/lib/utils'
 import { IssueStatus } from '@/lib/types'
 import { changeIssueStatus } from '@/app/(main)/(pages)/projects/[projectId]/project-manager/issues/_actions/issue-actions'
 import { toast } from 'sonner'
+import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import {
@@ -68,18 +70,18 @@ const priorityIcons: Record<string, React.ReactNode> = {
 
 function DevIssueCard({
   issue,
+  projectId,
   projectKey,
-  onSelect,
-  isSelected,
   isDragging,
 }: {
   issue: DevIssue
+  projectId: string
   projectKey: string
-  onSelect: (id: string) => void
-  isSelected: boolean
   isDragging?: boolean
 }) {
+  const router = useRouter()
   const isGitHub = issue.source === 'github'
+  const href = `/projects/${projectId}/project-manager/issues/${issue.id}`
 
   const {
     attributes,
@@ -102,7 +104,6 @@ function DevIssueCard({
       className={cn(
         'group bg-background rounded-lg border p-3 shadow-sm transition-all cursor-pointer',
         'hover:border-primary/50 hover:shadow-md',
-        isSelected && 'border-primary ring-2 ring-primary/20',
         (isDragging || isSortableDragging) && 'opacity-50 shadow-lg rotate-1 scale-105',
         isGitHub && 'border-l-2 border-l-green-500/60',
       )}
@@ -111,14 +112,14 @@ function DevIssueCard({
         if (isGitHub && issue.githubUrl) {
           window.open(issue.githubUrl, '_blank')
         } else {
-          onSelect(issue.id)
+          router.push(href)
         }
       }}
     >
       {/* Drag handle + Key */}
       <div className="flex items-center gap-2 mb-2">
         {!isGitHub ? (
-          <div {...attributes} {...listeners} className="cursor-grab active:cursor-grabbing">
+          <div {...attributes} {...listeners} aria-label={`Move ${projectKey}-${issue.number}`} className="cursor-grab active:cursor-grabbing">
             <GripVertical className="h-3.5 w-3.5 text-muted-foreground/50 hover:text-muted-foreground transition-colors" />
           </div>
         ) : (
@@ -135,7 +136,17 @@ function DevIssueCard({
       </div>
 
       {/* Title */}
-      <p className="text-sm font-medium line-clamp-2">{issue.title}</p>
+      {isGitHub ? (
+        <p className="text-sm font-medium line-clamp-2">{issue.title}</p>
+      ) : (
+        <Link
+          href={href}
+          className="block text-sm font-medium line-clamp-2 hover:underline"
+          onClick={(e) => e.stopPropagation()}
+        >
+          {issue.title}
+        </Link>
+      )}
 
       {/* Footer */}
       <div className="flex items-center justify-between mt-2">
@@ -189,9 +200,8 @@ function DevColumn({
   title,
   color,
   issues,
+  projectId,
   projectKey,
-  onSelectIssue,
-  selectedIssueId,
   isDropAllowed,
   isDragging,
   isUpdating,
@@ -200,9 +210,8 @@ function DevColumn({
   title: string
   color: string
   issues: DevIssue[]
+  projectId: string
   projectKey: string
-  onSelectIssue: (id: string) => void
-  selectedIssueId: string | null
   isDropAllowed: boolean
   isDragging: boolean
   isUpdating: boolean
@@ -241,16 +250,15 @@ function DevColumn({
                   isDragging && !isDropAllowed && 'border-2 border-dashed border-red-500/30',
                 )}
               >
-                {isDragging && !isDropAllowed ? 'Not allowed' : 'No tasks'}
+                {isDragging && !isDropAllowed ? 'Not allowed' : 'No tickets'}
               </div>
             ) : (
               issues.map((issue) => (
                 <DevIssueCard
                   key={issue.id}
                   issue={issue}
+                  projectId={projectId}
                   projectKey={projectKey}
-                  onSelect={onSelectIssue}
-                  isSelected={selectedIssueId === issue.id}
                 />
               ))
             )}
@@ -270,8 +278,6 @@ type Props = {
   projectId: string
   projectKey: string
   allowedTransitions: Record<string, string[]>
-  onSelectIssue: (id: string) => void
-  selectedIssueId: string | null
 }
 
 export default function DevKanbanBoard({
@@ -279,8 +285,6 @@ export default function DevKanbanBoard({
   projectId,
   projectKey,
   allowedTransitions,
-  onSelectIssue,
-  selectedIssueId,
 }: Props) {
   const router = useRouter()
   const [localIssues, setLocalIssues] = useState<DevIssue[]>(issues)
@@ -293,7 +297,8 @@ export default function DevKanbanBoard({
   }, [issues])
 
   const sensors = useSensors(
-    useSensor(PointerSensor, { activationConstraint: { distance: 8 } })
+    useSensor(PointerSensor, { activationConstraint: { distance: 8 } }),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
   )
 
   const isTransitionAllowed = (from: string, to: string) => {
@@ -390,9 +395,8 @@ export default function DevKanbanBoard({
               title={col.title}
               color={col.color}
               issues={issuesByStatus[col.id]}
+              projectId={projectId}
               projectKey={projectKey}
-              onSelectIssue={onSelectIssue}
-              selectedIssueId={selectedIssueId}
               isDropAllowed={activeIssue ? isTransitionAllowed(activeIssue.status, col.id) : true}
               isDragging={!!activeIssue}
               isUpdating={isUpdating}

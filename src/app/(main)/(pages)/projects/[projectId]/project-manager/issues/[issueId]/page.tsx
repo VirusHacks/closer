@@ -1,5 +1,6 @@
 import React from 'react'
-import { getIssueById } from '../_actions/issue-actions'
+import { getAssignablePeople, getIssueById } from '../_actions/issue-actions'
+import { canDoWork, requireProjectAccess } from '@/lib/auth/project-access'
 import { notFound } from 'next/navigation'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -21,6 +22,7 @@ import Link from 'next/link'
 import { IssueType, IssuePriority } from '@/lib/types'
 import IssueStatusChanger from './_components/issue-status-changer'
 import IssueActions from './_components/issue-actions'
+import { IssueAssigneePicker } from './_components/issue-assignee-picker'
 import AIAssigneeSuggestionButton from './_components/ai-assignee-suggestion-button'
 
 const issueTypeIcons: Record<IssueType, React.ReactNode> = {
@@ -53,6 +55,8 @@ const priorityLabels: Record<IssuePriority, string> = {
   CRITICAL: 'Critical',
 }
 
+const statusLabels = { TODO: 'To do', IN_PROGRESS: 'In progress', IN_REVIEW: 'In review', DONE: 'Done' } as const
+
 type Props = {
   params: { projectId: string; issueId: string }
 }
@@ -77,6 +81,7 @@ type IssueWithRelations = {
     title: string
     assignee: { clerkId: string; name: string | null; profileImage: string | null } | null
   }>
+  startDate: Date | null
   dueDate: Date | null
   createdAt: Date
   updatedAt: Date
@@ -85,20 +90,27 @@ type IssueWithRelations = {
 const IssueDetailPage = async ({ params }: Props) => {
   const { data, error } = await getIssueById(params.issueId)
 
-  if (error || !data) {
+  // A ticket opened under another project's address would get that project's bar and permissions.
+  if (error || !data || data.projectId !== params.projectId) {
     notFound()
   }
+
+  const [people, access] = await Promise.all([
+    getAssignablePeople(params.projectId),
+    requireProjectAccess(params.projectId),
+  ])
+  const canEdit = canDoWork(access, 'edit')
 
   const issue = data as IssueWithRelations
   const issueKey = `${issue.project.key}-${issue.number}`
 
   return (
     <div className="flex flex-col relative">
-      <div className="p-6 bg-background/50 backdrop-blur-lg border-b">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-4">
+      <div className="p-4 sm:p-6 bg-background/50 backdrop-blur-lg border-b">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex min-w-0 items-center gap-4">
             <Link href={`/projects/${params.projectId}/project-manager/issues`}>
-              <Button variant="ghost" size="icon">
+              <Button variant="ghost" size="icon" aria-label="Back to tickets">
                 <ArrowLeft className="h-5 w-5" />
               </Button>
             </Link>
@@ -115,7 +127,9 @@ const IssueDetailPage = async ({ params }: Props) => {
               </div>
             </div>
           </div>
-          <IssueActions issue={issue} projectId={params.projectId} />
+          {canEdit && (
+            <IssueActions issue={issue} projectId={params.projectId} canArchive={canDoWork(access, 'manage')} />
+          )}
         </div>
       </div>
 
@@ -168,10 +182,10 @@ const IssueDetailPage = async ({ params }: Props) => {
             </div>
           )}
 
-          {/* Parent Issue */}
+          {/* Parent ticket */}
           {issue.parent && (
             <div className="rounded-lg border p-6">
-              <h2 className="text-lg font-semibold mb-4">Parent Issue</h2>
+              <h2 className="text-lg font-semibold mb-4">Parent ticket</h2>
               <Link
                 href={`/projects/${params.projectId}/project-manager/issues/${issue.parent.id}`}
                 className="flex items-center gap-3 p-3 rounded-lg border hover:border-primary/50 transition-colors"
@@ -192,10 +206,11 @@ const IssueDetailPage = async ({ params }: Props) => {
             <h3 className="text-sm font-semibold text-muted-foreground mb-3">
               Status
             </h3>
-            <IssueStatusChanger
-              issueId={issue.id}
-              currentStatus={issue.status}
-            />
+            {canEdit ? (
+              <IssueStatusChanger issueId={issue.id} currentStatus={issue.status} />
+            ) : (
+              <span>{statusLabels[issue.status]}</span>
+            )}
           </div>
 
           {/* Details */}
@@ -215,14 +230,24 @@ const IssueDetailPage = async ({ params }: Props) => {
                 <h3 className="text-sm font-semibold text-muted-foreground">
                   Assignee
                 </h3>
-                <AIAssigneeSuggestionButton
+                {canEdit && <AIAssigneeSuggestionButton
                   issueId={issue.id}
                   issueKey={issueKey}
                   issueTitle={issue.title}
                   projectId={params.projectId}
-                />
+                />}
               </div>
-              {issue.assignee ? (
+              {canEdit ? (
+                <IssueAssigneePicker
+                  issueId={issue.id}
+                  people={people}
+                  assignee={
+                    issue.assignee
+                      ? { userId: issue.assignee.clerkId, name: issue.assignee.name || issue.assignee.email }
+                      : null
+                  }
+                />
+              ) : issue.assignee ? (
                 <div className="flex items-center gap-2">
                   <Avatar className="h-6 w-6">
                     <AvatarImage src={issue.assignee.profileImage || undefined} />

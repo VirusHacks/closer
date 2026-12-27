@@ -171,6 +171,9 @@ suite('agent network (PGlite integration)', () => {
     expect((forecastEv.payload as any).remainingItems).toBe(engineBefore.remainingItems)
 
     // 3. Running again inside debounce window creates no duplicate events
+    const fp = await network.loadInputsFingerprint(projectId, { asOf })
+    expect(fp.inputsHash).toBe(run1.inputsHash)
+
     const run2 = await network.runChain(projectId, {
       trigger: 'manual',
       asOf,
@@ -184,7 +187,7 @@ suite('agent network (PGlite integration)', () => {
     const reduceDecision = snapshotBefore.pendingDecisions.find((d) => d.kind === 'REDUCE_SCOPE')
     expect(reduceDecision).toBeDefined()
 
-    const applied = await network.approveAndApplyDecision(projectId, reduceDecision!.id, 'net-owner')
+    const applied = await network.approveAndApplyDecision(projectId, reduceDecision!.id, 'net-owner', undefined, { asOf })
     expect(applied.actionEvents.map((e) => e.type)).toEqual([
       'DECISION_APPROVED',
       'DECISION_APPLIED',
@@ -237,5 +240,59 @@ suite('agent network (PGlite integration)', () => {
     const engineRestored = await forecastService.getForecast(projectId, { type: 'PROJECT' }, { asOf })
     expect(engineRestored.remainingItems).toBe(engineBefore.remainingItems)
     expect(network.roundProb(engineRestored.target!.onTimeProbability)).toBe(initialOnTime)
+  })
+
+  it('refuses approving an out-of-date plan when tickets change, moving nothing and writing no events', async () => {
+    const runFresh = await network.runChain(projectId, {
+      trigger: 'manual',
+      asOf,
+      bypassDebounce: true,
+      enableLlmPhrasing: false,
+    })
+    expect(runFresh.skipped).toBe(false)
+
+    const snap = await network.getNetworkSnapshot(projectId)
+    const pendingDecision = snap.pendingDecisions.find((d) => d.kind === 'REDUCE_SCOPE')
+    expect(pendingDecision).toBeDefined()
+
+    // Mutate project after the plan was generated: add a new open ticket
+    const addedIssue = await db.issue.create({
+      data: {
+        number: 9999,
+        title: 'Late scope addition',
+        projectId,
+        reporterId: 'net-owner',
+        sprintId: activeSprintId,
+        status: 'TODO',
+        priority: 'HIGH',
+        createdAt: asOf,
+      },
+    })
+
+    const eventCountBefore = await db.networkEvent.count({ where: { projectId } })
+    const sprintIssuesBefore = await db.issue.count({
+      where: { projectId, sprintId: activeSprintId },
+    })
+
+    await expect(
+      network.approveAndApplyDecision(projectId, pendingDecision!.id, 'net-owner', undefined, { asOf }),
+    ).rejects.toThrow(/The project changed since this plan was made/i)
+
+    // Nothing moved, no events written, decision still PENDING_HUMAN
+    const eventCountAfter = await db.networkEvent.count({ where: { projectId } })
+    const sprintIssuesAfter = await db.issue.count({
+      where: { projectId, sprintId: activeSprintId },
+    })
+    const decisionAfter = await db.agentDecision.findUnique({ where: { id: pendingDecision!.id } })
+    const nextRelease = await db.sprint.findFirst({
+      where: { projectId, name: 'Next release' },
+    })
+
+    expect(eventCountAfter).toBe(eventCountBefore)
+    expect(sprintIssuesAfter).toBe(sprintIssuesBefore)
+    expect(decisionAfter?.status).toBe('PENDING_HUMAN')
+    expect(nextRelease).toBeNull()
+
+    await db.issue.delete({ where: { id: addedIssue.id } })
   })
 })

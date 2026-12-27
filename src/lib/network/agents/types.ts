@@ -29,7 +29,7 @@ export interface CommitmentSnapshot {
 
 export interface PreviousForecastSnapshot {
   onTimeProbability: number | null
-  riskBand: NetworkRiskBand
+  riskBand: NetworkRiskBand | null
   inputsHash: string
   createdAt: string
 }

@@ -1,12 +1,17 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Target, BarChart3, TrendingUp } from "lucide-react";
-import { Loader2 } from "lucide-react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Target, BarChart3, TrendingUp, Loader2 } from "lucide-react";
+
+type ForecastMetricsPayload = {
+  mape?: number;
+  mae?: number;
+  rmse?: number;
+};
 
 export default function ForecastMetrics() {
-  const [metrics, setMetrics] = useState<any>(null);
+  const [metrics, setMetrics] = useState<ForecastMetricsPayload | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -39,10 +44,14 @@ export default function ForecastMetrics() {
     );
   }
 
-  // Hardcoded values
-  const mape = 0.00;
-  const mae = 0;
-  const rmse = 0;
+  if (
+    !metrics ||
+    typeof metrics.mape !== "number" ||
+    typeof metrics.mae !== "number" ||
+    typeof metrics.rmse !== "number"
+  ) {
+    return null;
+  }
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -52,7 +61,7 @@ export default function ForecastMetrics() {
           <Target className="h-4 w-4 text-muted-foreground" />
         </CardHeader>
         <CardContent>
-          <div className="text-2xl font-bold">{mape.toFixed(2)}%</div>
+          <div className="text-2xl font-bold">{metrics.mape.toFixed(2)}%</div>
           <p className="text-xs text-muted-foreground">
             Lower is better • Mean Absolute Percentage Error
           </p>
@@ -64,7 +73,7 @@ export default function ForecastMetrics() {
           <BarChart3 className="h-4 w-4 text-muted-foreground" />
         </CardHeader>
         <CardContent>
-          <div className="text-2xl font-bold">${mae.toFixed(0)}</div>
+          <div className="text-2xl font-bold">${metrics.mae.toFixed(0)}</div>
           <p className="text-xs text-muted-foreground">
             Average prediction error
           </p>
@@ -76,7 +85,7 @@ export default function ForecastMetrics() {
           <TrendingUp className="h-4 w-4 text-muted-foreground" />
         </CardHeader>
         <CardContent>
-          <div className="text-2xl font-bold">${rmse.toFixed(0)}</div>
+          <div className="text-2xl font-bold">${metrics.rmse.toFixed(0)}</div>
           <p className="text-xs text-muted-foreground">
             Prediction variance measure
           </p>
@@ -85,4 +94,3 @@ export default function ForecastMetrics() {
     </div>
   );
 }
-

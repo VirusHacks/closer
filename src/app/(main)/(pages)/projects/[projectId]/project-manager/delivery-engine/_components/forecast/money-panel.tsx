@@ -68,7 +68,7 @@ export function MoneyPanel({ forecast, projectId, onEditContract }: { forecast: 
       {noRates ? (
         <p className="mt-3 text-sm text-muted-foreground">
           Add hourly rates for the team in{' '}
-          <Link href={`/projects/${projectId}/project-manager/resource-planning`} className="text-foreground underline underline-offset-4">
+          <Link href={`/projects/${projectId}/project-manager/team`} className="text-foreground underline underline-offset-4">
             Resource planning
           </Link>{' '}
           to see cost, budget risk and margin next to every date.

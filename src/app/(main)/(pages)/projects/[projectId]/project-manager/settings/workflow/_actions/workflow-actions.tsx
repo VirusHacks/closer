@@ -4,6 +4,7 @@ import { db } from '@/lib/db'
 import { auth } from '@clerk/nextjs/server'
 import { revalidatePath } from 'next/cache'
 import { IssueStatus } from '@/lib/types'
+import { AccessError, requireProjectAccess } from '@/lib/auth/project-access'
 
 /**
  * Helper to get current user ID
@@ -143,10 +144,7 @@ export const createDefaultWorkflow = async (projectId: string) => {
  */
 export const getProjectWorkflow = async (projectId: string) => {
   try {
-    const userId = await getCurrentUserId()
-    if (!userId) {
-      return { error: 'User not authenticated', data: null }
-    }
+    await requireProjectAccess(projectId)
 
     // Get the default workflow for the project
     let workflow = await db.projectWorkflow.findFirst({
@@ -190,6 +188,7 @@ export const getProjectWorkflow = async (projectId: string) => {
 
     return { data: workflow, error: null }
   } catch (error) {
+    if (error instanceof AccessError) return { error: error.message, data: null }
     console.error('[GET_PROJECT_WORKFLOW]', error)
     return { error: 'Failed to fetch workflow', data: null }
   }
@@ -203,10 +202,7 @@ export const getAllowedTransitions = async (
   currentStatus: string
 ) => {
   try {
-    const userId = await getCurrentUserId()
-    if (!userId) {
-      return { error: 'User not authenticated', data: null }
-    }
+    await requireProjectAccess(projectId)
 
     // Get the workflow
     const workflow = await db.projectWorkflow.findFirst({
@@ -257,6 +253,7 @@ export const getAllowedTransitions = async (
 
     return { data: allowedTransitions, error: null }
   } catch (error) {
+    if (error instanceof AccessError) return { error: error.message, data: null }
     console.error('[GET_ALLOWED_TRANSITIONS]', error)
     return { error: 'Failed to fetch allowed transitions', data: null }
   }

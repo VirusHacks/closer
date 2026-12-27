@@ -1,139 +1,197 @@
 import React from 'react'
-import { getProjectById } from '../../_actions/project-actions'
-import { notFound } from 'next/navigation'
-import { Badge } from '@/components/ui/badge'
-import { Code } from 'lucide-react'
-import { getMyAssignedIssues, getAllProjectIssuesForDev, getDevStats, getDeveloperVelocity, getMyCodeQualityMetrics, getFocusTimeAnalysis, getMyBlockers, getAttentionItems, getMyPullRequests, getBuildStatuses, getDeploymentStatus } from './_actions/developer-actions'
-import { getProjectWorkflow } from '@/app/(main)/(pages)/projects/[projectId]/project-manager/settings/workflow/_actions/workflow-actions'
-import DeveloperDashboardClient from './_components/developer-dashboard-client'
-import DevAssistantChat from '@/components/dev-assistant-chat'
+import { notFound, redirect } from 'next/navigation'
 import { auth } from '@clerk/nextjs/server'
-import { getLatestEventByType, getRoleFeedEvents } from '@/lib/network'
-import { DeveloperWorkChangedCard } from '@/components/network/role-cards'
-import { NetworkFeed } from '@/components/network/network-feed'
+import { AccessError, requireProjectAccess } from '@/lib/auth/project-access'
+import { db } from '@/lib/db'
+import { loadProjectEvidenceBundle } from '@/lib/project-views/load-project-view'
+import { NEXT_RELEASE_SPRINT_NAME } from '@/lib/network/constants'
+import { hydrateEvent } from '@/lib/network/runner'
+import type { StoredNetworkEvent } from '@/lib/network/events'
+import { getAllProjectIssuesForDev, getMyPullRequests } from './_actions/developer-actions'
+import { getProjectWorkflow } from '@/app/(main)/(pages)/projects/[projectId]/project-manager/settings/workflow/_actions/workflow-actions'
+import {
+  DeveloperViewClient,
+  type DeveloperChangedTicket,
+  type DeveloperOpenPR,
+  type DeveloperWorkItem,
+} from './_components/developer-view-client'
 
 type Props = {
   params: { projectId: string }
 }
 
+const STATUS_RANK: Record<string, number> = { IN_PROGRESS: 0, IN_REVIEW: 1, TODO: 2 }
+const PRIORITY_RANK: Record<string, number> = { CRITICAL: 0, HIGH: 1, MEDIUM: 2, LOW: 3 }
+const DAY_MS = 24 * 60 * 60 * 1000
+
 const DeveloperPage = async ({ params }: Props) => {
-  const { userId } = auth()
-  const [
-    projectResult,
-    issuesResult,
-    allIssuesResult,
-    statsResult,
-    workflowResult,
-    velocityResult,
-    codeQualityResult,
-    focusTimeResult,
-    blockersResult,
-    attentionResult,
-    prsResult,
-    buildsResult,
-    deploymentResult,
-    devFeedEvents,
-    latestWorkChanged,
-  ] = await Promise.all([
-    getProjectById(params.projectId),
-    getMyAssignedIssues(params.projectId),
-    getAllProjectIssuesForDev(params.projectId),
-    getDevStats(params.projectId),
-    getProjectWorkflow(params.projectId),
-    getDeveloperVelocity(params.projectId),
-    getMyCodeQualityMetrics(params.projectId),
-    getFocusTimeAnalysis(params.projectId),
-    getMyBlockers(params.projectId),
-    getAttentionItems(params.projectId),
-    getMyPullRequests(params.projectId),
-    getBuildStatuses(params.projectId),
-    getDeploymentStatus(params.projectId),
-    getRoleFeedEvents(params.projectId, 'DEVELOPER', 6).catch(() => []),
-    getLatestEventByType(params.projectId, 'WORK_CHANGED').catch(() => null),
-  ])
+  let userId = ''
+  let canManage = false
 
-  const { data: project, error: projectError } = projectResult
-
-  if (projectError || !project) {
-    notFound()
+  try {
+    const access = await requireProjectAccess(params.projectId)
+    userId = access.userId
+    canManage =
+      access.role === 'OWNER' ||
+      access.role === 'ADMIN' ||
+      access.departmentRole === 'PROJECT_MANAGER'
+  } catch (err) {
+    if (!(err instanceof AccessError)) throw err
+    if (err.code === 'UNAUTHENTICATED') redirect('/sign-in')
+    const { userId: authUserId } = auth()
+    const user = authUserId
+      ? await db.user.findUnique({ where: { clerkId: authUserId }, select: { isSuperUser: true } })
+      : null
+    if (!user?.isSuperUser) notFound()
+    // Super users can look, but project actions only accept members, so offer no buttons.
+    userId = authUserId ?? ''
   }
 
-  // Build transition map
+  const now = new Date()
+  const sevenDaysAgo = new Date(now.getTime() - 7 * DAY_MS)
+
+  const [bundle, myOpenRaw, allIssuesResult, workflowResult, prsResult, recentWorkEvents] =
+    await Promise.all([
+      loadProjectEvidenceBundle(params.projectId, {
+        userId,
+        role: 'DEVELOPER',
+        canManage,
+      }),
+      db.issue.findMany({
+        where: {
+          projectId: params.projectId,
+          assigneeId: userId,
+          status: { not: 'DONE' },
+          isArchived: false,
+        },
+        select: {
+          id: true,
+          number: true,
+          title: true,
+          status: true,
+          priority: true,
+          type: true,
+          createdAt: true,
+          externalUrl: true,
+          sprint: { select: { name: true, status: true } },
+        },
+      }),
+      getAllProjectIssuesForDev(params.projectId),
+      getProjectWorkflow(params.projectId),
+      getMyPullRequests(params.projectId),
+      db.networkEvent.findMany({
+        where: {
+          projectId: params.projectId,
+          type: 'WORK_CHANGED',
+          createdAt: { gte: sevenDaysAgo },
+        },
+        orderBy: { createdAt: 'desc' },
+        take: 10,
+      }),
+    ])
+
+  // Resolve actor names for WORK_CHANGED events
+  const actorIds = Array.from(
+    new Set(recentWorkEvents.map((e) => e.actorId).filter((v): v is string => Boolean(v))),
+  )
+  const actors = actorIds.length
+    ? await db.user.findMany({
+        where: { clerkId: { in: actorIds } },
+        select: { clerkId: true, name: true, email: true },
+      })
+    : []
+  const actorNameMap = new Map(actors.map((a) => [a.clerkId, a.name || a.email]))
+
+  const changedForMe: DeveloperChangedTicket[] = []
+  for (const row of recentWorkEvents) {
+    const ev = hydrateEvent(row) as StoredNetworkEvent<'WORK_CHANGED'>
+    const mine = ev.payload.byDeveloper.find((d) => d.userId === userId)
+    if (!mine) continue
+    const approvedBy = ev.actorId ? (actorNameMap.get(ev.actorId) ?? 'Project manager') : 'Project manager'
+    for (const iss of mine.issues) {
+      changedForMe.push({
+        id: iss.id,
+        number: iss.number,
+        title: iss.title,
+        previousSprintName: iss.previousSprintName,
+        newSprintName: iss.newSprintName,
+        summary: ev.payload.summary,
+        approvedBy,
+        changedAt: ev.createdAt,
+      })
+    }
+  }
+
+  // Sort my open work: In progress first, then priority, then age (oldest first)
+  // Tickets a plan moved out of this release are counted separately, so they don't read as "do now".
+  const isLater = (i: (typeof myOpenRaw)[number]) =>
+    i.sprint?.name === NEXT_RELEASE_SPRINT_NAME && i.sprint.status === 'PLANNED'
+  const myLaterCount = myOpenRaw.filter(isLater).length
+  const myOpenWork: DeveloperWorkItem[] = myOpenRaw
+    .filter((i) => !isLater(i))
+    .map((i) => ({
+      id: i.id,
+      number: i.number,
+      title: i.title,
+      status: i.status,
+      priority: i.priority,
+      type: i.type,
+      ageDays: Math.max(0, Math.floor((now.getTime() - i.createdAt.getTime()) / DAY_MS)),
+      href: i.externalUrl ?? `/projects/${params.projectId}/project-manager/issues/${i.id}`,
+      isExternal: Boolean(i.externalUrl),
+      sprintName: i.sprint?.name ?? null,
+    }))
+    .sort((a, b) => {
+      const s = (STATUS_RANK[a.status] ?? 9) - (STATUS_RANK[b.status] ?? 9)
+      if (s !== 0) return s
+      const p = (PRIORITY_RANK[a.priority] ?? 9) - (PRIORITY_RANK[b.priority] ?? 9)
+      if (p !== 0) return p
+      return b.ageDays - a.ageDays
+    })
+
+  // Workflow transitions map
   const transitionMap: Record<string, string[]> = {}
   if (workflowResult.data) {
     workflowResult.data.statuses.forEach((status: { status: string }) => {
       transitionMap[status.status] = []
     })
-    workflowResult.data.transitions.forEach((t: { fromStatus: { status: string }; toStatus: { status: string } }) => {
-      const fromStatus = t.fromStatus.status
-      const toStatus = t.toStatus.status
-      if (!transitionMap[fromStatus]) {
-        transitionMap[fromStatus] = []
-      }
-      transitionMap[fromStatus].push(toStatus)
-    })
+    workflowResult.data.transitions.forEach(
+      (t: { fromStatus: { status: string }; toStatus: { status: string } }) => {
+        const fromStatus = t.fromStatus.status
+        const toStatus = t.toStatus.status
+        if (!transitionMap[fromStatus]) transitionMap[fromStatus] = []
+        transitionMap[fromStatus].push(toStatus)
+      },
+    )
   }
 
+  const openPrs: DeveloperOpenPR[] = [
+    ...(prsResult.data?.inReview ?? []),
+    ...(prsResult.data?.draft ?? []),
+  ].map((pr: any) => ({
+    number: pr.number,
+    title: pr.title,
+    html_url: pr.html_url,
+    draft: pr.draft,
+  }))
+
   return (
-    <div className="flex flex-col relative h-full">
-      {/* Header */}
-      <div className="p-6 bg-background/50 backdrop-blur-lg border-b">
-        <div className="flex items-center gap-4">
-          <div className="flex items-center gap-3">
-            <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-white/10">
-              <Code className="h-6 w-6" />
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h1 className="text-2xl font-bold">Developer View</h1>
-                <Badge variant="secondary" className="font-mono text-sm">
-                  {project.key}
-                </Badge>
-              </div>
-              <p className="text-muted-foreground text-sm">
-                {project.name}
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Agent Network: Changes to your work & feed */}
-      <div className="grid grid-cols-1 gap-4 px-6 pt-6 xl:grid-cols-[minmax(0,1.6fr)_minmax(300px,1fr)]">
-        <DeveloperWorkChangedCard
-          projectId={params.projectId}
-          event={latestWorkChanged}
-          currentUserId={userId ?? ''}
-        />
-        <NetworkFeed
-          projectId={params.projectId}
-          events={devFeedEvents}
-          title="Developer network feed"
-        />
-      </div>
-
-      {/* Main Content */}
-      <DeveloperDashboardClient
-        projectId={params.projectId}
-        projectKey={project.key}
-        projectName={project.name}
-        initialIssues={issuesResult.data || []}
-        allProjectIssues={allIssuesResult.data || []}
-        stats={statsResult.data || null}
-        allowedTransitions={transitionMap}
-        velocityData={velocityResult.data || null}
-        codeQualityData={codeQualityResult.data || null}
-        focusTimeData={focusTimeResult.data || null}
-        blockersData={blockersResult.data || null}
-        attentionData={attentionResult.data || null}
-        prsData={prsResult.data || null}
-        buildsData={buildsResult.data || null}
-        deploymentData={deploymentResult.data || null}
-      />
-
-      {/* Floating AI Dev Assistant */}
-      <DevAssistantChat projectId={params.projectId} projectName={project.name} />
-    </div>
+    <DeveloperViewClient
+      projectId={params.projectId}
+      projectKey={bundle.project.key}
+      changedForMe={changedForMe}
+      myOpenWork={myOpenWork}
+      myLaterCount={myLaterCount}
+      staleness={bundle.staleness}
+      openPrs={openPrs}
+      targetDate={bundle.events.latestForecast?.payload.targetDate ?? bundle.project.targetDate}
+      targetChance={bundle.evidence.targetChance}
+      dateSafe={bundle.evidence.dateSafe}
+      workLeft={bundle.evidence.workLeft}
+      tuned={bundle.tuned}
+      allProjectIssues={(allIssuesResult.data ?? []) as any}
+      allowedTransitions={transitionMap}
+    />
   )
 }
 

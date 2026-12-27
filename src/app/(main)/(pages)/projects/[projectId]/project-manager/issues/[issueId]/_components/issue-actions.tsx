@@ -26,14 +26,17 @@ type IssueData = {
   status: IssueStatus
   priority: IssuePriority
   assigneeId: string | null
+  startDate: Date | null
+  dueDate: Date | null
 }
 
 type Props = {
   issue: IssueData
   projectId: string
+  canArchive: boolean
 }
 
-const IssueActions = ({ issue, projectId }: Props) => {
+const IssueActions = ({ issue, projectId, canArchive }: Props) => {
   const router = useRouter()
   const { setOpen } = useModal()
 
@@ -43,15 +46,15 @@ const IssueActions = ({ issue, projectId }: Props) => {
       toast.error(result.error)
     } else {
       toast.success(result.message)
-      router.push(`/projects/${projectId}/issues`)
+      router.push(`/projects/${projectId}/project-manager/issues`)
     }
   }
 
   const handleEdit = () => {
     setOpen(
       <CustomModal
-        title="Edit Issue"
-        subheading="Update issue details."
+        title="Edit ticket"
+        subheading="Update the ticket."
       >
         <IssueForm
           projectId={projectId}
@@ -64,6 +67,9 @@ const IssueActions = ({ issue, projectId }: Props) => {
             status: issue.status,
             priority: issue.priority,
             assigneeId: issue.assigneeId,
+            // The form saves every field it holds, so leaving these out would erase them.
+            startDate: issue.startDate,
+            dueDate: issue.dueDate,
           }}
         />
       </CustomModal>
@@ -73,8 +79,8 @@ const IssueActions = ({ issue, projectId }: Props) => {
   const handleAddSubtask = () => {
     setOpen(
       <CustomModal
-        title="Add Subtask"
-        subheading="Break down this issue into smaller tasks."
+        title="Add subtask"
+        subheading="Break this ticket into smaller pieces."
       >
         <IssueForm
           projectId={projectId}
@@ -91,7 +97,7 @@ const IssueActions = ({ issue, projectId }: Props) => {
     <div className="flex items-center gap-2">
       <Button variant="outline" size="sm" onClick={handleAddSubtask}>
         <Plus className="h-4 w-4 mr-1" />
-        Add Subtask
+        Add subtask
       </Button>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
@@ -105,11 +111,15 @@ const IssueActions = ({ issue, projectId }: Props) => {
             <Edit className="mr-2 h-4 w-4" />
             Edit
           </DropdownMenuItem>
-          <DropdownMenuSeparator />
-          <DropdownMenuItem onClick={handleArchive} className="text-destructive">
-            <Archive className="mr-2 h-4 w-4" />
-            Archive
-          </DropdownMenuItem>
+          {canArchive && (
+            <>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onClick={handleArchive} className="text-destructive">
+                <Archive className="mr-2 h-4 w-4" />
+                Archive
+              </DropdownMenuItem>
+            </>
+          )}
         </DropdownMenuContent>
       </DropdownMenu>
     </div>

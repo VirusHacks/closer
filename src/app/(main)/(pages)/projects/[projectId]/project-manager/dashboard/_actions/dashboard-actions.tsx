@@ -1,8 +1,7 @@
 'use server'
 
 import { db } from '@/lib/db'
-import { auth } from '@clerk/nextjs/server'
-import { IssueStatus, IssuePriority, SprintStatus } from '@prisma/client'
+import { AccessError, requireProjectAccess } from '@/lib/auth/project-access'
 
 /**
  * Get aggregated dashboard data for a project
@@ -10,20 +9,10 @@ import { IssueStatus, IssuePriority, SprintStatus } from '@prisma/client'
  */
 export const getProjectDashboardData = async (projectId: string) => {
   try {
-    const { userId } = await auth()
-    if (!userId) {
-      return { error: 'User not authenticated', data: null }
-    }
+    await requireProjectAccess(projectId)
 
-    // Check if user has access to the project (owner or member)
-    const project = await db.project.findFirst({
-      where: {
-        id: projectId,
-        OR: [
-          { ownerId: userId },
-          { members: { some: { userId } } },
-        ],
-      },
+    const project = await db.project.findUnique({
+      where: { id: projectId },
       include: {
         owner: {
           select: {
@@ -182,8 +171,7 @@ export const getProjectDashboardData = async (projectId: string) => {
         IN_PROGRESS: issues.filter((i) => i.status === 'IN_PROGRESS').length,
         IN_REVIEW: issues.filter((i) => i.status === 'IN_REVIEW').length,
         DONE: issues.filter((i) => i.status === 'DONE').length,
-        Blocked: [], // Blocked issues would require a custom field or status - empty for now
-      } as any,
+      },
       byPriority: {
         Critical: issues.filter((i) => i.priority === 'CRITICAL').length,
         High: issues.filter((i) => i.priority === 'HIGH').length,
@@ -195,13 +183,17 @@ export const getProjectDashboardData = async (projectId: string) => {
       ).length,
     }
 
-    // Helper function to calculate days since
-    const calculateDaysSince = (date: Date): string => {
-      const days = Math.floor((new Date().getTime() - date.getTime()) / (1000 * 60 * 60 * 24))
-      if (days === 0) return 'today'
-      if (days === 1) return '1 day'
-      return `${days} days`
-    }
+    // Real average age (in days) of open backlog issues
+    const openBacklog = issues.filter((i) => !i.sprintId && i.status !== 'DONE')
+    const nowMs = Date.now()
+    const backlogAvgAgeDays = openBacklog.length > 0
+      ? Math.round(
+          openBacklog.reduce(
+            (sum, i) => sum + Math.max(0, (nowMs - i.createdAt.getTime()) / (1000 * 60 * 60 * 24)),
+            0
+          ) / openBacklog.length
+        )
+      : null
 
     // Sprint progress
     const sprintProgress = activeSprint
@@ -316,6 +308,7 @@ export const getProjectDashboardData = async (projectId: string) => {
         boardSnapshot,
         backlog: {
           totalCount: issues.filter((i) => !i.sprintId).length,
+          avgAgeDays: backlogAvgAgeDays,
           preview: backlogIssues.map((i) => ({
             id: i.id,
             number: i.number,
@@ -352,6 +345,12 @@ export const getProjectDashboardData = async (projectId: string) => {
       error: null,
     }
   } catch (error) {
+    if (error instanceof AccessError) {
+      return {
+        error: error.code === 'UNAUTHENTICATED' ? 'User not authenticated' : 'Project not found or access denied',
+        data: null,
+      }
+    }
     console.error('[GET_PROJECT_DASHBOARD_DATA]', error)
     return { error: 'Failed to fetch dashboard data', data: null }
   }

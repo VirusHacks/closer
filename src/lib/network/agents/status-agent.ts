@@ -1,12 +1,12 @@
 import { generateTextSafe, hasConfiguredLLM } from '@/lib/llm'
 import {
   classifyRiskBand,
-  COMMITMENT_ON_TRACK_THRESHOLD,
   formatDay,
   formatMoney,
   formatPercent,
   roundProb,
 } from '../constants'
+import { isForecastTuned, p85DateLabel } from '@/lib/evidence/tuning'
 import type { NetworkEventDraft } from '../events'
 import { verifyNoInventedNumbers, verifyNoOverclaiming } from '../number-guard'
 import type { AgentRunContext } from './types'
@@ -25,6 +25,8 @@ export function runStatusAgent(
     : null
   const riskBand = classifyRiskBand(onTimeProbability)
   const safeDate = forecast.recommendedCommitDate
+  const tuned = isForecastTuned(forecast.calibration?.applied)
+  const p85Label = p85DateLabel(tuned).toLowerCase()
   const overBudgetProbability =
     forecast.money.overBudgetProbability !== null
       ? roundProb(forecast.money.overBudgetProbability)
@@ -36,31 +38,37 @@ export function runStatusAgent(
   const recommendedOption =
     actionableOptions.find((o) => o.payload.recommended) ?? actionableOptions[0] ?? null
 
-  // Headline (deterministic, calibrated phrasing — never claims certainty)
+  // Headline (deterministic, tuned/untuned phrasing — never claims certainty)
   let headline: string
   if (targetDate && onTimeProbability !== null) {
     const statusTail =
       actionableOptions.length > 0
         ? `${actionableOptions.length} option${actionableOptions.length === 1 ? '' : 's'} ready for PM review`
-        : onTimeProbability >= COMMITMENT_ON_TRACK_THRESHOLD
-          ? `on track with ${forecast.remainingItems} items left`
-          : `${forecast.remainingItems} items remaining`
-    headline = `${ctx.projectName}: ${formatDay(targetDate)} is ${formatPercent(onTimeProbability)} likely (safe date ${formatDay(safeDate)}) — ${statusTail}.`
+        : riskBand === 'safe'
+          ? `on track with ${forecast.remainingItems} tickets left`
+          : `${forecast.remainingItems} tickets remaining`
+    const chancePhrase = tuned
+      ? `${formatDay(targetDate)} is ${formatPercent(onTimeProbability)} likely`
+      : `${formatDay(targetDate)} has a ${formatPercent(onTimeProbability)} chance`
+    headline = `${ctx.projectName}: ${chancePhrase} (${p85Label} ${formatDay(safeDate)}) — ${statusTail}.`
   } else {
-    headline = `${ctx.projectName}: safe date ${formatDay(safeDate)} with ${forecast.remainingItems} items left at ${forecast.history.meanPerWeek.toFixed(1)}/wk.`
+    headline = `${ctx.projectName}: ${p85Label} ${formatDay(safeDate)} with ${forecast.remainingItems} tickets left at ${forecast.history.meanPerWeek.toFixed(1)}/wk.`
   }
 
   // Fact 1: Schedule & pace
-  const fact1 = `${forecast.remainingItems} open items at ${forecast.history.meanPerWeek.toFixed(1)}/wk — likely ${formatDay(forecast.dates.p50)}, safe ${formatDay(safeDate)}.`
+  const fact1 = `${forecast.remainingItems} open tickets at ${forecast.history.meanPerWeek.toFixed(1)}/wk — 50/50 date ${formatDay(forecast.dates.p50)}, ${p85Label} ${formatDay(safeDate)}.`
 
   // Fact 2: Cost / budget / margin
   let fact2: string
-  if (costDraft && costDraft.payload.budget !== null && costDraft.payload.overBudgetProbability !== null) {
-    fact2 = `Budget ${formatMoney(costDraft.payload.budget)}: ${formatPercent(costDraft.payload.overBudgetProbability)} chance of going over (P85 cost ${formatMoney(costDraft.payload.totalCostP85, { compact: true })}).`
-  } else if (costDraft && costDraft.payload.marginP85 !== null) {
-    fact2 = `Projected P85 margin ${formatMoney(costDraft.payload.marginP85, { compact: true })} on P85 cost ${formatMoney(costDraft.payload.totalCostP85, { compact: true })}.`
+  const hasRates = forecast.sources.weeklyTeamCost !== 'none' && forecast.money.weeklyRunRate > 0
+  if (hasRates && costDraft && costDraft.payload.budget !== null && costDraft.payload.overBudgetProbability !== null) {
+    fact2 = `Budget ${formatMoney(costDraft.payload.budget)}: ${formatPercent(costDraft.payload.overBudgetProbability)} chance of going over (cost we\u2019d plan for ${formatMoney(costDraft.payload.totalCostP85, { compact: true })}).`
+  } else if (hasRates && costDraft && costDraft.payload.marginP85 !== null) {
+    fact2 = `Projected margin ${formatMoney(costDraft.payload.marginP85, { compact: true })} on cost we\u2019d plan for ${formatMoney(costDraft.payload.totalCostP85, { compact: true })}.`
+  } else if (hasRates) {
+    fact2 = `Cost we\u2019d plan for ${formatMoney(forecast.money.totalCost.p85, { compact: true })} at ${formatMoney(forecast.money.weeklyRunRate)}/wk.`
   } else {
-    fact2 = `Projected P85 cost ${formatMoney(forecast.money.totalCost.p85, { compact: true })} at ${formatMoney(forecast.money.weeklyRunRate)}/wk.`
+    fact2 = 'Cost not known: no hourly rates are set.'
   }
 
   // Fact 3: Recommended option or commitment posture
@@ -68,19 +76,20 @@ export function runStatusAgent(
   if (recommendedOption) {
     const opt = recommendedOption.payload
     const odds = opt.onTimeAfter !== null ? `${formatPercent(opt.onTimeAfter)} on time` : formatDay(opt.safeDateAfter)
-    const money =
-      opt.marginDelta !== null
+    const money = !hasRates
+      ? 'cost not known'
+      : opt.marginDelta !== null
         ? `${opt.marginDelta >= 0 ? '+' : ''}${formatMoney(opt.marginDelta, { compact: true })} margin`
         : opt.costDelta > 0
           ? `saves ${formatMoney(opt.costDelta, { compact: true })}`
           : opt.costDelta < 0
             ? `costs ${formatMoney(-opt.costDelta, { compact: true })} more`
-            : 'cost neutral'
+            : 'no cost change'
     fact3 = `Recommended: ${opt.name} (${odds}, ${money}).`
   } else if (commitmentDraft) {
     fact3 = commitmentDraft.title + '.'
   } else {
-    fact3 = `Safe promise date is ${formatDay(safeDate)}.`
+    fact3 = `${p85DateLabel(tuned)} is ${formatDay(safeDate)}.`
   }
 
   return {
@@ -127,7 +136,7 @@ export async function phraseStatusWithGuardrail(
       projectId: options.projectId,
       timeoutMs: 6000,
       temperature: 0.2,
-      maxTokens: 1000, // reasoning models think before answering
+      maxTokens: 1000,
       system:
         'Rewrite the provided software project status into one concise executive sentence (under 24 words). STRICT RULES: (1) Use ONLY the exact numbers, dates, dollar figures, and percentages present in the input. Never round, invent, or add any new number. (2) Never use certainty words like "ensures", "guarantees", "certain", or "definitely" for probabilistic odds.',
       prompt: `Template: ${draft.payload.headline}\nFacts:\n- ${draft.payload.facts.join('\n- ')}\n\nOne-line executive status:`,

@@ -6,6 +6,8 @@ import { Button } from '@/components/ui/button'
 import type { NetworkSnapshot } from '@/lib/network/runner'
 import type { StoredNetworkEvent } from '@/lib/network/events'
 import type { Explanation } from '@/lib/network/explain'
+import { classifyRiskBand } from '@/lib/network/constants'
+import { isForecastTuned, p85DateLabel } from '@/lib/evidence/tuning'
 import { formatDay, formatMoney, formatPercent } from '@/app/(main)/(pages)/projects/[projectId]/project-manager/delivery-engine/_components/forecast/format'
 import { explainRecommendationAction } from '../../_actions/network-actions'
 
@@ -178,7 +180,16 @@ export function SimpleNetworkView({
     setExplaining(false)
   }
 
-  const onTimeTone = (p: number | null) => (p === null ? 'text-white' : p >= 0.8 ? 'text-emerald-400' : p >= 0.7 ? 'text-sky-300' : 'text-amber-400')
+  const onTimeTone = (p: number | null) => {
+    const band = classifyRiskBand(p)
+    if (band === 'safe') return 'text-emerald-400'
+    if (band === 'watch') return 'text-sky-300'
+    if (band === 'at_risk') return 'text-amber-400'
+    return 'text-white'
+  }
+  const tuned = isForecastTuned(f?.calibrationApplied)
+  const p85Title = p85DateLabel(tuned)
+  const runsText = f?.runs ? ` · ${f.runs.toLocaleString('en-US')} possible futures from this team\u2019s real pace` : ''
 
   return (
     <div className="space-y-5">
@@ -193,12 +204,12 @@ export function SimpleNetworkView({
                   {formatDay(f.targetDate)} has a <span className={onTimeTone(f.onTimeProbability)}>{formatPercent(f.onTimeProbability)}</span> chance.
                 </>
               ) : (
-                <>Likely done {formatDay(f.p50Date)}.</>
+                <>50/50 date {formatDay(f.p50Date)}.</>
               )}{' '}
-              <span className="text-neutral-300">Safe date: {formatDay(f.p85Date)}.</span>
+              <span className="text-neutral-300">{p85Title}: {formatDay(f.p85Date)}.</span>
             </p>
             <p className="mt-2 text-base text-neutral-400">
-              {f.remainingItems} tickets left · about {Math.round(f.weeklyMean)} finished a week · 10,000 possible futures from this team’s real pace
+              {f.remainingItems} tickets left · about {Math.round(f.weeklyMean)} finished a week{runsText}
             </p>
           </>
         ) : (
@@ -227,7 +238,9 @@ export function SimpleNetworkView({
               </div>
               <div data-agent="OPTIONS" className="rounded-xl border border-white/10 bg-[#0c0c0c] p-4">
                 <div className="text-base font-semibold text-white">{plans.length} plans tested</div>
-                <div className="text-sm text-neutral-400">each on the same 10,000 futures</div>
+                <div className="text-sm text-neutral-400">
+                  {f?.runs ? `each on the same ${f.runs.toLocaleString('en-US')} futures` : 'each on the same seeded futures'}
+                </div>
                 <ul className="mt-3 space-y-1.5 text-[14px]">
                   {plans.map((p) => (
                     <li key={p.id} className="flex items-baseline justify-between gap-2">

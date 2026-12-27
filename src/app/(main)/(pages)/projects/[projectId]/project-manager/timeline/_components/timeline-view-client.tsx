@@ -343,7 +343,7 @@ const TimelineViewClient = ({
                   return (
                     <Link
                       key={issue.id}
-                      href={`/projects/${projectId}/issues/${issue.id}`}
+                      href={`/projects/${projectId}/project-manager/issues/${issue.id}`}
                       className="h-10 px-3 flex items-center gap-2 border-b hover:bg-muted/50 transition-colors"
                     >
                       <Icon className="h-4 w-4 text-muted-foreground flex-shrink-0" />
@@ -434,7 +434,7 @@ const TimelineViewClient = ({
                             <Tooltip>
                               <TooltipTrigger asChild>
                                 <Link
-                                  href={`/projects/${projectId}/issues/${issue.id}`}
+                                  href={`/projects/${projectId}/project-manager/issues/${issue.id}`}
                                   className="absolute top-1.5 h-7 rounded flex items-center px-2 gap-1.5 text-xs text-white cursor-pointer hover:brightness-110 transition-all"
                                   style={{
                                     left: startPos,

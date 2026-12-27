@@ -57,3 +57,31 @@ export async function requireProjectAccess(
   }
   return access
 }
+
+/**
+ * What a person may do with a project's work:
+ * - read: any member
+ * - edit: create, change, move and assign tickets (everyone except viewers)
+ * - manage: change what is in the release or remove work (owner, admin or project manager)
+ */
+export type WorkPermission = 'read' | 'edit' | 'manage'
+
+export function canDoWork(access: Pick<ProjectAccess, 'role' | 'departmentRole'>, need: WorkPermission): boolean {
+  if (need === 'read') return true
+  const manages =
+    access.role === 'OWNER' || access.role === 'ADMIN' || access.departmentRole === 'PROJECT_MANAGER'
+  if (need === 'manage') return manages
+  return manages || access.role === 'MEMBER'
+}
+
+const WORK_REFUSALS: Record<Exclude<WorkPermission, 'read'>, string> = {
+  edit: 'Viewers can look at tickets but not change them',
+  manage: 'Only the project owner, an admin or the project manager can do this',
+}
+
+/** `requireProjectAccess` plus the work rule above. Throws AccessError when not allowed. */
+export async function requireWorkAccess(projectId: string, need: WorkPermission): Promise<ProjectAccess> {
+  const access = await requireProjectAccess(projectId)
+  if (need !== 'read' && !canDoWork(access, need)) throw new AccessError(WORK_REFUSALS[need], 'FORBIDDEN')
+  return access
+}

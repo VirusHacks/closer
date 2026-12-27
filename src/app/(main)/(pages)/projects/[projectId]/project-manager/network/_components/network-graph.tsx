@@ -20,8 +20,12 @@ import {
   formatMoney,
   formatPercent,
   INK,
-  RISK_COLOR,
 } from '@/app/(main)/(pages)/projects/[projectId]/project-manager/delivery-engine/_components/forecast/format'
+
+const GRAPH_COLOR = {
+  good: '#0aac23',
+  warning: '#fbb315',
+} as const
 
 export type GraphNodeKey =
   | 'ROUTER'
@@ -61,8 +65,8 @@ function toneBorder(tone: NetworkNodeData['tone'], selected: boolean, active: bo
 
 function toneDot(tone: NetworkNodeData['tone'], active: boolean): string {
   if (!active) return '#474747'
-  if (tone === 'good') return RISK_COLOR.good
-  if (tone === 'warning') return RISK_COLOR.warning
+  if (tone === 'good') return GRAPH_COLOR.good
+  if (tone === 'warning') return GRAPH_COLOR.warning
   if (tone === 'blue') return INK.series
   return '#efefef'
 }
@@ -278,13 +282,13 @@ export function NetworkGraph({
       }
     }
     const stanceColor = (stance: string | null) =>
-      stance === 'support' ? RISK_COLOR.good : stance === 'object' ? RISK_COLOR.warning : '#8a8a8a'
+      stance === 'support' ? GRAPH_COLOR.good : stance === 'object' ? GRAPH_COLOR.warning : '#8a8a8a'
 
     const expertRoles = ['COMMITMENT', 'QUALITY', 'CAPACITY', 'COST'] as const
     const builtEdges: Edge[] = [
       makeEdge('e-router-del', 'ROUTER', 'DELIVERY', Boolean(routedEv), routedEv ? `${routedEv.payload.signals.length} signals` : undefined),
       makeEdge('e-del-opt', 'DELIVERY', 'OPTIONS', Boolean(riskEv || optionEvs.length > 0), deliveryMetric ?? undefined, {
-        color: riskEv ? RISK_COLOR.warning : INK.series,
+        color: riskEv ? GRAPH_COLOR.warning : INK.series,
         zIndex: 1,
       }),
       // Options -> each consulted expert; each expert -> arbiter, coloured by its stance on the pick.
@@ -300,7 +304,7 @@ export function NetworkGraph({
       makeEdge('e-arb-pm', 'ARBITER', 'ROLE_PM', Boolean(arbiterEv), winnerShort ? `pick: ${winnerShort}` : undefined, {
         sourceHandle: 'bottom',
         targetHandle: 'top',
-        color: RISK_COLOR.good,
+        color: GRAPH_COLOR.good,
         zIndex: 1,
       }),
       makeEdge('e-opt-dev', 'OPTIONS', 'ROLE_DEVELOPERS', Boolean(workEv), devMetric ?? undefined, {
@@ -309,7 +313,7 @@ export function NetworkGraph({
       }),
       makeEdge('e-cost-fin', 'COST', 'ROLE_FINANCE', Boolean(costEv), undefined, { sourceHandle: 'bottom', targetHandle: 'top' }),
       makeEdge('e-commit-sales', 'COMMITMENT', 'ROLE_SALES', Boolean(commitEv), undefined, {
-        color: commitEv?.payload.targetAtRisk ? RISK_COLOR.warning : RISK_COLOR.good,
+        color: commitEv?.payload.targetAtRisk ? GRAPH_COLOR.warning : GRAPH_COLOR.good,
       }),
       makeEdge('e-status-exec', 'STATUS', 'ROLE_LEADERSHIP', Boolean(statusEv), undefined, {
         sourceHandle: 'bottom',

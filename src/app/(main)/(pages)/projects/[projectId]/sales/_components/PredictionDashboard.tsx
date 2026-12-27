@@ -5,7 +5,6 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Loader2, RefreshCw } from "lucide-react";
 import { useState } from "react";
-import ForecastMetricsCards from "./charts/prediction/ForecastMetricsCards";
 import RevenueForecastAreaChart from "./charts/prediction/RevenueForecastAreaChart";
 import AOVForecastLineChart from "./charts/prediction/AOVForecastLineChart";
 import OrdersForecastAreaChart from "./charts/prediction/OrdersForecastAreaChart";
@@ -94,9 +93,6 @@ export default function PredictionDashboard() {
           </Button>
         </div>
       </div>
-
-      {/* Forecast Metrics Cards */}
-      <ForecastMetricsCards />
 
       {/* Main Forecast Charts */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">

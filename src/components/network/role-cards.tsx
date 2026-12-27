@@ -47,8 +47,8 @@ export function DeveloperWorkChangedCard({
         <Link
           href={
             event
-              ? `/projects/${projectId}/project-manager/network?chain=${event.chainId}`
-              : `/projects/${projectId}/project-manager/network`
+              ? `/projects/${projectId}/project-manager/plan?chain=${event.chainId}`
+              : `/projects/${projectId}/project-manager/plan`
           }
           className="inline-flex items-center gap-1 text-xs text-[#7ab8ff] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#338ced]"
         >
@@ -174,8 +174,8 @@ export function FinanceCostCard({
         <Link
           href={
             event
-              ? `/projects/${projectId}/project-manager/network?chain=${event.chainId}`
-              : `/projects/${projectId}/project-manager/network`
+              ? `/projects/${projectId}/project-manager/plan?chain=${event.chainId}`
+              : `/projects/${projectId}/project-manager/plan`
           }
           className="inline-flex items-center gap-1 text-xs text-[#7ab8ff] hover:underline"
         >
@@ -283,8 +283,8 @@ export function SalesPromisesCard({
         <Link
           href={
             event
-              ? `/projects/${projectId}/project-manager/network?chain=${event.chainId}`
-              : `/projects/${projectId}/project-manager/network`
+              ? `/projects/${projectId}/project-manager/plan?chain=${event.chainId}`
+              : `/projects/${projectId}/project-manager/plan`
           }
           className="inline-flex items-center gap-1 text-xs text-[#7ab8ff] hover:underline"
         >
@@ -411,8 +411,8 @@ export function ExecutiveStatusCard({
         <Link
           href={
             event
-              ? `/projects/${projectId}/project-manager/network?chain=${event.chainId}`
-              : `/projects/${projectId}/project-manager/network`
+              ? `/projects/${projectId}/project-manager/plan?chain=${event.chainId}`
+              : `/projects/${projectId}/project-manager/plan`
           }
           className="inline-flex items-center gap-1 text-xs text-[#7ab8ff] hover:underline"
         >
@@ -486,7 +486,7 @@ export function ProjectNetworkWidget({
           </div>
         </div>
         <Link
-          href={`/projects/${projectId}/project-manager/network`}
+          href={`/projects/${projectId}/project-manager/plan`}
           className="inline-flex shrink-0 items-center gap-1 rounded-md border border-white/15 bg-[#0A0A0A] px-3 py-1.5 text-xs font-medium text-neutral-200 hover:bg-white/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#338ced]"
         >
           Open network

@@ -39,7 +39,7 @@ import {
   Eye,
 } from 'lucide-react'
 import { toast } from 'sonner'
-import { archiveIssue, changeIssueStatus } from '../_actions/issue-actions'
+import { archiveIssue, assignIssue, changeIssueStatus, type AssignablePerson } from '../_actions/issue-actions'
 import { useRouter } from 'next/navigation'
 import { IssueType, IssueStatus, IssuePriority } from '@/lib/types'
 
@@ -73,10 +73,10 @@ const statusLabels: Record<IssueStatus, string> = {
 }
 
 const statusColors: Record<IssueStatus, string> = {
-  TODO: 'bg-white/5 text-white opacity-40 font-light',
-  IN_PROGRESS: 'bg-white/10 text-white opacity-60 font-normal',
-  IN_REVIEW: 'bg-white/10 text-white opacity-80 font-semibold',
-  DONE: 'bg-white/15 text-white opacity-100 font-bold',
+  TODO: 'bg-white/5 text-white font-light',
+  IN_PROGRESS: 'bg-white/10 text-white font-normal',
+  IN_REVIEW: 'bg-white/10 text-white font-semibold',
+  DONE: 'bg-white/15 text-white font-bold',
 }
 
 type Props = {
@@ -96,6 +96,10 @@ type Props = {
     profileImage: string | null
   } | null
   subtaskCount?: number
+  inRecommendedPlan?: boolean
+  people?: AssignablePerson[]
+  canEdit?: boolean
+  canManage?: boolean
 }
 
 const IssueCard = ({
@@ -110,8 +114,22 @@ const IssueCard = ({
   projectKey,
   assignee,
   subtaskCount = 0,
+  inRecommendedPlan = false,
+  people = [],
+  canEdit = false,
+  canManage = false,
 }: Props) => {
   const router = useRouter()
+
+  const handleAssign = async (userId: string | null) => {
+    const result = await assignIssue(id, userId)
+    if (result.error) {
+      toast.error(result.error)
+    } else {
+      toast.success(result.message)
+      router.refresh()
+    }
+  }
 
   const handleArchive = async () => {
     const result = await archiveIssue(id)
@@ -136,13 +154,13 @@ const IssueCard = ({
   const issueKey = `${projectKey}-${number}`
 
   return (
-    <Card className="flex w-full items-center justify-between hover:border-primary/50 transition-colors">
-      <CardHeader className="flex flex-row items-center gap-4 flex-1">
+    <Card className="flex w-full flex-wrap items-center justify-between hover:border-primary/50 transition-colors sm:flex-nowrap">
+      <CardHeader className="flex min-w-0 basis-full flex-row items-center gap-4 space-y-0 p-4 sm:flex-1 sm:basis-0">
         <div className="flex items-center gap-3">
           {issueTypeIcons[type]}
         </div>
         <Link
-          href={`/projects/${projectId}/issues/${id}`}
+          href={`/projects/${projectId}/project-manager/issues/${id}`}
           className="flex-1 min-w-0"
         >
           <div className="flex items-center gap-2 flex-wrap">
@@ -164,17 +182,26 @@ const IssueCard = ({
         </Link>
       </CardHeader>
 
-      <div className="flex items-center gap-3 p-4">
+      <div className="flex w-full items-center justify-end gap-3 px-4 pb-3 sm:w-auto sm:py-4">
+        {inRecommendedPlan && (
+          <Link
+            href={`/projects/${projectId}/project-manager/plan`}
+            className="inline-flex min-h-[24px] items-center rounded-full border border-sky-400/40 bg-sky-500/15 px-2.5 py-0.5 text-xs font-medium text-sky-200 hover:bg-sky-500/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+          >
+            In recommended plan
+          </Link>
+        )}
         {/* Priority */}
         <div className="flex items-center" title={`Priority: ${priority}`}>
           {priorityIcons[priority]}
+          <span className="sr-only">Priority: {priority.toLowerCase()}</span>
         </div>
 
         {/* Status Badge */}
         <Badge variant="secondary" className={statusColors[status]}>
           <span className="flex items-center gap-1">
             {statusIcons[status]}
-            <span className="hidden sm:inline">{statusLabels[status]}</span>
+            <span>{statusLabels[status]}</span>
           </span>
         </Badge>
 
@@ -187,20 +214,41 @@ const IssueCard = ({
             </AvatarFallback>
           </Avatar>
         ) : (
-          <div className="h-7 w-7 rounded-full border-2 border-dashed border-muted-foreground/30" />
+          <span className="text-xs text-neutral-400">Unassigned</span>
         )}
 
         {/* Actions Menu */}
+        {canEdit && (
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button variant="ghost" size="icon">
               <MoreHorizontal className="h-4 w-4" />
-              <span className="sr-only">Open menu</span>
+              <span className="sr-only">Actions for {projectKey}-{number}</span>
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
             <DropdownMenuSub>
-              <DropdownMenuSubTrigger>Change Status</DropdownMenuSubTrigger>
+              <DropdownMenuSubTrigger>Assign to</DropdownMenuSubTrigger>
+              <DropdownMenuSubContent className="max-h-72 overflow-y-auto">
+                {people.map((p) => (
+                  <DropdownMenuItem
+                    key={p.userId}
+                    onClick={() => handleAssign(p.userId)}
+                    disabled={p.userId === assignee?.clerkId}
+                  >
+                    {p.name}
+                  </DropdownMenuItem>
+                ))}
+                {assignee && (
+                  <>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem onClick={() => handleAssign(null)}>Unassign</DropdownMenuItem>
+                  </>
+                )}
+              </DropdownMenuSubContent>
+            </DropdownMenuSub>
+            <DropdownMenuSub>
+              <DropdownMenuSubTrigger>Change status</DropdownMenuSubTrigger>
               <DropdownMenuSubContent>
                 {(Object.keys(statusLabels) as IssueStatus[]).map((s) => (
                   <DropdownMenuItem
@@ -216,16 +264,21 @@ const IssueCard = ({
                 ))}
               </DropdownMenuSubContent>
             </DropdownMenuSub>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem
-              onClick={handleArchive}
-              className="text-destructive"
-            >
-              <Archive className="mr-2 h-4 w-4" />
-              Archive
-            </DropdownMenuItem>
+            {canManage && (
+              <>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem
+                  onClick={handleArchive}
+                  className="text-destructive"
+                >
+                  <Archive className="mr-2 h-4 w-4" />
+                  Archive
+                </DropdownMenuItem>
+              </>
+            )}
           </DropdownMenuContent>
         </DropdownMenu>
+        )}
       </div>
     </Card>
   )

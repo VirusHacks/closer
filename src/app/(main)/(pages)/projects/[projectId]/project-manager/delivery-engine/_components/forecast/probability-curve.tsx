@@ -47,7 +47,7 @@ export function ProbabilityCurve({ forecast, height = 260 }: { forecast: Forecas
   const maxT = Math.max(data[data.length - 1].t, target ?? 0)
 
   return (
-    <figure aria-label={`Chance of finishing over time. 85% likely by ${formatDay(forecast.dates.p85, { year: true })}.`}>
+    <figure aria-label={`Chance of finishing over time. 85% of simulations finish by ${formatDay(forecast.dates.p85, { year: true })}.`}>
       <ResponsiveContainer width="100%" height={height}>
         <AreaChart data={data} margin={{ top: 28, right: 24, bottom: 4, left: 0 }}>
           <defs>

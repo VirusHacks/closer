@@ -117,7 +117,7 @@ const BacklogIssueCard = ({ issue, projectId, projectKey, isDragging }: Props) =
 
       {/* Title */}
       <Link
-        href={`/projects/${projectId}/issues/${issue.id}`}
+        href={`/projects/${projectId}/project-manager/issues/${issue.id}`}
         className="flex-1 text-sm font-medium truncate hover:text-primary transition-colors"
         onClick={(e) => e.stopPropagation()}
       >

@@ -67,7 +67,7 @@ The **Connections** page can link GitHub, Slack, Google, Notion and Discord. Non
 | Name | What it is |
 |---|---|
 | `FORECAST_SERVICE_URL` | A separate Python service used by the sales dashboard's revenue forecast and segmentation. |
-| `NEXT_PUBLIC_TAVUS_API_KEY`, `NEXT_PUBLIC_TAVUS_REPLICA_ID`, `NEXT_PUBLIC_TAVUS_PERSONA_ID` | The sales video assistant. The key is public by design of that prototype; leave it empty in production. |
+| `TAVUS_API_KEY`, `TAVUS_REPLICA_ID`, `TAVUS_PERSONA_ID` | Server-only keys for the sales video assistant (`/api/projects/[projectId]/sales/assistant`). Never use `NEXT_PUBLIC_` for the API key; if `NEXT_PUBLIC_TAVUS_API_KEY` was ever deployed, rotate it. |
 | `STRIPE_SECRET` | Billing. |
 
 ## Tests

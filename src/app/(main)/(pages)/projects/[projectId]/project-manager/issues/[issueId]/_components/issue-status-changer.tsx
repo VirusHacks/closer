@@ -29,10 +29,10 @@ const statusLabels: Record<IssueStatus, string> = {
 }
 
 const statusColors: Record<IssueStatus, string> = {
-  TODO: 'bg-white/5 hover:bg-white/10 text-white opacity-40 font-light',
-  IN_PROGRESS: 'bg-white/10 hover:bg-white/15 text-white opacity-60 font-normal',
-  IN_REVIEW: 'bg-white/10 hover:bg-white/15 text-white opacity-80 font-semibold',
-  DONE: 'bg-white/15 hover:bg-white/20 text-white opacity-100 font-bold',
+  TODO: 'bg-white/5 hover:bg-white/10 text-white font-light',
+  IN_PROGRESS: 'bg-white/10 hover:bg-white/15 text-white font-normal',
+  IN_REVIEW: 'bg-white/10 hover:bg-white/15 text-white font-semibold',
+  DONE: 'bg-white/15 hover:bg-white/20 text-white font-bold',
 }
 
 type Props = {

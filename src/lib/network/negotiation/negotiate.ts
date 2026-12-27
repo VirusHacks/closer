@@ -211,7 +211,7 @@ export function critiquePlan(role: ExpertRole, plan: Plan, ctx: NegotiationConte
         p >= 0.85
           ? `${formatDay(ctx.targetDate)} becomes safe to keep (${formatPercent(p)})`
           : `${formatDay(ctx.targetDate)} at ${formatPercent(p)}; safe to promise ${formatDay(plan.safeDateAfter)}`
-      const scopePart = cut ? `, but ${cut} of ${planned} planned tickets (${formatPercent(cutShare)}) slip to the next release` : ''
+      const scopePart = cut ? `, but ${cut} of ${planned} planned tickets (${Math.round(cutShare * 100)}%) slip to the next release` : ''
       const stance: Stance = cutShare > 0.3 ? 'object' : p >= 0.85 ? 'support' : p < 0.7 ? 'object' : 'neutral'
       return critique(plan, round, stance, score, `${datePart}${scopePart}.`)
     }

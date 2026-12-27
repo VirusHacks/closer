@@ -2,6 +2,8 @@ import React from 'react'
 import Link from 'next/link'
 import { ArrowUpRight, CalendarCheck, DollarSign, ListChecks, Target } from 'lucide-react'
 import type { StoredNetworkEvent } from '@/lib/network/events'
+import { classifyRiskBand, type NetworkRiskBand, RISK_BAND_LABEL } from '@/lib/network/constants'
+import { isForecastTuned, p85DateLabel } from '@/lib/evidence/tuning'
 import {
   daysBetween,
   formatDay,
@@ -25,18 +27,12 @@ type Props = {
   pendingDecisions: number
 }
 
-const BAND = {
-  safe: { label: 'On track', text: 'text-emerald-300', bar: 'bg-emerald-400' },
-  watch: { label: 'Watch', text: 'text-[#7ab8ff]', bar: 'bg-[#338ced]' },
-  at_risk: { label: 'At risk', text: 'text-amber-300', bar: 'bg-amber-400' },
+const BAND: Record<NetworkRiskBand | 'unknown', { label: string; text: string; bar: string }> = {
+  safe: { label: RISK_BAND_LABEL.safe, text: 'text-emerald-300', bar: 'bg-emerald-400' },
+  watch: { label: RISK_BAND_LABEL.watch, text: 'text-[#7ab8ff]', bar: 'bg-[#338ced]' },
+  at_risk: { label: RISK_BAND_LABEL.at_risk, text: 'text-amber-300', bar: 'bg-amber-400' },
+  unknown: { label: 'Not enough data', text: 'text-neutral-300', bar: 'bg-neutral-500' },
 } as const
-
-function bandFor(p: number | null): keyof typeof BAND {
-  if (p === null) return 'watch'
-  if (p >= 0.85) return 'safe'
-  if (p >= 0.7) return 'watch'
-  return 'at_risk'
-}
 
 function Tile({ icon: Icon, label, value, valueClass, note }: { icon: typeof Target; label: string; value: string; valueClass?: string; note: string }) {
   return (
@@ -72,7 +68,10 @@ export function ExecutiveSummary({ projectId, status, forecast, commitment, hist
   const safeDate = s?.safeDate ?? f?.p85Date ?? null
   const remaining = s?.remainingItems ?? f?.remainingItems ?? null
   const overBudget = s?.overBudgetProbability ?? f?.overBudgetProbability ?? null
-  const band = BAND[s?.riskBand ?? f?.riskBand ?? bandFor(onTime)]
+  const resolvedBand = classifyRiskBand(onTime)
+  const band = BAND[resolvedBand ?? 'unknown']
+  const tuned = isForecastTuned(f?.calibrationApplied)
+  const p85Title = p85DateLabel(tuned)
   const gap = target && safeDate ? daysBetween(target, safeDate) : null
 
   const points = [...history].reverse().filter((e) => e.payload.onTimeProbability !== null)
@@ -89,16 +88,16 @@ export function ExecutiveSummary({ projectId, status, forecast, commitment, hist
         />
         <Tile
           icon={CalendarCheck}
-          label="Safe date"
-          value={safeDate ? formatDay(safeDate) : '—'}
+          label={p85Title}
+          value={safeDate ? formatDay(safeDate) : 'Not known'}
           note={
             gap === null
               ? '85% of simulated futures finish by then'
               : gap > 0
-                ? `${gap} day${gap === 1 ? '' : 's'} after the promise · 85% likely`
+                ? `${gap} day${gap === 1 ? '' : 's'} after the promise`
                 : gap < 0
-                  ? `${-gap} day${gap === -1 ? '' : 's'} before the promise · 85% likely`
-                  : 'Same day as the promise · 85% likely'
+                  ? `${-gap} day${gap === -1 ? '' : 's'} before the promise`
+                  : 'Same day as the promise'
           }
         />
         <Tile
@@ -132,7 +131,7 @@ export function ExecutiveSummary({ projectId, status, forecast, commitment, hist
                 return (
                   <li key={e.id} className="flex h-full max-w-12 flex-1 flex-col items-center justify-end gap-1" title={`${new Date(e.createdAt).toLocaleString()}: ${formatPercent(p)}`}>
                     <span className="text-[10px] tabular-nums text-neutral-400">{formatPercent(p)}</span>
-                    <span className={cn('w-full rounded-t', BAND[bandFor(p)].bar)} style={{ height: `${Math.max(4, p * 100)}%` }} />
+                    <span className={cn('w-full rounded-t', BAND[classifyRiskBand(p) ?? 'unknown'].bar)} style={{ height: `${Math.max(4, p * 100)}%` }} />
                   </li>
                 )
               })}
@@ -150,7 +149,7 @@ export function ExecutiveSummary({ projectId, status, forecast, commitment, hist
                     <span className="block truncate text-white">{c.title}</span>
                     <span className="text-xs text-neutral-400">To {c.committedTo} · {formatDay(c.committedDate)}</span>
                   </span>
-                  <span className={cn('shrink-0 font-semibold tabular-nums', BAND[bandFor(c.onTimeProbability)].text)}>
+                  <span className={cn('shrink-0 font-semibold tabular-nums', BAND[classifyRiskBand(c.onTimeProbability) ?? 'unknown'].text)}>
                     {formatPercent(c.onTimeProbability)}
                   </span>
                 </li>

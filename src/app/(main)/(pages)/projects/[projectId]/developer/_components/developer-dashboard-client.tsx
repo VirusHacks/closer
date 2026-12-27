@@ -44,15 +44,8 @@ import GitHubCommitsList from './github-commits-list'
 import { getProjectGitHubIssues } from '@/app/(main)/(pages)/projects/_actions/project-github-actions'
 import { getRecentlyUpdatedIssues } from '../_actions/developer-actions'
 
-// New dashboard components
-import DeveloperVelocityCard from './developer-velocity-card'
-import CodeQualityMetricsCard from './code-quality-metrics-card'
-import FocusTimeCard from './focus-time-card'
-import BlockersWaitingCard from './blockers-waiting-card'
 import AttentionFeedCard from './attention-feed-card'
 import PRReviewHealthCard from './pr-review-health-card'
-import TestBuildStatusCard from './test-build-status-card'
-import DeploymentPipelineCard from './deployment-pipeline-card'
 
 // ==========================================
 // TYPES
@@ -143,14 +136,8 @@ type Props = {
   allProjectIssues: DevIssue[]
   stats: DevStats
   allowedTransitions: Record<string, string[]>
-  velocityData: any
-  codeQualityData: any
-  focusTimeData: any
-  blockersData: any
   attentionData: any
   prsData: any
-  buildsData: any
-  deploymentData: any
 }
 
 // ==========================================
@@ -283,14 +270,8 @@ export default function DeveloperDashboardClient({
   allProjectIssues,
   stats,
   allowedTransitions,
-  velocityData,
-  codeQualityData,
-  focusTimeData,
-  blockersData,
   attentionData,
   prsData,
-  buildsData,
-  deploymentData,
 }: Props) {
   const router = useRouter()
   const [view, setView] = useState<'board' | 'list'>('board')
@@ -315,7 +296,7 @@ export default function DeveloperDashboardClient({
   const [autoUpdateNotifications, setAutoUpdateNotifications] = useState<AutoUpdateNotification[]>([])
   const [showAutoUpdateBanner, setShowAutoUpdateBanner] = useState(false)
   const knownIssueVersions = useRef<Map<string, string>>(new Map())
-  const pollIntervalRef = useRef<NodeJS.Timeout | null>(null)
+  const pollIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null)
 
   // Initialize known issue versions from SSR data
   useEffect(() => {
@@ -462,29 +443,9 @@ export default function DeveloperDashboardClient({
           
           {showDashboard && (
             <div className="px-6 pb-6 space-y-6">
-              {/* Hero Section: Velocity */}
-              <DeveloperVelocityCard
-                data={velocityData}
-                projectKey={projectKey}
-              />
-
-              {/* Tier 2: Key Metrics (2 columns) */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <CodeQualityMetricsCard data={codeQualityData} />
-                <FocusTimeCard data={focusTimeData} />
-              </div>
-
-              {/* Tier 3: Attention Management (2 columns) */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <BlockersWaitingCard data={blockersData} projectKey={projectKey} />
                 <AttentionFeedCard data={attentionData} projectKey={projectKey} />
-              </div>
-
-              {/* Tier 4: Insights (3 columns) */}
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                 <PRReviewHealthCard data={prsData} />
-                <TestBuildStatusCard data={buildsData} />
-                <DeploymentPipelineCard data={deploymentData} />
               </div>
             </div>
           )}
@@ -740,8 +701,6 @@ export default function DeveloperDashboardClient({
                   projectId={projectId}
                   projectKey={projectKey}
                   allowedTransitions={allowedTransitions}
-                  onSelectIssue={handleSelectIssue}
-                  selectedIssueId={selectedIssueId}
                 />
               ) : (
                 /* List View */

@@ -57,9 +57,11 @@ function assertCanWriteNetwork(access: ProjectAccess): void {
 
 function revalidateProjectRolePages(projectId: string): void {
   revalidatePath(`/projects/${projectId}/project-manager`)
+  revalidatePath(`/projects/${projectId}/project-manager/plan`)
   revalidatePath(`/projects/${projectId}/project-manager/network`)
   revalidatePath(`/projects/${projectId}/project-manager/delivery-engine`)
   revalidatePath(`/projects/${projectId}/developer`)
+  revalidatePath(`/projects/${projectId}/qa-tester`)
   revalidatePath(`/projects/${projectId}/finance`)
   revalidatePath(`/projects/${projectId}/sales`)
   revalidatePath(`/projects/${projectId}/executives`)
@@ -137,7 +139,14 @@ export async function approveDecisionAction(
   projectId: string,
   decisionId: string,
   note?: string
-): Promise<ActionResult<{ snapshot: NetworkSnapshot; followUpChainId: string | null }>> {
+): Promise<
+  ActionResult<{
+    snapshot: NetworkSnapshot
+    followUpChainId: string | null
+    workSummary: string | null
+    onTimeAfter: number | null
+  }>
+> {
   try {
     const pid = ProjectIdSchema.parse(projectId)
     const did = DecisionIdSchema.parse(decisionId)
@@ -151,10 +160,19 @@ export async function approveDecisionAction(
     const snapshot = await getNetworkSnapshot(pid, targetChainId)
     revalidateProjectRolePages(pid)
 
+    const workEvent = result.actionEvents.find((e) => e.type === 'WORK_CHANGED')
+    const workSummary = workEvent ? (workEvent.payload as { summary?: string }).summary ?? null : null
+    const followUpForecast = result.followUpChain?.events.find((e) => e.type === 'FORECAST_UPDATED')
+    const onTimeAfter = followUpForecast
+      ? (followUpForecast.payload as { onTimeProbability?: number | null }).onTimeProbability ?? null
+      : null
+
     return {
       success: true,
       snapshot,
       followUpChainId: result.followUpChain?.chainId ?? null,
+      workSummary,
+      onTimeAfter,
     }
   } catch (error) {
     return fail(error, 'approveDecisionAction')

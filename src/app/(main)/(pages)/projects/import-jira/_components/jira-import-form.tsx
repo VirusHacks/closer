@@ -96,7 +96,7 @@ export function JiraImportForm() {
         setError(res.error)
         return
       }
-      router.push(`/projects/${res.projectId}/project-manager/network`)
+      router.push(`/projects/${res.projectId}/project-manager/plan`)
     })
   }
 
