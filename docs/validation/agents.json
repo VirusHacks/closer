@@ -1,0 +1,498 @@
+{
+ "generatedAt": "2026-12-29",
+ "summary": {
+  "planned": 20,
+  "compared": 16,
+  "simplestDropsProtected": 15,
+  "simplestDropsBug": 15,
+  "protectedDroppedTotal": 114,
+  "bugsDroppedTotal": 114,
+  "pickDropsProtected": 0,
+  "pickDiffers": 15,
+  "objectionRemains": 12,
+  "samePickOnRerun": 17,
+  "withPick": 17
+ },
+ "demo": {
+  "name": "KAFKA 3.6.0",
+  "status": "ok",
+  "fetched": 615,
+  "open": 57,
+  "odds": 0.442,
+  "calibrated": false,
+  "simplest": {
+   "name": "Move 15 lowest-priority items to a later phase",
+   "cut": 15,
+   "bugs": 6,
+   "protected": 6
+  },
+  "pick": {
+   "name": "Move 18 lower-priority items (reaches 91%)",
+   "id": "counter-delivery-safe-18",
+   "proposedBy": "DELIVERY",
+   "objections": [
+    "COMMITMENT"
+   ],
+   "cut": 18,
+   "bugs": 0,
+   "protected": 0
+  },
+  "same": true
+ },
+ "replays": [
+  {
+   "name": "SPARK 4.2.0",
+   "status": "ok",
+   "fetched": 5000,
+   "open": 44,
+   "odds": 0.343,
+   "calibrated": true,
+   "simplest": {
+    "name": "Move 7 lowest-priority items to a later phase",
+    "cut": 7,
+    "bugs": 2,
+    "protected": 2
+   },
+   "pick": {
+    "name": "Move 7 lower-priority items, keep bugs and high-priority work",
+    "id": "counter-quality-7-7",
+    "proposedBy": "QUALITY",
+    "objections": [
+     "DELIVERY",
+     "COMMITMENT"
+    ],
+    "cut": 7,
+    "bugs": 0,
+    "protected": 0
+   },
+   "same": true
+  },
+  {
+   "name": "HIVE 4.1.0",
+   "status": "ok",
+   "fetched": 1179,
+   "open": 205,
+   "odds": 0.58,
+   "calibrated": false,
+   "simplest": {
+    "name": "Move 10 lowest-priority items to a later phase",
+    "cut": 10,
+    "bugs": 6,
+    "protected": 6
+   },
+   "pick": {
+    "name": "Add one developer",
+    "id": "add-person",
+    "proposedBy": "OPTIONS",
+    "objections": [
+     "COST"
+    ],
+    "cut": 0,
+    "bugs": 0,
+    "protected": 0
+   },
+   "same": true
+  },
+  {
+   "name": "HADOOP 3.4.0",
+   "status": "ok",
+   "fetched": 1471,
+   "open": 66,
+   "odds": 0.093,
+   "calibrated": true,
+   "simplest": {
+    "name": "Move 19 lowest-priority items to a later phase",
+    "cut": 19,
+    "bugs": 3,
+    "protected": 3
+   },
+   "pick": {
+    "name": "Move 19 lower-priority items, keep bugs and high-priority work",
+    "id": "counter-quality-19-19",
+    "proposedBy": "QUALITY",
+    "objections": [
+     "DELIVERY",
+     "COMMITMENT"
+    ],
+    "cut": 19,
+    "bugs": 0,
+    "protected": 0
+   },
+   "same": true
+  },
+  {
+   "name": "CAMEL 4.23.0",
+   "status": "ok",
+   "fetched": 1973,
+   "open": 369,
+   "odds": 0.57,
+   "calibrated": false,
+   "simplest": {
+    "name": "Move 87 lowest-priority items to a later phase",
+    "cut": 87,
+    "bugs": 48,
+    "protected": 48
+   },
+   "pick": {
+    "name": "Move 130 lower-priority items (reaches 91%)",
+    "id": "counter-delivery-safe-130",
+    "proposedBy": "DELIVERY",
+    "objections": [
+     "COMMITMENT"
+    ],
+    "cut": 130,
+    "bugs": 0,
+    "protected": 0
+   },
+   "same": true
+  },
+  {
+   "name": "IGNITE 3.1",
+   "status": "failed",
+   "error": "PrismaClientKnownRequestError: \nInvalid `db.project.create()` invocation in\nsrc/lib/integrations/jira/sync.ts:979:36\n\n  976     ? replayShiftedTo.getTime() - r"
+  },
+  {
+   "name": "SPARK 4.3.0",
+   "status": "ok",
+   "fetched": 4823,
+   "open": 97,
+   "odds": 0.503,
+   "calibrated": false,
+   "simplest": {
+    "name": "Move 41 lowest-priority items to a later phase",
+    "cut": 41,
+    "bugs": 10,
+    "protected": 10
+   },
+   "pick": {
+    "name": "Move 44 lower-priority items (reaches 86%)",
+    "id": "counter-delivery-safe-44",
+    "proposedBy": "DELIVERY",
+    "objections": [
+     "COMMITMENT"
+    ],
+    "cut": 44,
+    "bugs": 0,
+    "protected": 0
+   },
+   "same": true
+  },
+  {
+   "name": "HIVE 4.2.0",
+   "status": "ok",
+   "fetched": 1053,
+   "open": 80,
+   "odds": 0.36,
+   "calibrated": false,
+   "simplest": {
+    "name": "Move 18 lowest-priority items to a later phase",
+    "cut": 18,
+    "bugs": 10,
+    "protected": 10
+   },
+   "pick": {
+    "name": "Move 24 lower-priority items (reaches 91%)",
+    "id": "counter-delivery-safe-24",
+    "proposedBy": "DELIVERY",
+    "objections": [],
+    "cut": 24,
+    "bugs": 0,
+    "protected": 0
+   },
+   "same": true
+  },
+  {
+   "name": "HADOOP 3.5.0",
+   "status": "ok",
+   "fetched": 1825,
+   "open": 16,
+   "odds": 0.155,
+   "calibrated": true,
+   "simplest": {
+    "name": "Move 4 lowest-priority items to a later phase",
+    "cut": 4,
+    "bugs": 1,
+    "protected": 1
+   },
+   "pick": {
+    "name": "Move 4 lower-priority items, keep bugs and high-priority work",
+    "id": "counter-quality-4-4",
+    "proposedBy": "QUALITY",
+    "objections": [
+     "DELIVERY",
+     "COMMITMENT"
+    ],
+    "cut": 4,
+    "bugs": 0,
+    "protected": 0
+   },
+   "same": true
+  },
+  {
+   "name": "CAMEL 4.24.0",
+   "status": "failed",
+   "error": "PrismaClientKnownRequestError: \nInvalid `db.issueStatusChange.createMany()` invocation in\nsrc/lib/integrations/jira/sync.ts:812:30\n\n  809     });\n  810   }\n  8"
+  },
+  {
+   "name": "IGNITE 2.18",
+   "status": "ok",
+   "fetched": 1992,
+   "open": 73,
+   "odds": 0.485,
+   "calibrated": false,
+   "simplest": {
+    "name": "Move 11 lowest-priority items to a later phase",
+    "cut": 11,
+    "bugs": 1,
+    "protected": 1
+   },
+   "pick": {
+    "name": "Move 14 lower-priority items (reaches 88%)",
+    "id": "counter-delivery-safe-14",
+    "proposedBy": "DELIVERY",
+    "objections": [],
+    "cut": 14,
+    "bugs": 0,
+    "protected": 0
+   },
+   "same": true
+  },
+  {
+   "name": "FLINK kafka-5.1.0",
+   "status": "ok",
+   "fetched": 556,
+   "open": 6,
+   "odds": 0,
+   "calibrated": true,
+   "simplest": {
+    "name": "Move 5 lowest-priority items to a later phase",
+    "cut": 5,
+    "bugs": 3,
+    "protected": 3
+   },
+   "pick": {
+    "name": "Move 2 lower-priority items, keep bugs and high-priority work",
+    "id": "counter-quality-2-2",
+    "proposedBy": "QUALITY",
+    "objections": [
+     "DELIVERY",
+     "COMMITMENT"
+    ],
+    "cut": 2,
+    "bugs": 0,
+    "protected": 0
+   },
+   "same": true
+  },
+  {
+   "name": "HBASE 2.6.0",
+   "status": "ok",
+   "fetched": 1627,
+   "open": 22,
+   "odds": 0.015,
+   "calibrated": true,
+   "simplest": {
+    "name": "Move 6 lowest-priority items to a later phase",
+    "cut": 6,
+    "bugs": 2,
+    "protected": 2
+   },
+   "pick": {
+    "name": "Move 6 lower-priority items, keep bugs and high-priority work",
+    "id": "counter-quality-6-6",
+    "proposedBy": "QUALITY",
+    "objections": [
+     "DELIVERY",
+     "COMMITMENT"
+    ],
+    "cut": 6,
+    "bugs": 0,
+    "protected": 0
+   },
+   "same": true
+  },
+  {
+   "name": "NIFI 2.12.0",
+   "status": "ok",
+   "fetched": 424,
+   "open": 83,
+   "odds": 0.582,
+   "calibrated": false,
+   "simplest": {
+    "name": "Move 10 lowest-priority items to a later phase",
+    "cut": 10,
+    "bugs": 8,
+    "protected": 8
+   },
+   "pick": {
+    "name": "Move 13 lower-priority items (reaches 87%)",
+    "id": "counter-delivery-safe-13",
+    "proposedBy": "DELIVERY",
+    "objections": [],
+    "cut": 13,
+    "bugs": 0,
+    "protected": 0
+   },
+   "same": true
+  },
+  {
+   "name": "SOLR 9.11",
+   "status": "ok",
+   "fetched": 735,
+   "open": 63,
+   "odds": 0.13,
+   "calibrated": true,
+   "simplest": {
+    "name": "Move 15 lowest-priority items to a later phase",
+    "cut": 15,
+    "bugs": 6,
+    "protected": 6
+   },
+   "pick": {
+    "name": "Move 15 lower-priority items, keep bugs and high-priority work",
+    "id": "counter-quality-15-15",
+    "proposedBy": "QUALITY",
+    "objections": [
+     "DELIVERY",
+     "COMMITMENT"
+    ],
+    "cut": 15,
+    "bugs": 0,
+    "protected": 0
+   },
+   "same": true
+  },
+  {
+   "name": "ZOOKEEPER 3.8.0",
+   "status": "ok",
+   "fetched": 289,
+   "open": 31,
+   "odds": 0.201,
+   "calibrated": true,
+   "simplest": {
+    "name": "Move 2 lowest-priority items to a later phase",
+    "cut": 2,
+    "bugs": 0,
+    "protected": 0
+   },
+   "pick": {
+    "name": "Move 2 lowest-priority items to a later phase",
+    "id": "cut-to-target",
+    "proposedBy": "OPTIONS",
+    "objections": [
+     "DELIVERY",
+     "COMMITMENT"
+    ],
+    "cut": 2,
+    "bugs": 0,
+    "protected": 0
+   },
+   "same": true
+  },
+  {
+   "name": "FLINK 2.4.0",
+   "status": "ok",
+   "fetched": 990,
+   "open": 20,
+   "odds": 0.225,
+   "calibrated": true,
+   "simplest": {
+    "name": "Move 8 lowest-priority items to a later phase",
+    "cut": 8,
+    "bugs": 4,
+    "protected": 4
+   },
+   "pick": {
+    "name": "Move 7 lower-priority items, keep bugs and high-priority work",
+    "id": "counter-quality-7-7",
+    "proposedBy": "QUALITY",
+    "objections": [
+     "DELIVERY",
+     "COMMITMENT"
+    ],
+    "cut": 7,
+    "bugs": 0,
+    "protected": 0
+   },
+   "same": true
+  },
+  {
+   "name": "HBASE 3.0.0",
+   "status": "failed",
+   "error": "Error: No completed issues in 3.0.0 to replay"
+  },
+  {
+   "name": "NIFI 2.13.0",
+   "status": "ok",
+   "fetched": 477,
+   "open": 122,
+   "odds": 0.477,
+   "calibrated": false,
+   "simplest": {
+    "name": "Move 17 lowest-priority items to a later phase",
+    "cut": 17,
+    "bugs": 6,
+    "protected": 6
+   },
+   "pick": {
+    "name": "Move 20 lower-priority items (reaches 87%)",
+    "id": "counter-delivery-safe-20",
+    "proposedBy": "DELIVERY",
+    "objections": [],
+    "cut": 20,
+    "bugs": 0,
+    "protected": 0
+   },
+   "same": true
+  },
+  {
+   "name": "SOLR 10.1",
+   "status": "ok",
+   "fetched": 921,
+   "open": 14,
+   "odds": 0.119,
+   "calibrated": true,
+   "simplest": {
+    "name": "Move 10 lowest-priority items to a later phase",
+    "cut": 10,
+    "bugs": 4,
+    "protected": 4
+   },
+   "pick": {
+    "name": "Move 7 lower-priority items, keep bugs and high-priority work",
+    "id": "counter-quality-7-7",
+    "proposedBy": "QUALITY",
+    "objections": [
+     "DELIVERY",
+     "COMMITMENT"
+    ],
+    "cut": 7,
+    "bugs": 0,
+    "protected": 0
+   },
+   "same": true
+  },
+  {
+   "name": "ZOOKEEPER 3.9.0",
+   "status": "no simple cut to compare",
+   "fetched": 371,
+   "open": 3,
+   "odds": 0.065,
+   "calibrated": true,
+   "simplest": null,
+   "pick": {
+    "name": "Move 2 lower-priority items (reaches 28%)",
+    "id": "counter-delivery-safe-2",
+    "proposedBy": "DELIVERY",
+    "objections": [
+     "DELIVERY",
+     "COMMITMENT"
+    ],
+    "cut": 2,
+    "bugs": 0,
+    "protected": 0
+   },
+   "same": true
+  }
+ ]
+}

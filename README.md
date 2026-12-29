@@ -8,7 +8,7 @@
 
 [![Jan 22 has a 42% chance; safe date Jan 31. Four agents check every plan and the arbiter recommends moving 18 low-priority tickets](docs/images/odds-and-agents.png)](docs/images/odds-and-agents.png)
 
-*Screenshots are frames from the demo film, a replay of the Apache Kafka 3.6 release from its public Jira. Some screens still say "Commando", the product Closer was split from.*
+*Screenshots are frames from the demo film, a replay of the Apache Kafka 3.6 release from its public Jira. The tickets and their history are real; the promised date is calculated, and the team, pay rates and budget are examples. The role pages have been redesigned since, and the film and some screens still say "Commando", the product Closer was split from.*
 
 ## Closer in 60 seconds
 
@@ -35,20 +35,20 @@ In the film: Apache Kafka, 615 issues, with no sign-in because the project is pu
 
 ### 2. Get the real odds
 
-**Manager → Forecast.** Closer plays out the rest of the release 10,000 times, each week drawn from a real week of this team's pace. The team promised January 22: a **42% chance**. Half the futures finish by January 23; 85% by **January 31**, the date you can safely promise.
+**Manager → Plan.** Closer plays out the rest of the release 10,000 times, each week drawn from a real week of this team's pace. In the replay, the promised date is January 22 (work left divided by average pace, the way a spreadsheet would set it; Kafka never announced it). It has a **42% chance**. Half the futures finish by January 23; 85% finish by **January 31**, the date Closer suggests promising instead.
 
 [![Delivery forecast: 85% likely by Jan 31; the promised Jan 22 has a 42% chance](docs/images/delivery-forecast.png)](docs/images/delivery-forecast.png)
 
 ### 3. Let the agents argue
 
-**Manager → Agents → Run check now.** Each agent protects one thing and cites only forecast numbers or the project's own tickets:
+**Manager → Home → Check now**, then open **Plan**. Each agent protects one thing and cites only forecast numbers or the project's own tickets:
 
 - **Quality** protects bugs and important work. Cutting the 15 lowest-priority tickets would drop 6 real bugs, so it proposes a cut that keeps them.
 - **Cost** protects the budget. Adding a developer costs about $10.6k more and raises the chance of going over budget from 54% to 78%.
 - **Capacity** protects the people. With about 5 weeks left, a new hire needs about 4 weeks to ramp up.
 - **Commitment** protects what was promised: the date *and* the planned scope.
 
-The arbiter weighs them and recommends **moving 18 low-priority tickets, keeping every bug: 89% for January 22, and it saves $22.2k.** Commitment still objects, and you can see why: 18 of 57 planned tickets (32%) slip to the next release.
+The arbiter weighs them and recommends **moving 18 low-priority tickets, keeping every bug: 89% for January 22.** It also costs less in the model, using the example pay rates. Commitment still objects, and you can see why: 18 of 57 planned tickets (32%) slip to the next release.
 
 [![The arbiter's ranking of all plans with each agent's support and objections, and the plans waiting for approval](docs/images/arbiter-and-approvals.png)](docs/images/arbiter-and-approvals.png)
 
@@ -87,7 +87,7 @@ Each decision you approve or reject also teaches the arbiter whose advice you te
 
 Every displayed number opens a one-click receipt (**How we know**) showing its meaning, inputs, method, age and limits. Missing inputs say so explicitly instead of showing zero. Anyone on the project can switch **View as** to read another role's layout; only the owner, an admin or the project manager can run checks and approve plans.
 
-**How it really ended.** The plan said January 22. Kafka 3.6 shipped on February 3, twelve days late. Closer's safe date was January 31, and it raised the alarm a month early.
+**How it really ended.** With dates shifted, Kafka 3.6 shipped on February 3: 12 days after the calculated date, and 3 days after Closer's 85% date of January 31. That is a useful early warning, but still a miss. The replay is also easier than real life: it uses the release's final ticket list, and 20 of the 57 open tickets had not been created yet at the halfway point. The forecast was not yet tuned to this team, which the app says on screen. Dates and odds shift slightly with the day you run it.
 
 ## How Closer works
 
@@ -107,14 +107,14 @@ More: [Architecture](docs/architecture.md) · [Agent network in depth](docs/agen
 
 ## How accurate is it
 
-We backtested the forecaster on 133 closed milestones from 10 open-source GitHub projects (pandas, scikit-learn, grafana and others), forecasting at 25%, 50% and 75% of each milestone's life with only what was known then. Full results: [docs/forecast-calibration.md](docs/forecast-calibration.md).
+We backtested the forecaster on 133 closed milestones from 10 open-source GitHub projects (pandas, scikit-learn, grafana and others), forecasting at 25%, 50% and 75% of each milestone's life with only what was known then. Across all 301 forecasts, dates called "85% likely" were met just 45% of the time, so we added self-calibration. The table compares both methods on the 131 forecasts, from 58 milestones, that had enough earlier history to learn from. Full results: [docs/forecast-calibration.md](docs/forecast-calibration.md).
 
 | Method | Forecasts | Date called "85% likely" was met |
 |---|---|---|
 | Steady pace (a simple average) | 131 | 55% |
 | Self-calibrated on the team's own finished milestones | 131 | **82%** |
 
-The self-calibration only uses milestones that had finished before each forecast. Until a team has two or more finished sprints in Closer, the forecast says it is not yet calibrated and its odds may be optimistic.
+The self-calibration only uses milestones that had finished before each forecast. It makes the range more honest, not the middle estimate sharper: the median error of the 50% date went from 66% to 70%. The method was developed on this same data, so we then tested it on fresh projects: 189 forecasts on 63 finished releases of 8 Apache projects, with the rules written first. Dates called "85% likely" were met **77%** of the time, against 20% for the simulation alone and 24% for work left divided by average pace. Full results: [docs/validation](docs/validation/README.md). Until a team has two or more finished sprints in Closer, the forecast says it is not yet calibrated and its odds may be optimistic.
 
 ## Run it locally
 
@@ -142,7 +142,7 @@ npx tsc --noEmit               # type check
 - **The money is a model.** Costs come from the hourly rate and budget you enter, not from payroll or invoices.
 - **Write-back changes only fixVersions**, only after you approve, and only with a Jira token that has edit rights.
 - **Sales pages** (customers, orders, revenue, the assistant) are earlier prototypes and are not part of the flow above. The revenue forecast and segmentation need a separate Python service (`FORECAST_SERVICE_URL`).
-- **The executive page reads the latest check.** Its numbers appear after the project manager runs **Run check now** once, and refresh with each check.
+- **The executive page reads the latest check.** Its numbers appear after the project manager runs **Check now** once, and refresh with each check.
 
 ## Sister project
 

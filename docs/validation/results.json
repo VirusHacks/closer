@@ -1,0 +1,2026 @@
+{
+ "generatedAt": "2026-12-29T04:23:58.946Z",
+ "allForecasts": {
+  "points": 284,
+  "milestones": 96,
+  "coverage": {
+   "p50": 0.10211267605633803,
+   "p85": 0.20774647887323944,
+   "p95": 0.30985915492957744
+  },
+  "medianAbsoluteP50Error": 0.6761756683752124,
+  "verdict": "OPTIMISTIC"
+ },
+ "compared": {
+  "n": 189,
+  "spreadsheet": 0.24338624338624337,
+  "steady85": 0.19576719576719576,
+  "closer85": 0.7724867724867724,
+  "releases": 63,
+  "projects": 8
+ },
+ "interval95": {
+  "spreadsheet": [
+   0.07729468599033816,
+   0.40606060606060607
+  ],
+  "steady85": [
+   0.06280193236714976,
+   0.35714285714285715
+  ],
+  "closer85": [
+   0.6974358974358974,
+   0.8387096774193549
+  ]
+ },
+ "coverage": {
+  "steady": {
+   "p50": 0.1111111111111111,
+   "p85": 0.19576719576719576,
+   "p95": 0.30158730158730157
+  },
+  "closer": {
+   "p50": 0.41798941798941797,
+   "p85": 0.7724867724867724,
+   "p95": 0.8994708994708994
+  }
+ },
+ "medianP50Error": {
+  "steady": 0.6844233899487983,
+  "closer": 0.3810044179077369
+ },
+ "byProject": [
+  {
+   "project": "SPARK",
+   "releases": 12,
+   "n": 27,
+   "spreadsheet": 0,
+   "steady85": 0,
+   "closer85": 0.6296296296296297
+  },
+  {
+   "project": "FLINK",
+   "releases": 8,
+   "n": 15,
+   "spreadsheet": 0.4666666666666667,
+   "steady85": 0.6,
+   "closer85": 0.8666666666666667
+  },
+  {
+   "project": "HIVE",
+   "releases": 4,
+   "n": 0,
+   "spreadsheet": 0,
+   "steady85": 0,
+   "closer85": 0
+  },
+  {
+   "project": "HBASE",
+   "releases": 12,
+   "n": 27,
+   "spreadsheet": 0,
+   "steady85": 0.037037037037037035,
+   "closer85": 0.8888888888888888
+  },
+  {
+   "project": "HADOOP",
+   "releases": 6,
+   "n": 9,
+   "spreadsheet": 0,
+   "steady85": 0,
+   "closer85": 0.5555555555555556
+  },
+  {
+   "project": "NIFI",
+   "releases": 13,
+   "n": 27,
+   "spreadsheet": 0.4074074074074074,
+   "steady85": 0.1111111111111111,
+   "closer85": 0.7777777777777778
+  },
+  {
+   "project": "CAMEL",
+   "releases": 12,
+   "n": 24,
+   "spreadsheet": 0.5833333333333334,
+   "steady85": 0.20833333333333334,
+   "closer85": 0.6666666666666666
+  },
+  {
+   "project": "SOLR",
+   "releases": 13,
+   "n": 30,
+   "spreadsheet": 0.4,
+   "steady85": 0.5333333333333333,
+   "closer85": 0.8666666666666667
+  },
+  {
+   "project": "IGNITE",
+   "releases": 13,
+   "n": 30,
+   "spreadsheet": 0.06666666666666667,
+   "steady85": 0.1,
+   "closer85": 0.8
+  },
+  {
+   "project": "ZOOKEEPER",
+   "releases": 3,
+   "n": 0,
+   "spreadsheet": 0,
+   "steady85": 0,
+   "closer85": 0
+  }
+ ],
+ "forecasts": [
+  {
+   "release": "SPARK 3.1.0",
+   "checkpoint": "2020-08-21T06:00:00.000Z",
+   "remaining": 116,
+   "actualWeeks": 27.535714285714285,
+   "spreadsheetWeeks": 3.437037037037037,
+   "steady85": 4.368421052631579,
+   "closer50": 16.714545519452088,
+   "closer85": 36.33369678412154
+  },
+  {
+   "release": "SPARK 3.1.0",
+   "checkpoint": "2020-10-24T12:00:00.000Z",
+   "remaining": 91,
+   "actualWeeks": 18.357142857142858,
+   "spreadsheetWeeks": 2.410596026490066,
+   "steady85": 2.657142857142857,
+   "closer50": 12.219181328978433,
+   "closer85": 26.56177691703431
+  },
+  {
+   "release": "SPARK 3.1.0",
+   "checkpoint": "2020-12-27T18:00:00.000Z",
+   "remaining": 16,
+   "actualWeeks": 9.178571428571429,
+   "spreadsheetWeeks": 0.3847695390781563,
+   "steady85": 0.5333333333333333,
+   "closer50": 1.7681502698263365,
+   "closer85": 3.8435646184855847
+  },
+  {
+   "release": "SPARK 3.2.0",
+   "checkpoint": "2021-04-27T06:00:00.000Z",
+   "remaining": 141,
+   "actualWeeks": 25.095535714285713,
+   "spreadsheetWeeks": 3.1626168224299063,
+   "steady85": 3.709677419354839,
+   "closer50": 18.450257547483655,
+   "closer85": 34.61714562681748
+  },
+  {
+   "release": "SPARK 3.2.0",
+   "checkpoint": "2021-06-22T12:00:00.000Z",
+   "remaining": 121,
+   "actualWeeks": 17.05982142857143,
+   "spreadsheetWeeks": 2.341935483870968,
+   "steady85": 2.6904761904761907,
+   "closer50": 13.597512293130706,
+   "closer85": 25.512221821420816
+  },
+  {
+   "release": "SPARK 3.2.0",
+   "checkpoint": "2021-08-17T18:00:00.000Z",
+   "remaining": 31,
+   "actualWeeks": 9.024107142857142,
+   "spreadsheetWeeks": 0.6,
+   "steady85": 1,
+   "closer50": 3.1468673466745196,
+   "closer85": 5.904284258783466
+  },
+  {
+   "release": "SPARK 3.3.0",
+   "checkpoint": "2021-12-13T18:00:00.000Z",
+   "remaining": 130,
+   "actualWeeks": 26.552609126984127,
+   "spreadsheetWeeks": 3.229813664596273,
+   "steady85": 3.862068965517241,
+   "closer50": 19.92370995307022,
+   "closer85": 33.04137457085655
+  },
+  {
+   "release": "SPARK 3.3.0",
+   "checkpoint": "2022-02-13T12:00:00.000Z",
+   "remaining": 100,
+   "actualWeeks": 17.731180555555557,
+   "spreadsheetWeeks": 2.4691358024691357,
+   "steady85": 2.9555555555555557,
+   "closer50": 15.283582766631497,
+   "closer85": 25.34621233527548
+  },
+  {
+   "release": "SPARK 3.3.0",
+   "checkpoint": "2022-04-16T06:00:00.000Z",
+   "remaining": 28,
+   "actualWeeks": 8.909751984126984,
+   "spreadsheetWeeks": 0.691358024691358,
+   "steady85": 1.0377358490566038,
+   "closer50": 4.116789970809831,
+   "closer85": 6.827262581892385
+  },
+  {
+   "release": "SPARK 3.4.0",
+   "checkpoint": "2022-08-31T06:00:00.000Z",
+   "remaining": 89,
+   "actualWeeks": 32.25,
+   "spreadsheetWeeks": 2.045977011494253,
+   "steady85": 2.4444444444444446,
+   "closer50": 13.411301902141686,
+   "closer85": 19.936057282316288
+  },
+  {
+   "release": "SPARK 3.4.0",
+   "checkpoint": "2022-11-14T12:00:00.000Z",
+   "remaining": 104,
+   "actualWeeks": 21.5,
+   "spreadsheetWeeks": 2.0834724540901504,
+   "steady85": 2.3653846153846154,
+   "closer50": 13.927121206070213,
+   "closer85": 20.70282871625153
+  },
+  {
+   "release": "SPARK 3.4.0",
+   "checkpoint": "2023-01-28T18:00:00.000Z",
+   "remaining": 89,
+   "actualWeeks": 10.75,
+   "spreadsheetWeeks": 1.246207701283547,
+   "steady85": 1.5384615384615383,
+   "closer50": 8.776513744783898,
+   "closer85": 13.046390427398158
+  },
+  {
+   "release": "SPARK 3.5.0",
+   "checkpoint": "2023-05-22T00:00:00.000Z",
+   "remaining": 91,
+   "actualWeeks": 16.285714285714285,
+   "spreadsheetWeeks": 2.3894967177242887,
+   "steady85": 3.3478260869565215,
+   "closer50": 17.45411620755358,
+   "closer85": 26.506287391722225
+  },
+  {
+   "release": "SPARK 3.5.0",
+   "checkpoint": "2023-06-29T00:00:00.000Z",
+   "remaining": 86,
+   "actualWeeks": 10.857142857142858,
+   "spreadsheetWeeks": 1.449438202247191,
+   "steady85": 1.7636363636363637,
+   "closer50": 10.85287994956857,
+   "closer85": 16.481473570493947
+  },
+  {
+   "release": "SPARK 3.5.0",
+   "checkpoint": "2023-08-06T00:00:00.000Z",
+   "remaining": 39,
+   "actualWeeks": 5.428571428571429,
+   "spreadsheetWeeks": 0.6419753086419753,
+   "steady85": 0.975,
+   "closer50": 4.363529051888395,
+   "closer85": 6.626571847930556
+  },
+  {
+   "release": "SPARK 4.0.0",
+   "checkpoint": "2024-02-14T12:00:00.000Z",
+   "remaining": 137,
+   "actualWeeks": 66.47630456349206,
+   "spreadsheetWeeks": 2.10230179028133,
+   "steady85": 2.58,
+   "closer50": 15.81549146462808,
+   "closer85": 23.088641241171075
+  },
+  {
+   "release": "SPARK 4.0.0",
+   "checkpoint": "2024-07-18T00:00:00.000Z",
+   "remaining": 137,
+   "actualWeeks": 44.404875992063495,
+   "spreadsheetWeeks": 2.3253182461103252,
+   "steady85": 3,
+   "closer50": 17.602187791787646,
+   "closer85": 25.696994613999713
+  },
+  {
+   "release": "SPARK 4.0.0",
+   "checkpoint": "2024-12-19T12:00:00.000Z",
+   "remaining": 113,
+   "actualWeeks": 22.333447420634922,
+   "spreadsheetWeeks": 2.1626794258373208,
+   "steady85": 2.564102564102564,
+   "closer50": 16.364866793690815,
+   "closer85": 23.890660571891765
+  },
+  {
+   "release": "SPARK 4.1.0",
+   "checkpoint": "2025-07-13T18:00:00.000Z",
+   "remaining": 104,
+   "actualWeeks": 22.178571428571427,
+   "spreadsheetWeeks": 3.1044776119402986,
+   "steady85": 3.5416666666666665,
+   "closer50": 24.6087611286265,
+   "closer85": 41.7753444302958
+  },
+  {
+   "release": "SPARK 4.1.0",
+   "checkpoint": "2025-09-03T12:00:00.000Z",
+   "remaining": 95,
+   "actualWeeks": 14.785714285714286,
+   "spreadsheetWeeks": 1.6545718432510885,
+   "steady85": 2.283582089552239,
+   "closer50": 14.053023876178663,
+   "closer85": 23.85613439238177
+  },
+  {
+   "release": "SPARK 4.1.0",
+   "checkpoint": "2025-10-25T06:00:00.000Z",
+   "remaining": 73,
+   "actualWeeks": 7.392857142857143,
+   "spreadsheetWeeks": 1.343558282208589,
+   "steady85": 1.8571428571428572,
+   "closer50": 11.287618885339999,
+   "closer85": 19.16163777072302
+  },
+  {
+   "release": "SPARK 4.2.0",
+   "checkpoint": "2026-02-06T12:00:00.000Z",
+   "remaining": 125,
+   "actualWeeks": 22.5,
+   "spreadsheetWeeks": 2.8301886792452833,
+   "steady85": 3.948717948717949,
+   "closer50": 23.132498518121388,
+   "closer85": 36.238037625076316
+  },
+  {
+   "release": "SPARK 4.2.0",
+   "checkpoint": "2026-03-31T00:00:00.000Z",
+   "remaining": 116,
+   "actualWeeks": 15,
+   "spreadsheetWeeks": 1.5890410958904109,
+   "steady85": 1.9655172413793105,
+   "closer50": 12.353914979211778,
+   "closer85": 19.352930487943983
+  },
+  {
+   "release": "SPARK 4.2.0",
+   "checkpoint": "2026-05-22T12:00:00.000Z",
+   "remaining": 63,
+   "actualWeeks": 7.5,
+   "spreadsheetWeeks": 0.9908256880733944,
+   "steady85": 1.297872340425532,
+   "closer50": 8.096374481342485,
+   "closer85": 12.683313168776712
+  },
+  {
+   "release": "SPARK 4.3.0",
+   "checkpoint": "2026-08-11T06:00:00.000Z",
+   "remaining": 63,
+   "actualWeeks": 12.107142857142858,
+   "spreadsheetWeeks": 0.9618320610687023,
+   "steady85": 1.4545454545454546,
+   "closer50": 7.380030041623029,
+   "closer85": 10.88539270204659
+  },
+  {
+   "release": "SPARK 4.3.0",
+   "checkpoint": "2026-09-08T12:00:00.000Z",
+   "remaining": 33,
+   "actualWeeks": 8.071428571428571,
+   "spreadsheetWeeks": 0.5019011406844106,
+   "steady85": 0.8048780487804879,
+   "closer50": 3.543585853318994,
+   "closer85": 5.226716337093798
+  },
+  {
+   "release": "SPARK 4.3.0",
+   "checkpoint": "2026-10-06T18:00:00.000Z",
+   "remaining": 17,
+   "actualWeeks": 4.035714285714286,
+   "spreadsheetWeeks": 0.3475298126064736,
+   "steady85": 0.9444444444444444,
+   "closer50": 2.628696414825727,
+   "closer85": 3.877273210062309
+  },
+  {
+   "release": "FLINK 2.2.0",
+   "checkpoint": "2025-10-13T06:00:00.000Z",
+   "remaining": 41,
+   "actualWeeks": 7.392857142857143,
+   "spreadsheetWeeks": 4.730769230769231,
+   "steady85": 6.153846153846154,
+   "closer50": 3.6726326126138233,
+   "closer85": 11.816119935477419
+  },
+  {
+   "release": "FLINK 2.2.0",
+   "checkpoint": "2025-10-30T12:00:00.000Z",
+   "remaining": 33,
+   "actualWeeks": 4.928571428571429,
+   "spreadsheetWeeks": 3.807692307692308,
+   "steady85": 4.666666666666667,
+   "closer50": 2.8994467994319657,
+   "closer85": 9.328515738534804
+  },
+  {
+   "release": "FLINK 2.2.0",
+   "checkpoint": "2025-11-16T18:00:00.000Z",
+   "remaining": 15,
+   "actualWeeks": 2.4642857142857144,
+   "spreadsheetWeeks": 1.4173228346456692,
+   "steady85": 2.076923076923077,
+   "closer50": 1.1597787197727862,
+   "closer85": 3.7314062954139215
+  },
+  {
+   "release": "FLINK cdc-3.6.0",
+   "checkpoint": "2026-01-02T06:00:00.000Z",
+   "remaining": 41,
+   "actualWeeks": 12.535714285714286,
+   "spreadsheetWeeks": 23.428571428571427,
+   "steady85": 37.857142857142854,
+   "closer50": 26.722838511248252,
+   "closer85": 60.57104743680759
+  },
+  {
+   "release": "FLINK cdc-3.6.0",
+   "checkpoint": "2026-01-31T12:00:00.000Z",
+   "remaining": 42,
+   "actualWeeks": 8.357142857142858,
+   "spreadsheetWeeks": 21,
+   "steady85": 32.285714285714285,
+   "closer50": 23.516097889898465,
+   "closer85": 53.30252174439068
+  },
+  {
+   "release": "FLINK cdc-3.6.0",
+   "checkpoint": "2026-03-01T18:00:00.000Z",
+   "remaining": 32,
+   "actualWeeks": 4.178571428571429,
+   "spreadsheetWeeks": 10.971428571428572,
+   "steady85": 15.666666666666666,
+   "closer50": 10.689135404499302,
+   "closer85": 24.228418974723034
+  },
+  {
+   "release": "FLINK kafka-5.0.0",
+   "checkpoint": "2026-04-15T18:00:00.000Z",
+   "remaining": 2,
+   "actualWeeks": 6.75,
+   "spreadsheetWeeks": 1.8461538461538463,
+   "steady85": 3.6666666666666665,
+   "closer50": 1.2754118901255767,
+   "closer85": 3.4436897712249444
+  },
+  {
+   "release": "FLINK kafka-5.0.0",
+   "checkpoint": "2026-05-01T12:00:00.000Z",
+   "remaining": 2,
+   "actualWeeks": 4.5,
+   "spreadsheetWeeks": 2,
+   "steady85": 4,
+   "closer50": 1.5304942681506921,
+   "closer85": 4.132427725469934
+  },
+  {
+   "release": "FLINK kafka-5.0.0",
+   "checkpoint": "2026-05-17T06:00:00.000Z",
+   "remaining": 1,
+   "actualWeeks": 2.25,
+   "spreadsheetWeeks": 1.3333333333333333,
+   "steady85": 4,
+   "closer50": 1.1478707011130191,
+   "closer85": 3.09932079410245
+  },
+  {
+   "release": "FLINK cdc-3.7.0",
+   "checkpoint": "2026-07-19T12:00:00.000Z",
+   "remaining": 34,
+   "actualWeeks": 11.795448082010582,
+   "spreadsheetWeeks": 21.473684210526315,
+   "steady85": 29,
+   "closer50": 19.146379135137163,
+   "closer85": 53.30233037745256
+  },
+  {
+   "release": "FLINK cdc-3.7.0",
+   "checkpoint": "2026-08-16T00:00:00.000Z",
+   "remaining": 33,
+   "actualWeeks": 7.866876653439154,
+   "spreadsheetWeeks": 15.230769230769232,
+   "steady85": 21.75,
+   "closer50": 14.742711934055617,
+   "closer85": 41.04279439063848
+  },
+  {
+   "release": "FLINK cdc-3.7.0",
+   "checkpoint": "2026-09-12T12:00:00.000Z",
+   "remaining": 37,
+   "actualWeeks": 3.93869212962963,
+   "spreadsheetWeeks": 14.32258064516129,
+   "steady85": 19.5,
+   "closer50": 13.881124872974445,
+   "closer85": 38.64418952365311
+  },
+  {
+   "release": "FLINK kafka-5.1.0",
+   "checkpoint": "2026-10-21T00:00:00.000Z",
+   "remaining": 8,
+   "actualWeeks": 4.714285714285714,
+   "spreadsheetWeeks": 5.333333333333333,
+   "steady85": 9.142857142857142,
+   "closer50": 3.816434311853048,
+   "closer85": 11.979809945336411
+  },
+  {
+   "release": "FLINK kafka-5.1.0",
+   "checkpoint": "2026-11-01T00:00:00.000Z",
+   "remaining": 2,
+   "actualWeeks": 3.142857142857143,
+   "spreadsheetWeeks": 0.9230769230769231,
+   "steady85": 3,
+   "closer50": 1.5901809632721033,
+   "closer85": 4.991587477223505
+  },
+  {
+   "release": "FLINK kafka-5.1.0",
+   "checkpoint": "2026-11-12T00:00:00.000Z",
+   "remaining": 1,
+   "actualWeeks": 1.5714285714285714,
+   "spreadsheetWeeks": 0.48,
+   "steady85": 2,
+   "closer50": 0.7950904816360517,
+   "closer85": 2.4957937386117526
+  },
+  {
+   "release": "HBASE 2.2.0",
+   "checkpoint": "2019-05-12T18:00:00.000Z",
+   "remaining": 25,
+   "actualWeeks": 4.184381613756614,
+   "spreadsheetWeeks": 1.5873015873015872,
+   "steady85": 2,
+   "closer50": 5.866797192839679,
+   "closer85": 17.525902613202295
+  },
+  {
+   "release": "HBASE 2.2.0",
+   "checkpoint": "2019-05-22T12:00:00.000Z",
+   "remaining": 19,
+   "actualWeeks": 2.791524470899471,
+   "spreadsheetWeeks": 1.2258064516129032,
+   "steady85": 1.5833333333333335,
+   "closer50": 4.551825408237683,
+   "closer85": 13.597683061967299
+  },
+  {
+   "release": "HBASE 2.2.0",
+   "checkpoint": "2019-06-01T06:00:00.000Z",
+   "remaining": 12,
+   "actualWeeks": 1.398667328042328,
+   "spreadsheetWeeks": 0.8135593220338984,
+   "steady85": 1.1875,
+   "closer50": 3.1212517085058393,
+   "closer85": 9.324125528206148
+  },
+  {
+   "release": "HBASE 1.5.0",
+   "checkpoint": "2019-07-12T06:00:00.000Z",
+   "remaining": 21,
+   "actualWeeks": 13.392857142857142,
+   "spreadsheetWeeks": 6.631578947368421,
+   "steady85": 9.6,
+   "closer50": 22.06137785845057,
+   "closer85": 63.192115416216744
+  },
+  {
+   "release": "HBASE 1.5.0",
+   "checkpoint": "2019-08-12T12:00:00.000Z",
+   "remaining": 17,
+   "actualWeeks": 8.95024966931217,
+   "spreadsheetWeeks": 3.290322580645161,
+   "steady85": 4.636363636363637,
+   "closer50": 10.888357459170765,
+   "closer85": 31.188366640906974
+  },
+  {
+   "release": "HBASE 1.5.0",
+   "checkpoint": "2019-09-12T18:00:00.000Z",
+   "remaining": 15,
+   "actualWeeks": 4.485963955026455,
+   "spreadsheetWeeks": 2.5,
+   "steady85": 3.5,
+   "closer50": 8.00614519056674,
+   "closer85": 22.932622530078657
+  },
+  {
+   "release": "HBASE 1.6.0",
+   "checkpoint": "2019-11-15T12:00:00.000Z",
+   "remaining": 15,
+   "actualWeeks": 13.928571428571429,
+   "spreadsheetWeeks": 6.923076923076923,
+   "steady85": 10.75,
+   "closer50": 16.540379773174017,
+   "closer85": 44.96953999195743
+  },
+  {
+   "release": "HBASE 1.6.0",
+   "checkpoint": "2019-12-18T00:00:00.000Z",
+   "remaining": 9,
+   "actualWeeks": 9.285714285714286,
+   "spreadsheetWeeks": 2.511627906976744,
+   "steady85": 3,
+   "closer50": 5.51345992439134,
+   "closer85": 14.989846663985812
+  },
+  {
+   "release": "HBASE 1.6.0",
+   "checkpoint": "2020-01-19T12:00:00.000Z",
+   "remaining": 14,
+   "actualWeeks": 4.642857142857143,
+   "spreadsheetWeeks": 4.2,
+   "steady85": 6.4,
+   "closer50": 11.578265841221814,
+   "closer85": 31.478677994370205
+  },
+  {
+   "release": "HBASE 2.3.0",
+   "checkpoint": "2020-03-27T18:00:00.000Z",
+   "remaining": 58,
+   "actualWeeks": 15.321428571428571,
+   "spreadsheetWeeks": 4.671140939597316,
+   "steady85": 5.357142857142857,
+   "closer50": 12.06470329595044,
+   "closer85": 31.019874324147427
+  },
+  {
+   "release": "HBASE 2.3.0",
+   "checkpoint": "2020-05-02T12:00:00.000Z",
+   "remaining": 71,
+   "actualWeeks": 10.214285714285714,
+   "spreadsheetWeeks": 4.786516853932584,
+   "steady85": 5.75,
+   "closer50": 12.56164759647014,
+   "closer85": 32.29758081804824
+  },
+  {
+   "release": "HBASE 2.3.0",
+   "checkpoint": "2020-06-07T06:00:00.000Z",
+   "remaining": 51,
+   "actualWeeks": 5.107142857142857,
+   "spreadsheetWeeks": 2.7567567567567566,
+   "steady85": 3.12,
+   "closer50": 7.3639075301369745,
+   "closer85": 18.933535331628445
+  },
+  {
+   "release": "HBASE 2.4.0",
+   "checkpoint": "2020-08-20T18:00:00.000Z",
+   "remaining": 44,
+   "actualWeeks": 16.607142857142858,
+   "spreadsheetWeeks": 5.866666666666666,
+   "steady85": 9,
+   "closer50": 15.237291859377468,
+   "closer85": 35.74122629780224
+  },
+  {
+   "release": "HBASE 2.4.0",
+   "checkpoint": "2020-09-28T12:00:00.000Z",
+   "remaining": 41,
+   "actualWeeks": 11.071428571428571,
+   "spreadsheetWeeks": 3.4166666666666665,
+   "steady85": 4.2,
+   "closer50": 8.772986222065814,
+   "closer85": 20.578281807825533
+  },
+  {
+   "release": "HBASE 2.4.0",
+   "checkpoint": "2020-11-06T06:00:00.000Z",
+   "remaining": 22,
+   "actualWeeks": 5.535714285714286,
+   "spreadsheetWeeks": 1.8206896551724137,
+   "steady85": 2.2222222222222223,
+   "closer50": 4.84822922798374,
+   "closer85": 11.372208367482532
+  },
+  {
+   "release": "HBASE 1.7.0",
+   "checkpoint": "2021-01-28T18:00:00.000Z",
+   "remaining": 12,
+   "actualWeeks": 19.178571428571427,
+   "spreadsheetWeeks": 13.090909090909092,
+   "steady85": 17,
+   "closer50": 29.308887684007022,
+   "closer85": 61.05042531009699
+  },
+  {
+   "release": "HBASE 1.7.0",
+   "checkpoint": "2021-03-14T12:00:00.000Z",
+   "remaining": 10,
+   "actualWeeks": 12.785714285714286,
+   "spreadsheetWeeks": 5.454545454545455,
+   "steady85": 8,
+   "closer50": 14.017294109742489,
+   "closer85": 29.198029496133344
+  },
+  {
+   "release": "HBASE 1.7.0",
+   "checkpoint": "2021-04-28T06:00:00.000Z",
+   "remaining": 6,
+   "actualWeeks": 6.392857142857143,
+   "spreadsheetWeeks": 2,
+   "steady85": 3,
+   "closer50": 5.097197858088178,
+   "closer85": 10.617465271321215
+  },
+  {
+   "release": "HBASE 2.5.0",
+   "checkpoint": "2021-10-01T06:00:00.000Z",
+   "remaining": 45,
+   "actualWeeks": 47.67857142857143,
+   "spreadsheetWeeks": 4.695652173913043,
+   "steady85": 6.166666666666667,
+   "closer50": 12.12727516991655,
+   "closer85": 24.228912884431818
+  },
+  {
+   "release": "HBASE 2.5.0",
+   "checkpoint": "2022-01-20T12:00:00.000Z",
+   "remaining": 57,
+   "actualWeeks": 31.785714285714285,
+   "spreadsheetWeeks": 6.979591836734694,
+   "steady85": 8.076923076923077,
+   "closer50": 17.68560962279497,
+   "closer85": 35.3338312897964
+  },
+  {
+   "release": "HBASE 2.5.0",
+   "checkpoint": "2022-05-11T18:00:00.000Z",
+   "remaining": 44,
+   "actualWeeks": 15.892857142857142,
+   "spreadsheetWeeks": 4.061538461538461,
+   "steady85": 5.0625,
+   "closer50": 10.106062641597125,
+   "closer85": 20.190760737026515
+  },
+  {
+   "release": "HBASE 2.6.0",
+   "checkpoint": "2023-02-03T06:00:00.000Z",
+   "remaining": 48,
+   "actualWeeks": 66.96428571428571,
+   "spreadsheetWeeks": 7.29113924050633,
+   "steady85": 9.571428571428571,
+   "closer50": 20.27393027134013,
+   "closer85": 42.21673210159744
+  },
+  {
+   "release": "HBASE 2.6.0",
+   "checkpoint": "2023-07-09T12:00:00.000Z",
+   "remaining": 38,
+   "actualWeeks": 44.642857142857146,
+   "spreadsheetWeeks": 6.514285714285714,
+   "steady85": 8.666666666666666,
+   "closer50": 18.326716629460005,
+   "closer85": 38.16201771895814
+  },
+  {
+   "release": "HBASE 2.6.0",
+   "checkpoint": "2023-12-12T18:00:00.000Z",
+   "remaining": 45,
+   "actualWeeks": 22.321428571428573,
+   "spreadsheetWeeks": 8.4375,
+   "steady85": 10.2,
+   "closer50": 23.366563702561507,
+   "closer85": 48.656572591671626
+  },
+  {
+   "release": "HBASE 3.0.0",
+   "checkpoint": "2024-12-05T12:00:00.000Z",
+   "remaining": 89,
+   "actualWeeks": 81.8728373015873,
+   "spreadsheetWeeks": 13.35,
+   "steady85": 15.25,
+   "closer50": 38.72659627250191,
+   "closer85": 88.07161154843848
+  },
+  {
+   "release": "HBASE 3.0.0",
+   "checkpoint": "2025-06-26T00:00:00.000Z",
+   "remaining": 62,
+   "actualWeeks": 52.94426587301587,
+   "spreadsheetWeeks": 8.08695652173913,
+   "steady85": 9.571428571428571,
+   "closer50": 24.016998360593618,
+   "closer85": 54.619201111552606
+  },
+  {
+   "release": "HBASE 3.0.0",
+   "checkpoint": "2026-01-14T12:00:00.000Z",
+   "remaining": 37,
+   "actualWeeks": 24.882953042328044,
+   "spreadsheetWeeks": 7.278688524590164,
+   "steady85": 10.5,
+   "closer50": 22.259657017135552,
+   "closer85": 50.622674200951195
+  },
+  {
+   "release": "HADOOP 3.3.0",
+   "checkpoint": "2020-01-01T18:00:00.000Z",
+   "remaining": 48,
+   "actualWeeks": 18.92094742063492,
+   "spreadsheetWeeks": 9,
+   "steady85": 12.272727272727273,
+   "closer50": 19.268828669646282,
+   "closer85": 47.80401073872706
+  },
+  {
+   "release": "HADOOP 3.3.0",
+   "checkpoint": "2020-03-06T12:00:00.000Z",
+   "remaining": 26,
+   "actualWeeks": 11.904406415343916,
+   "spreadsheetWeeks": 5.032258064516129,
+   "steady85": 6.6,
+   "closer50": 10.47218949437298,
+   "closer85": 25.980440618873402
+  },
+  {
+   "release": "HADOOP 3.3.0",
+   "checkpoint": "2020-05-10T06:00:00.000Z",
+   "remaining": 2,
+   "actualWeeks": 2.6544064153439155,
+   "spreadsheetWeeks": 0.375,
+   "steady85": 0.6666666666666666,
+   "closer50": 0.5984108282498846,
+   "closer85": 1.4845966067927658
+  },
+  {
+   "release": "HADOOP 3.4.0",
+   "checkpoint": "2021-06-14T12:00:00.000Z",
+   "remaining": 49,
+   "actualWeeks": 143.78571428571428,
+   "spreadsheetWeeks": 7.35,
+   "steady85": 8.444444444444445,
+   "closer50": 16.169009079022327,
+   "closer85": 34.74816488935846
+  },
+  {
+   "release": "HADOOP 3.4.0",
+   "checkpoint": "2022-05-16T00:00:00.000Z",
+   "remaining": 41,
+   "actualWeeks": 95.85714285714286,
+   "spreadsheetWeeks": 14.909090909090908,
+   "steady85": 20.333333333333332,
+   "closer50": 34.390238541151334,
+   "closer85": 73.90667378390474
+  },
+  {
+   "release": "HADOOP 3.4.0",
+   "checkpoint": "2023-04-16T12:00:00.000Z",
+   "remaining": 28,
+   "actualWeeks": 47.92857142857143,
+   "spreadsheetWeeks": 6.461538461538462,
+   "steady85": 8,
+   "closer50": 13.785116714807495,
+   "closer85": 29.625038014645355
+  },
+  {
+   "release": "HADOOP 3.5.0",
+   "checkpoint": "2024-09-19T06:00:00.000Z",
+   "remaining": 56,
+   "actualWeeks": 80.65691302910052,
+   "spreadsheetWeeks": 16.8,
+   "steady85": 20.75,
+   "closer50": 50.30238887604361,
+   "closer85": 144.75646990358052
+  },
+  {
+   "release": "HADOOP 3.5.0",
+   "checkpoint": "2025-03-24T12:00:00.000Z",
+   "remaining": 80,
+   "actualWeeks": 54.049770171957675,
+   "spreadsheetWeeks": 21.333333333333332,
+   "steady85": 30,
+   "closer50": 62.757066891025566,
+   "closer85": 180.5976150960536
+  },
+  {
+   "release": "HADOOP 3.5.0",
+   "checkpoint": "2025-09-26T18:00:00.000Z",
+   "remaining": 52,
+   "actualWeeks": 27.442627314814814,
+   "spreadsheetWeeks": 11.555555555555555,
+   "steady85": 14.75,
+   "closer50": 34.24431858099892,
+   "closer85": 98.54575066512983
+  },
+  {
+   "release": "NIFI 2.5.0",
+   "checkpoint": "2025-05-21T12:00:00.000Z",
+   "remaining": 15,
+   "actualWeeks": 8.00989914021164,
+   "spreadsheetWeeks": 4.864864864864865,
+   "steady85": 2.2941176470588234,
+   "closer50": 1.9471351548786422,
+   "closer85": 2.989175218791707
+  },
+  {
+   "release": "NIFI 2.5.0",
+   "checkpoint": "2025-06-11T00:00:00.000Z",
+   "remaining": 18,
+   "actualWeeks": 5.081327711640212,
+   "spreadsheetWeeks": 3.0422535211267605,
+   "steady85": 2.090909090909091,
+   "closer50": 2.920702732317963,
+   "closer85": 4.48376282818756
+  },
+  {
+   "release": "NIFI 2.5.0",
+   "checkpoint": "2025-07-01T12:00:00.000Z",
+   "remaining": 14,
+   "actualWeeks": 2.152756283068783,
+   "spreadsheetWeeks": 1.411764705882353,
+   "steady85": 1.2727272727272727,
+   "closer50": 2.2067531755291276,
+   "closer85": 3.387731914630601
+  },
+  {
+   "release": "NIFI 2.6.0",
+   "checkpoint": "2025-08-06T06:00:00.000Z",
+   "remaining": 26,
+   "actualWeeks": 5.521483134920635,
+   "spreadsheetWeeks": 6.638297872340425,
+   "steady85": 3.1,
+   "closer50": 2.8636584691601765,
+   "closer85": 4.534109798905104
+  },
+  {
+   "release": "NIFI 2.6.0",
+   "checkpoint": "2025-08-21T12:00:00.000Z",
+   "remaining": 21,
+   "actualWeeks": 4.357142857142857,
+   "spreadsheetWeeks": 3.036144578313253,
+   "steady85": 2,
+   "closer50": 2.4346893867353723,
+   "closer85": 3.854911165061019
+  },
+  {
+   "release": "NIFI 2.6.0",
+   "checkpoint": "2025-09-05T18:00:00.000Z",
+   "remaining": 15,
+   "actualWeeks": 2.1785714285714284,
+   "spreadsheetWeeks": 1.512605042016807,
+   "steady85": 0.8823529411764706,
+   "closer50": 1.835678505871908,
+   "closer85": 2.906480640323785
+  },
+  {
+   "release": "NIFI 2.7.0",
+   "checkpoint": "2025-10-10T18:00:00.000Z",
+   "remaining": 37,
+   "actualWeeks": 8.464285714285714,
+   "spreadsheetWeeks": 7.928571428571428,
+   "steady85": 4.25,
+   "closer50": 5.424541032141098,
+   "closer85": 9.844136905421585
+  },
+  {
+   "release": "NIFI 2.7.0",
+   "checkpoint": "2025-10-30T12:00:00.000Z",
+   "remaining": 22,
+   "actualWeeks": 5.642857142857143,
+   "spreadsheetWeeks": 1.9555555555555555,
+   "steady85": 2.026315789473684,
+   "closer50": 2.744179580965497,
+   "closer85": 4.979975140389743
+  },
+  {
+   "release": "NIFI 2.7.0",
+   "checkpoint": "2025-11-19T06:00:00.000Z",
+   "remaining": 16,
+   "actualWeeks": 2.8214285714285716,
+   "spreadsheetWeeks": 0.96,
+   "steady85": 1.1176470588235294,
+   "closer50": 1.9400711456128166,
+   "closer85": 3.5207266108801907
+  },
+  {
+   "release": "NIFI 2.8.0",
+   "checkpoint": "2025-12-25T12:00:00.000Z",
+   "remaining": 27,
+   "actualWeeks": 7.071428571428571,
+   "spreadsheetWeeks": 9.529411764705882,
+   "steady85": 4.846153846153846,
+   "closer50": 6.131795310634646,
+   "closer85": 11.417570954021924
+  },
+  {
+   "release": "NIFI 2.8.0",
+   "checkpoint": "2026-01-11T00:00:00.000Z",
+   "remaining": 23,
+   "actualWeeks": 4.714285714285714,
+   "spreadsheetWeeks": 3.7297297297297294,
+   "steady85": 2.6923076923076925,
+   "closer50": 4.716765623565113,
+   "closer85": 8.782746887709173
+  },
+  {
+   "release": "NIFI 2.8.0",
+   "checkpoint": "2026-01-27T12:00:00.000Z",
+   "remaining": 16,
+   "actualWeeks": 2.357142857142857,
+   "spreadsheetWeeks": 1.5609756097560976,
+   "steady85": 1.75,
+   "closer50": 2.6659979611454987,
+   "closer85": 4.964161284357359
+  },
+  {
+   "release": "NIFI 2.9.0",
+   "checkpoint": "2026-02-27T00:00:00.000Z",
+   "remaining": 24,
+   "actualWeeks": 4.919718915343915,
+   "spreadsheetWeeks": 13.090909090909092,
+   "steady85": 2.4,
+   "closer50": 5.7745321917079,
+   "closer85": 9.570809214435078
+  },
+  {
+   "release": "NIFI 2.9.0",
+   "checkpoint": "2026-03-13T00:00:00.000Z",
+   "remaining": 19,
+   "actualWeeks": 3.6563343253968252,
+   "spreadsheetWeeks": 4.653061224489797,
+   "steady85": 1.75,
+   "closer50": 4.038134399795734,
+   "closer85": 6.692873576528026
+  },
+  {
+   "release": "NIFI 2.9.0",
+   "checkpoint": "2026-03-27T00:00:00.000Z",
+   "remaining": 18,
+   "actualWeeks": 2,
+   "spreadsheetWeeks": 2.3736263736263736,
+   "steady85": 1.6,
+   "closer50": 3.7184487598119054,
+   "closer85": 6.1630210850528915
+  },
+  {
+   "release": "NIFI 2.10.0",
+   "checkpoint": "2026-04-27T06:00:00.000Z",
+   "remaining": 23,
+   "actualWeeks": 6.509909060846561,
+   "spreadsheetWeeks": 5.2075471698113205,
+   "steady85": 1.5333333333333332,
+   "closer50": 3.1913481790706717,
+   "closer85": 5.260004611566155
+  },
+  {
+   "release": "NIFI 2.10.0",
+   "checkpoint": "2026-05-14T12:00:00.000Z",
+   "remaining": 25,
+   "actualWeeks": 4.928571428571429,
+   "spreadsheetWeeks": 3.79746835443038,
+   "steady85": 2.1666666666666665,
+   "closer50": 3.7463652536916587,
+   "closer85": 6.174788022273313
+  },
+  {
+   "release": "NIFI 2.10.0",
+   "checkpoint": "2026-05-31T18:00:00.000Z",
+   "remaining": 17,
+   "actualWeeks": 2.4642857142857144,
+   "spreadsheetWeeks": 1.7142857142857144,
+   "steady85": 1.3333333333333333,
+   "closer50": 2.3588225671391925,
+   "closer85": 3.8878294955054193
+  },
+  {
+   "release": "NIFI 2.11.0",
+   "checkpoint": "2026-06-29T12:00:00.000Z",
+   "remaining": 22,
+   "actualWeeks": 4.40140376984127,
+   "spreadsheetWeeks": 13.2,
+   "steady85": 5.5,
+   "closer50": 5.570769068007532,
+   "closer85": 9.419555716191462
+  },
+  {
+   "release": "NIFI 2.11.0",
+   "checkpoint": "2026-07-11T00:00:00.000Z",
+   "remaining": 27,
+   "actualWeeks": 2.758546626984127,
+   "spreadsheetWeeks": 10.8,
+   "steady85": 3.9,
+   "closer50": 7.078153639350748,
+   "closer85": 11.96837667469033
+  },
+  {
+   "release": "NIFI 2.11.0",
+   "checkpoint": "2026-07-22T12:00:00.000Z",
+   "remaining": 18,
+   "actualWeeks": 1.1156894841269842,
+   "spreadsheetWeeks": 3.2238805970149254,
+   "steady85": 1.9333333333333333,
+   "closer50": 3.1458460619336654,
+   "closer85": 5.31927852208459
+  },
+  {
+   "release": "NIFI 2.12.0",
+   "checkpoint": "2026-08-13T06:00:00.000Z",
+   "remaining": 17,
+   "actualWeeks": 4.392857142857143,
+   "spreadsheetWeeks": 12.75,
+   "steady85": 1.0625,
+   "closer50": 2.6561749539997837,
+   "closer85": 4.592634875726244
+  },
+  {
+   "release": "NIFI 2.12.0",
+   "checkpoint": "2026-08-23T12:00:00.000Z",
+   "remaining": 22,
+   "actualWeeks": 3.75286541005291,
+   "spreadsheetWeeks": 6.6,
+   "steady85": 1.375,
+   "closer50": 2.2916019210978527,
+   "closer85": 3.9622732261167593
+  },
+  {
+   "release": "NIFI 2.12.0",
+   "checkpoint": "2026-09-02T18:00:00.000Z",
+   "remaining": 13,
+   "actualWeeks": 2.2885796957671958,
+   "spreadsheetWeeks": 2.0526315789473686,
+   "steady85": 0.8125,
+   "closer50": 1.805504543895278,
+   "closer85": 3.121791026637447
+  },
+  {
+   "release": "NIFI 2.13.0",
+   "checkpoint": "2026-10-01T12:00:00.000Z",
+   "remaining": 28,
+   "actualWeeks": 7.195042989417989,
+   "spreadsheetWeeks": 7.636363636363637,
+   "steady85": 3.25,
+   "closer50": 4.423959095601859,
+   "closer85": 7.805426582569435
+  },
+  {
+   "release": "NIFI 2.13.0",
+   "checkpoint": "2026-10-20T00:00:00.000Z",
+   "remaining": 32,
+   "actualWeeks": 4.552185846560847,
+   "spreadsheetWeeks": 3.918367346938776,
+   "steady85": 3,
+   "closer50": 5.05595325211641,
+   "closer85": 8.920487522936497
+  },
+  {
+   "release": "NIFI 2.13.0",
+   "checkpoint": "2026-11-07T12:00:00.000Z",
+   "remaining": 23,
+   "actualWeeks": 2.642857142857143,
+   "spreadsheetWeeks": 1.9714285714285715,
+   "steady85": 1.9375,
+   "closer50": 2.9493060637345727,
+   "closer85": 5.203617721712957
+  },
+  {
+   "release": "CAMEL 4.15.0",
+   "checkpoint": "2025-08-31T06:00:00.000Z",
+   "remaining": 11,
+   "actualWeeks": 4.3223181216931215,
+   "spreadsheetWeeks": 10.153846153846155,
+   "steady85": 0.8461538461538461,
+   "closer50": 1.4937456599886674,
+   "closer85": 2.7231391223527615
+  },
+  {
+   "release": "CAMEL 4.15.0",
+   "checkpoint": "2025-09-12T12:00:00.000Z",
+   "remaining": 14,
+   "actualWeeks": 2.572318121693122,
+   "spreadsheetWeeks": 4,
+   "steady85": 2.1666666666666665,
+   "closer50": 1.9011308399855766,
+   "closer85": 3.465813428448969
+  },
+  {
+   "release": "CAMEL 4.15.0",
+   "checkpoint": "2025-09-24T18:00:00.000Z",
+   "remaining": 5,
+   "actualWeeks": 0.8486028439153439,
+   "spreadsheetWeeks": 0.923076923076923,
+   "steady85": 1.0526315789473684,
+   "closer50": 0.6789752999948488,
+   "closer85": 1.2377905101603461
+  },
+  {
+   "release": "CAMEL 4.16.0",
+   "checkpoint": "2025-10-14T06:00:00.000Z",
+   "remaining": 13,
+   "actualWeeks": 3.107142857142857,
+   "spreadsheetWeeks": 6.5,
+   "steady85": 0.5416666666666666,
+   "closer50": 1.0175204425804802,
+   "closer85": 1.6842667477449993
+  },
+  {
+   "release": "CAMEL 4.16.0",
+   "checkpoint": "2025-10-21T12:00:00.000Z",
+   "remaining": 4,
+   "actualWeeks": 2.0714285714285716,
+   "spreadsheetWeeks": 0.8888888888888888,
+   "steady85": 0.16666666666666666,
+   "closer50": 0.25046657048134896,
+   "closer85": 0.4145887379064614
+  },
+  {
+   "release": "CAMEL 4.16.0",
+   "checkpoint": "2025-10-28T18:00:00.000Z",
+   "remaining": 9,
+   "actualWeeks": 1.0357142857142858,
+   "spreadsheetWeeks": 1.565217391304348,
+   "steady85": 0.6,
+   "closer50": 0.704437229478794,
+   "closer85": 1.1660308253619227
+  },
+  {
+   "release": "CAMEL 4.17.0",
+   "checkpoint": "2025-11-22T00:00:00.000Z",
+   "remaining": 34,
+   "actualWeeks": 7.285714285714286,
+   "spreadsheetWeeks": 10.2,
+   "steady85": 4.545454545454545,
+   "closer50": 5.707747808084587,
+   "closer85": 9.447839508060706
+  },
+  {
+   "release": "CAMEL 4.17.0",
+   "checkpoint": "2025-12-09T00:00:00.000Z",
+   "remaining": 30,
+   "actualWeeks": 4.857142857142857,
+   "spreadsheetWeeks": 4.090909090909091,
+   "steady85": 3,
+   "closer50": 3.874404762133367,
+   "closer85": 6.413169539490575
+  },
+  {
+   "release": "CAMEL 4.17.0",
+   "checkpoint": "2025-12-26T00:00:00.000Z",
+   "remaining": 8,
+   "actualWeeks": 2.4285714285714284,
+   "spreadsheetWeeks": 0.7111111111111111,
+   "steady85": 0.7272727272727273,
+   "closer50": 0.9392496393050587,
+   "closer85": 1.5547077671492302
+  },
+  {
+   "release": "CAMEL 4.18.0",
+   "checkpoint": "2026-01-21T00:00:00.000Z",
+   "remaining": 25,
+   "actualWeeks": 4.372800925925926,
+   "spreadsheetWeeks": 5.76923076923077,
+   "steady85": 3.6875,
+   "closer50": 2.6652571568623022,
+   "closer85": 4.044828476298776
+  },
+  {
+   "release": "CAMEL 4.18.0",
+   "checkpoint": "2026-01-30T00:00:00.000Z",
+   "remaining": 23,
+   "actualWeeks": 3.0870866402116404,
+   "spreadsheetWeeks": 3.942857142857143,
+   "steady85": 3.0625,
+   "closer50": 2.475727759040983,
+   "closer85": 3.7571962290953076
+  },
+  {
+   "release": "CAMEL 4.18.0",
+   "checkpoint": "2026-02-08T00:00:00.000Z",
+   "remaining": 10,
+   "actualWeeks": 1.8013723544973546,
+   "spreadsheetWeeks": 1.1320754716981132,
+   "steady85": 1.28125,
+   "closer50": 1.0661028627449207,
+   "closer85": 1.61793139051951
+  },
+  {
+   "release": "CAMEL 4.21.0",
+   "checkpoint": "2026-05-11T18:00:00.000Z",
+   "remaining": 58,
+   "actualWeeks": 7.178571428571429,
+   "spreadsheetWeeks": 8.188235294117648,
+   "steady85": 3.6774193548387095,
+   "closer50": 4.196242185146567,
+   "closer85": 5.688540502707688
+  },
+  {
+   "release": "CAMEL 4.21.0",
+   "checkpoint": "2026-05-28T12:00:00.000Z",
+   "remaining": 64,
+   "actualWeeks": 4.785714285714286,
+   "spreadsheetWeeks": 4.770186335403727,
+   "steady85": 2.967741935483871,
+   "closer50": 4.349709767675439,
+   "closer85": 5.896585348679233
+  },
+  {
+   "release": "CAMEL 4.21.0",
+   "checkpoint": "2026-06-14T06:00:00.000Z",
+   "remaining": 36,
+   "actualWeeks": 2.392857142857143,
+   "spreadsheetWeeks": 1.700787401574803,
+   "steady85": 1.6470588235294117,
+   "closer50": 1.96930457469452,
+   "closer85": 2.6696430618258113
+  },
+  {
+   "release": "CAMEL 4.22.0",
+   "checkpoint": "2026-07-11T06:00:00.000Z",
+   "remaining": 117,
+   "actualWeeks": 4.594307208994709,
+   "spreadsheetWeeks": 31.90909090909091,
+   "steady85": 18.5,
+   "closer50": 10.877836577360872,
+   "closer85": 15.5431801789014
+  },
+  {
+   "release": "CAMEL 4.22.0",
+   "checkpoint": "2026-07-21T12:00:00.000Z",
+   "remaining": 66,
+   "actualWeeks": 3.130021494708995,
+   "spreadsheetWeeks": 2.64,
+   "steady85": 2.5238095238095237,
+   "closer50": 2.6390130397728284,
+   "closer85": 3.770846792920942
+  },
+  {
+   "release": "CAMEL 4.22.0",
+   "checkpoint": "2026-07-31T18:00:00.000Z",
+   "remaining": 48,
+   "actualWeeks": 1.6657357804232804,
+   "spreadsheetWeeks": 1.4922279792746116,
+   "steady85": 1.5609756097560976,
+   "closer50": 1.3575410758920092,
+   "closer85": 1.9397704123229678
+  },
+  {
+   "release": "CAMEL 4.23.0",
+   "checkpoint": "2026-08-27T06:00:00.000Z",
+   "remaining": 118,
+   "actualWeeks": 6.226125992063492,
+   "spreadsheetWeeks": 56.63999999999999,
+   "steady85": 25.428571428571427,
+   "closer50": 34.075320029930175,
+   "closer85": 47.937912718550265
+  },
+  {
+   "release": "CAMEL 4.23.0",
+   "checkpoint": "2026-09-12T12:00:00.000Z",
+   "remaining": 71,
+   "actualWeeks": 3.9046974206349208,
+   "spreadsheetWeeks": 4.28140703517588,
+   "steady85": 5.0588235294117645,
+   "closer50": 4.013679522756199,
+   "closer85": 5.6465329884830835
+  },
+  {
+   "release": "CAMEL 4.23.0",
+   "checkpoint": "2026-09-28T18:00:00.000Z",
+   "remaining": 138,
+   "actualWeeks": 1.6596180555555555,
+   "spreadsheetWeeks": 3.279207920792079,
+   "steady85": 4.088235294117647,
+   "closer50": 5.128590501299588,
+   "closer85": 7.21501437417283
+  },
+  {
+   "release": "CAMEL 4.24.0",
+   "checkpoint": "2026-10-26T18:00:00.000Z",
+   "remaining": 359,
+   "actualWeeks": 5.3042592592592595,
+   "spreadsheetWeeks": 8.4140625,
+   "steady85": 4.738916256157635,
+   "closer50": 3.775543890787562,
+   "closer85": 6.046996985311625
+  },
+  {
+   "release": "CAMEL 4.24.0",
+   "checkpoint": "2026-11-07T12:00:00.000Z",
+   "remaining": 162,
+   "actualWeeks": 3.6257440476190474,
+   "spreadsheetWeeks": 2.813314037626628,
+   "steady85": 1.7881773399014778,
+   "closer50": 1.7037273267620754,
+   "closer85": 2.728728444625302
+  },
+  {
+   "release": "CAMEL 4.24.0",
+   "checkpoint": "2026-11-19T06:00:00.000Z",
+   "remaining": 128,
+   "actualWeeks": 1.947172619047619,
+   "spreadsheetWeeks": 1.1098265895953758,
+   "steady85": 1.4104234527687296,
+   "closer50": 1.3461549248490472,
+   "closer85": 2.1560323513088804
+  },
+  {
+   "release": "SOLR 9.3",
+   "checkpoint": "2023-04-22T18:00:00.000Z",
+   "remaining": 44,
+   "actualWeeks": 12.75,
+   "spreadsheetWeeks": 16,
+   "steady85": 8.75,
+   "closer50": 13.629901621601302,
+   "closer85": 18.743134648134994
+  },
+  {
+   "release": "SOLR 9.3",
+   "checkpoint": "2023-05-22T12:00:00.000Z",
+   "remaining": 32,
+   "actualWeeks": 8.5,
+   "spreadsheetWeeks": 5.647058823529411,
+   "steady85": 6.25,
+   "closer50": 9.657550614236218,
+   "closer85": 13.280563320202603
+  },
+  {
+   "release": "SOLR 9.3",
+   "checkpoint": "2023-06-21T06:00:00.000Z",
+   "remaining": 24,
+   "actualWeeks": 4.25,
+   "spreadsheetWeeks": 3.5121951219512195,
+   "steady85": 4.75,
+   "closer50": 7.215830270259513,
+   "closer85": 9.922835990189114
+  },
+  {
+   "release": "SOLR 9.4",
+   "checkpoint": "2023-08-11T06:00:00.000Z",
+   "remaining": 29,
+   "actualWeeks": 7.673551587301588,
+   "spreadsheetWeeks": 26.76923076923077,
+   "steady85": 17.25,
+   "closer50": 20.490525509992082,
+   "closer85": 27.766392288860455
+  },
+  {
+   "release": "SOLR 9.4",
+   "checkpoint": "2023-09-01T12:00:00.000Z",
+   "remaining": 26,
+   "actualWeeks": 4.637837301587302,
+   "spreadsheetWeeks": 9.176470588235293,
+   "steady85": 9.5,
+   "closer50": 11.797575293631805,
+   "closer85": 15.98671071176814
+  },
+  {
+   "release": "SOLR 9.4",
+   "checkpoint": "2023-09-22T18:00:00.000Z",
+   "remaining": 13,
+   "actualWeeks": 3.0357142857142856,
+   "spreadsheetWeeks": 2.6440677966101696,
+   "steady85": 4.2,
+   "closer50": 4.9674001236344445,
+   "closer85": 6.731246615481322
+  },
+  {
+   "release": "SOLR 9.5",
+   "checkpoint": "2023-11-13T06:00:00.000Z",
+   "remaining": 27,
+   "actualWeeks": 12.964285714285714,
+   "spreadsheetWeeks": 15.428571428571429,
+   "steady85": 10.2,
+   "closer50": 13.164596683432135,
+   "closer85": 20.129832292652907
+  },
+  {
+   "release": "SOLR 9.5",
+   "checkpoint": "2023-12-13T12:00:00.000Z",
+   "remaining": 19,
+   "actualWeeks": 8.760916005291005,
+   "spreadsheetWeeks": 5.7,
+   "steady85": 6.5,
+   "closer50": 8.016901826449057,
+   "closer85": 12.258551716679655
+  },
+  {
+   "release": "SOLR 9.5",
+   "checkpoint": "2024-01-12T18:00:00.000Z",
+   "remaining": 12,
+   "actualWeeks": 4.439487433862434,
+   "spreadsheetWeeks": 3.3488372093023253,
+   "steady85": 4.75,
+   "closer50": 5.625896018560742,
+   "closer85": 8.602492432757652
+  },
+  {
+   "release": "SOLR 9.6",
+   "checkpoint": "2024-03-01T18:00:00.000Z",
+   "remaining": 22,
+   "actualWeeks": 8.035714285714286,
+   "spreadsheetWeeks": 17.6,
+   "steady85": 10.5,
+   "closer50": 12.908568372220554,
+   "closer85": 18.340705443882563
+  },
+  {
+   "release": "SOLR 9.6",
+   "checkpoint": "2024-03-20T12:00:00.000Z",
+   "remaining": 22,
+   "actualWeeks": 5.357142857142857,
+   "spreadsheetWeeks": 8.8,
+   "steady85": 8,
+   "closer50": 10.102357856520433,
+   "closer85": 14.353595564777658
+  },
+  {
+   "release": "SOLR 9.6",
+   "checkpoint": "2024-04-08T06:00:00.000Z",
+   "remaining": 15,
+   "actualWeeks": 2.6785714285714284,
+   "spreadsheetWeeks": 3.8297872340425534,
+   "steady85": 5,
+   "closer50": 6.1035078716477615,
+   "closer85": 8.671963987053168
+  },
+  {
+   "release": "SOLR 9.7",
+   "checkpoint": "2024-05-30T18:00:00.000Z",
+   "remaining": 41,
+   "actualWeeks": 14.464285714285714,
+   "spreadsheetWeeks": 27.333333333333332,
+   "steady85": 14.333333333333334,
+   "closer50": 16.774828895948882,
+   "closer85": 25.55899027795929
+  },
+  {
+   "release": "SOLR 9.7",
+   "checkpoint": "2024-07-03T12:00:00.000Z",
+   "remaining": 33,
+   "actualWeeks": 9.642857142857142,
+   "spreadsheetWeeks": 9,
+   "steady85": 9.4,
+   "closer50": 11.58988178265559,
+   "closer85": 17.658938737499142
+  },
+  {
+   "release": "SOLR 9.7",
+   "checkpoint": "2024-08-06T06:00:00.000Z",
+   "remaining": 14,
+   "actualWeeks": 4.821428571428571,
+   "spreadsheetWeeks": 2.896551724137931,
+   "steady85": 4,
+   "closer50": 4.574953335258786,
+   "closer85": 6.970633712170715
+  },
+  {
+   "release": "SOLR 9.8",
+   "checkpoint": "2024-10-13T00:00:00.000Z",
+   "remaining": 29,
+   "actualWeeks": 14.571428571428571,
+   "spreadsheetWeeks": 13.384615384615385,
+   "steady85": 12.8,
+   "closer50": 15.432234012859215,
+   "closer85": 22.792269817263787
+  },
+  {
+   "release": "SOLR 9.8",
+   "checkpoint": "2024-11-16T00:00:00.000Z",
+   "remaining": 18,
+   "actualWeeks": 9.714285714285714,
+   "spreadsheetWeeks": 4,
+   "steady85": 6,
+   "closer50": 6.55617784860032,
+   "closer85": 9.682990445242785
+  },
+  {
+   "release": "SOLR 9.8",
+   "checkpoint": "2024-12-20T00:00:00.000Z",
+   "remaining": 5,
+   "actualWeeks": 5.703556547619048,
+   "spreadsheetWeeks": 1,
+   "steady85": 1.75,
+   "closer50": 1.7291018501803042,
+   "closer85": 2.5537557218222733
+  },
+  {
+   "release": "SOLR 9.9",
+   "checkpoint": "2025-03-09T12:00:00.000Z",
+   "remaining": 26,
+   "actualWeeks": 19.5,
+   "spreadsheetWeeks": 10.758620689655173,
+   "steady85": 14,
+   "closer50": 17.18894588058189,
+   "closer85": 26.08319553053372
+  },
+  {
+   "release": "SOLR 9.9",
+   "checkpoint": "2025-04-24T00:00:00.000Z",
+   "remaining": 18,
+   "actualWeeks": 13,
+   "spreadsheetWeeks": 5.2682926829268295,
+   "steady85": 6.333333333333333,
+   "closer50": 8.334034366342735,
+   "closer85": 12.646397832986047
+  },
+  {
+   "release": "SOLR 9.9",
+   "checkpoint": "2025-06-08T12:00:00.000Z",
+   "remaining": 16,
+   "actualWeeks": 6.5,
+   "spreadsheetWeeks": 6,
+   "steady85": 8,
+   "closer50": 9.375788662135577,
+   "closer85": 14.227197562109303
+  },
+  {
+   "release": "SOLR 9.10",
+   "checkpoint": "2025-08-19T06:00:00.000Z",
+   "remaining": 12,
+   "actualWeeks": 11.25,
+   "spreadsheetWeeks": 48,
+   "steady85": 22,
+   "closer50": 18.844354809239995,
+   "closer85": 29.099484550331983
+  },
+  {
+   "release": "SOLR 9.10",
+   "checkpoint": "2025-09-14T12:00:00.000Z",
+   "remaining": 18,
+   "actualWeeks": 7.5,
+   "spreadsheetWeeks": 24,
+   "steady85": 15.5,
+   "closer50": 18.059173358855,
+   "closer85": 27.887006027401483
+  },
+  {
+   "release": "SOLR 9.10",
+   "checkpoint": "2025-10-10T18:00:00.000Z",
+   "remaining": 11,
+   "actualWeeks": 3.75,
+   "spreadsheetWeeks": 6.6,
+   "steady85": 7.5,
+   "closer50": 8.898723104363333,
+   "closer85": 13.741423259878992
+  },
+  {
+   "release": "SOLR 10.0",
+   "checkpoint": "2025-12-05T06:00:00.000Z",
+   "remaining": 27,
+   "actualWeeks": 12.810514219576719,
+   "spreadsheetWeeks": 6.352941176470588,
+   "steady85": 8.875,
+   "closer50": 9.631776123305887,
+   "closer85": 15.331985689813202
+  },
+  {
+   "release": "SOLR 10.0",
+   "checkpoint": "2026-01-03T12:00:00.000Z",
+   "remaining": 17,
+   "actualWeeks": 8.63194279100529,
+   "spreadsheetWeeks": 3.4,
+   "steady85": 5.285714285714286,
+   "closer50": 5.17074297145895,
+   "closer85": 8.23085547558393
+  },
+  {
+   "release": "SOLR 10.0",
+   "checkpoint": "2026-02-01T18:00:00.000Z",
+   "remaining": 15,
+   "actualWeeks": 4.453371362433862,
+   "spreadsheetWeeks": 4.186046511627906,
+   "steady85": 7.5,
+   "closer50": 6.691549727770407,
+   "closer85": 10.65169532134391
+  },
+  {
+   "release": "SOLR 9.11",
+   "checkpoint": "2026-04-25T18:00:00.000Z",
+   "remaining": 29,
+   "actualWeeks": 23.64634093915344,
+   "spreadsheetWeeks": 18.315789473684212,
+   "steady85": 23.666666666666668,
+   "closer50": 27.334752330462546,
+   "closer85": 43.45563378254055
+  },
+  {
+   "release": "SOLR 9.11",
+   "checkpoint": "2026-06-18T12:00:00.000Z",
+   "remaining": 27,
+   "actualWeeks": 15.967769510582011,
+   "spreadsheetWeeks": 13.5,
+   "steady85": 20,
+   "closer50": 21.26036292369309,
+   "closer85": 33.79882627530932
+  },
+  {
+   "release": "SOLR 9.11",
+   "checkpoint": "2026-08-11T06:00:00.000Z",
+   "remaining": 23,
+   "actualWeeks": 8.289198082010582,
+   "spreadsheetWeeks": 16.235294117647058,
+   "steady85": 22.666666666666668,
+   "closer50": 24.803756744308604,
+   "closer85": 39.43196398786087
+  },
+  {
+   "release": "IGNITE python-0.4.0",
+   "checkpoint": "2021-03-24T12:00:00.000Z",
+   "remaining": 7,
+   "actualWeeks": 4.071428571428571,
+   "spreadsheetWeeks": 6.461538461538462,
+   "steady85": 8.5,
+   "closer50": 19.57311481350278,
+   "closer85": 35.23815058030707
+  },
+  {
+   "release": "IGNITE python-0.4.0",
+   "checkpoint": "2021-04-03T00:00:00.000Z",
+   "remaining": 6,
+   "actualWeeks": 2.7142857142857144,
+   "spreadsheetWeeks": 4.8,
+   "steady85": 6.75,
+   "closer50": 16.5618663806562,
+   "closer85": 29.816896644875214
+  },
+  {
+   "release": "IGNITE python-0.4.0",
+   "checkpoint": "2021-04-12T12:00:00.000Z",
+   "remaining": 2,
+   "actualWeeks": 1.3571428571428572,
+   "spreadsheetWeeks": 1,
+   "steady85": 2.3333333333333335,
+   "closer50": 4.516872649269873,
+   "closer85": 8.131880903147787
+  },
+  {
+   "release": "IGNITE 2.11",
+   "checkpoint": "2021-05-28T18:00:00.000Z",
+   "remaining": 16,
+   "actualWeeks": 15.75,
+   "spreadsheetWeeks": 1.5609756097560976,
+   "steady85": 2.4545454545454546,
+   "closer50": 5.571691917265293,
+   "closer85": 12.728708322204577
+  },
+  {
+   "release": "IGNITE 2.11",
+   "checkpoint": "2021-07-04T12:00:00.000Z",
+   "remaining": 3,
+   "actualWeeks": 10.5,
+   "spreadsheetWeeks": 0.3913043478260869,
+   "steady85": 1,
+   "closer50": 1.285775057830452,
+   "closer85": 2.937394228201056
+  },
+  {
+   "release": "IGNITE 2.11",
+   "checkpoint": "2021-08-10T06:00:00.000Z",
+   "remaining": 3,
+   "actualWeeks": 5.25,
+   "spreadsheetWeeks": 0.75,
+   "steady85": 2,
+   "closer50": 3.428733487547872,
+   "closer85": 7.833051275202816
+  },
+  {
+   "release": "IGNITE 2.12",
+   "checkpoint": "2021-10-16T18:00:00.000Z",
+   "remaining": 24,
+   "actualWeeks": 13.532237103174603,
+   "spreadsheetWeeks": 3.2,
+   "steady85": 3.6,
+   "closer50": 12.22491224208244,
+   "closer85": 24.44339448463795
+  },
+  {
+   "release": "IGNITE 2.12",
+   "checkpoint": "2021-11-16T12:00:00.000Z",
+   "remaining": 14,
+   "actualWeeks": 9.139379960317461,
+   "spreadsheetWeeks": 1.8064516129032258,
+   "steady85": 2.625,
+   "closer50": 8.149941494721626,
+   "closer85": 16.295596323091967
+  },
+  {
+   "release": "IGNITE 2.12",
+   "checkpoint": "2021-12-17T06:00:00.000Z",
+   "remaining": 8,
+   "actualWeeks": 4.746522817460318,
+   "spreadsheetWeeks": 1.1851851851851851,
+   "steady85": 2,
+   "closer50": 5.239248103749616,
+   "closer85": 10.475740493416264
+  },
+  {
+   "release": "IGNITE 2.13",
+   "checkpoint": "2022-02-11T00:00:00.000Z",
+   "remaining": 33,
+   "actualWeeks": 10.714285714285714,
+   "spreadsheetWeeks": 3.504424778761062,
+   "steady85": 4.545454545454545,
+   "closer50": 14.169869490942423,
+   "closer85": 26.430290958651053
+  },
+  {
+   "release": "IGNITE 2.13",
+   "checkpoint": "2022-03-08T00:00:00.000Z",
+   "remaining": 26,
+   "actualWeeks": 7.142857142857143,
+   "spreadsheetWeeks": 2.5785123966942147,
+   "steady85": 3.5,
+   "closer50": 10.616434726959959,
+   "closer85": 19.802261337441347
+  },
+  {
+   "release": "IGNITE 2.13",
+   "checkpoint": "2022-04-02T00:00:00.000Z",
+   "remaining": 13,
+   "actualWeeks": 3.5714285714285716,
+   "spreadsheetWeeks": 1.248,
+   "steady85": 1.5,
+   "closer50": 4.922165191590525,
+   "closer85": 9.181048438268261
+  },
+  {
+   "release": "IGNITE 2.14",
+   "checkpoint": "2022-06-06T18:00:00.000Z",
+   "remaining": 37,
+   "actualWeeks": 17.464285714285715,
+   "spreadsheetWeeks": 6.166666666666667,
+   "steady85": 6.5,
+   "closer50": 19.557074565464113,
+   "closer85": 35.96183406646409
+  },
+  {
+   "release": "IGNITE 2.14",
+   "checkpoint": "2022-07-17T12:00:00.000Z",
+   "remaining": 32,
+   "actualWeeks": 11.642857142857142,
+   "spreadsheetWeeks": 3.3684210526315788,
+   "steady85": 4.5,
+   "closer50": 13.018762654524927,
+   "closer85": 23.939090724717225
+  },
+  {
+   "release": "IGNITE 2.14",
+   "checkpoint": "2022-08-27T06:00:00.000Z",
+   "remaining": 16,
+   "actualWeeks": 5.821428571428571,
+   "spreadsheetWeeks": 1.6134453781512605,
+   "steady85": 2.25,
+   "closer50": 6.2682931299564455,
+   "closer85": 11.526228867456439
+  },
+  {
+   "release": "IGNITE 2.15",
+   "checkpoint": "2022-11-27T18:00:00.000Z",
+   "remaining": 54,
+   "actualWeeks": 20.53691468253968,
+   "spreadsheetWeeks": 7.623529411764706,
+   "steady85": 10.2,
+   "closer50": 27.049281928294967,
+   "closer85": 47.0522631768565
+  },
+  {
+   "release": "IGNITE 2.15",
+   "checkpoint": "2023-01-18T12:00:00.000Z",
+   "remaining": 41,
+   "actualWeeks": 13.14405753968254,
+   "spreadsheetWeeks": 5.655172413793103,
+   "steady85": 7.2,
+   "closer50": 20.776150587477623,
+   "closer85": 36.14014256775574
+  },
+  {
+   "release": "IGNITE 2.15",
+   "checkpoint": "2023-03-11T06:00:00.000Z",
+   "remaining": 21,
+   "actualWeeks": 5.751200396825396,
+   "spreadsheetWeeks": 2.625,
+   "steady85": 3.3846153846153846,
+   "closer50": 9.476840618849444,
+   "closer85": 16.48497731160788
+  },
+  {
+   "release": "IGNITE 2.16",
+   "checkpoint": "2023-06-30T06:00:00.000Z",
+   "remaining": 35,
+   "actualWeeks": 22.919808201058203,
+   "spreadsheetWeeks": 7.499999999999999,
+   "steady85": 9,
+   "closer50": 23.624381107906352,
+   "closer85": 41.39623574350812
+  },
+  {
+   "release": "IGNITE 2.16",
+   "checkpoint": "2023-08-28T12:00:00.000Z",
+   "remaining": 23,
+   "actualWeeks": 14.455522486772487,
+   "spreadsheetWeeks": 3.2470588235294118,
+   "steady85": 4.375,
+   "closer50": 11.390326605597705,
+   "closer85": 19.958899376334273
+  },
+  {
+   "release": "IGNITE 2.16",
+   "checkpoint": "2023-10-26T18:00:00.000Z",
+   "remaining": 17,
+   "actualWeeks": 6.672078373015873,
+   "spreadsheetWeeks": 2.0606060606060606,
+   "steady85": 2.909090909090909,
+   "closer50": 7.171687122043,
+   "closer85": 12.566714422136394
+  },
+  {
+   "release": "IGNITE 3.0",
+   "checkpoint": "2024-04-05T12:00:00.000Z",
+   "remaining": 164,
+   "actualWeeks": 43.92857142857143,
+   "spreadsheetWeeks": 6.018348623853211,
+   "steady85": 7,
+   "closer50": 21.27515307164745,
+   "closer85": 35.012263894183526
+  },
+  {
+   "release": "IGNITE 3.0",
+   "checkpoint": "2024-07-17T00:00:00.000Z",
+   "remaining": 105,
+   "actualWeeks": 29.285714285714285,
+   "spreadsheetWeeks": 4.516129032258065,
+   "steady85": 5.205882352941177,
+   "closer50": 15.707046603677217,
+   "closer85": 25.848897953127686
+  },
+  {
+   "release": "IGNITE 3.0",
+   "checkpoint": "2024-10-27T12:00:00.000Z",
+   "remaining": 75,
+   "actualWeeks": 14.642857142857142,
+   "spreadsheetWeeks": 3.125,
+   "steady85": 3.473684210526316,
+   "closer50": 10.820409882533195,
+   "closer85": 17.807018589932404
+  },
+  {
+   "release": "IGNITE 3.1",
+   "checkpoint": "2025-04-19T00:00:00.000Z",
+   "remaining": 128,
+   "actualWeeks": 27.91926917989418,
+   "spreadsheetWeeks": 4.682926829268293,
+   "steady85": 5.724137931034483,
+   "closer50": 17.28190427759918,
+   "closer85": 30.721718761138877
+  },
+  {
+   "release": "IGNITE 3.1",
+   "checkpoint": "2025-06-23T00:00:00.000Z",
+   "remaining": 91,
+   "actualWeeks": 18.633554894179895,
+   "spreadsheetWeeks": 2.904255319148936,
+   "steady85": 3.2666666666666666,
+   "closer50": 10.571664882312621,
+   "closer85": 18.79305139841542
+  },
+  {
+   "release": "IGNITE 3.1",
+   "checkpoint": "2025-08-27T00:00:00.000Z",
+   "remaining": 58,
+   "actualWeeks": 9.347840608465608,
+   "spreadsheetWeeks": 2.188679245283019,
+   "steady85": 2.4814814814814814,
+   "closer50": 8.064070390896775,
+   "closer85": 14.335347461696195
+  },
+  {
+   "release": "IGNITE 2.18",
+   "checkpoint": "2025-12-16T12:00:00.000Z",
+   "remaining": 30,
+   "actualWeeks": 19.928571428571427,
+   "spreadsheetWeeks": 2.6277372262773726,
+   "steady85": 3.5,
+   "closer50": 10.345158603340415,
+   "closer85": 17.916217849017464
+  },
+  {
+   "release": "IGNITE 2.18",
+   "checkpoint": "2026-02-01T00:00:00.000Z",
+   "remaining": 22,
+   "actualWeeks": 13.285714285714286,
+   "spreadsheetWeeks": 2.75,
+   "steady85": 3.4285714285714284,
+   "closer50": 10.536735614513386,
+   "closer85": 18.247999661036303
+  },
+  {
+   "release": "IGNITE 2.18",
+   "checkpoint": "2026-03-19T12:00:00.000Z",
+   "remaining": 7,
+   "actualWeeks": 6.642857142857143,
+   "spreadsheetWeeks": 1.1830985915492958,
+   "steady85": 2.3636363636363638,
+   "closer50": 3.831540223459413,
+   "closer85": 6.635636240376837
+  }
+ ]
+}

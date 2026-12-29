@@ -29,5 +29,5 @@ DATABASE_URL="<production url>" npx prisma migrate deploy
 
 1. Sign up; you land on **Projects**.
 2. **Import from Jira → Try with Apache Kafka**, replay release 3.6.
-3. Under **Manager**, open **Forecast**, then **Agents → Run check now**.
+3. Under **Manager → Home**, choose **Check now**, then open **Plan**.
 4. Approve the recommended plan, check the Developer, QA, Finance and Executive tabs, then **Undo**.
